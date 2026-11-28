@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-25T20:11:47Z",
+ "updated": "2026-11-28T14:31:56Z",
  "manual": {
   "Rifle": [
    {
@@ -607,20 +607,11 @@
   "usa.ncaa.w.1": {
    "poll": "National - Poll 13 - November 10, 2026",
    "url": "https://unitedsoccercoaches.org/rankings/college-rankings/ncaa-di-women/",
-   "ranks": {
-    "20336": 10
-   }
+   "ranks": {}
   }
  },
  "soccerOppRanks": {
   "usa.ncaa.m.1": {},
-  "usa.ncaa.w.1": {
-   "20336": {
-    "conf": "ACC",
-    "rank": 5,
-    "of": 17,
-    "url": "https://theacc.com/standings.aspx?path=wsoc"
-   }
-  }
+  "usa.ncaa.w.1": {}
  }
 }
