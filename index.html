@@ -1066,6 +1066,44 @@
     [lfo, ...tones].forEach(o => { o.start(t); o.stop(t + dur + 0.05); });
   }
 
+  // Tractor beam, synthesized: a low buzzing hum that opens up while the beam is on, and a shimmering tone that climbs as the
+  // mascot floats up it. Starts `start` seconds from now, lasts `dur`; lift is when he rises (seconds after the beam comes on, and
+  // how long); x is the beam's spot across the screen, for panning.
+  function beamSound(start, dur, lift, liftDur, x) {
+    if (!audio) return;
+    const t = audio.currentTime + start, end = t + dur;
+    const out = audio.createGain();
+    out.gain.setValueAtTime(0.0001, t);
+    out.gain.exponentialRampToValueAtTime(0.22, t + 0.15);
+    out.gain.setValueAtTime(0.22, end - 0.2);
+    out.gain.exponentialRampToValueAtTime(0.0001, end);
+    const pan = audio.createStereoPanner ? audio.createStereoPanner() : null;
+    if (pan) { pan.pan.value = Math.max(-0.8, Math.min(0.8, x / innerWidth * 2 - 1)); out.connect(pan).connect(audio.destination); }
+    else out.connect(audio.destination);
+    // the hum: two buzzy tones a hair apart (so they throb), through a filter that opens as the beam powers up
+    const lp = audio.createBiquadFilter();
+    lp.type = 'lowpass'; lp.Q.value = 8;
+    lp.frequency.setValueAtTime(250, t); lp.frequency.exponentialRampToValueAtTime(1400, t + 0.5);
+    lp.frequency.setValueAtTime(1400, end - 0.4); lp.frequency.exponentialRampToValueAtTime(300, end);
+    const hum = audio.createGain(); hum.gain.value = 0.5;
+    lp.connect(hum).connect(out);
+    const oscs = [98, 98.8, 196.4].map(f => {
+      const o = audio.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; o.connect(lp); return o;
+    });
+    // the shimmer: a bright tone with a fast flutter, climbing while he floats up
+    const sh = audio.createOscillator(), shg = audio.createGain(), trem = audio.createOscillator(), tg = audio.createGain();
+    sh.type = 'sine';
+    sh.frequency.setValueAtTime(500, t);
+    sh.frequency.setValueAtTime(500, t + lift);
+    sh.frequency.exponentialRampToValueAtTime(1900, t + lift + liftDur);
+    shg.gain.setValueAtTime(0.0001, t);
+    shg.gain.exponentialRampToValueAtTime(0.3, t + 0.3);
+    trem.frequency.value = 14; tg.gain.value = 0.15;
+    trem.connect(tg).connect(shg.gain);
+    sh.connect(shg).connect(out);
+    [...oscs, sh, trem].forEach(o => { o.start(t); o.stop(end + 0.05); });
+  }
+
   // Every third trip, if a mascot is on screen (whichever one is showing), the UFO stops over him, beams him up and flies off
   // with him, and he's gone until the page is reloaded (with no mascot on screen it's a normal trip). Only a trip that
   // takes a mascot ends with "3D!" (none once he's gone, or with none on screen).
@@ -1119,6 +1157,9 @@
       { opacity: 0.75, offset: 0.66 }, { opacity: 1, transform: 'scaleY(1)', offset: 0.71 }, { opacity: 0, transform: 'scaleY(1)', offset: 0.74 },
       { opacity: 0, offset: 1 },
     ], { duration: ABDUCT_MS }).onfinish = () => { beam.hidden = true; };
+    // its sound: on with the beam (38%) until it's gone (74%); he rises from 43% to 70%
+    const S = ABDUCT_MS / 1000;
+    beamSound(0.38 * S, 0.36 * S, 0.05 * S, 0.27 * S, cx);
     // the mascot floats up the beam, turning and shrinking, into the saucer (43% to 70%); his box drops under the UFO meanwhile
     const box = fig.closest('.mascot'), dx = cx - mx, dy = under - 8 - my;
     box.style.zIndex = '0';
