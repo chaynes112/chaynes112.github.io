@@ -1268,10 +1268,10 @@
     // row 0 / row 1: the top and bottom line on that side
     ...[0, 1].map(() => ({ words: [
       { text: 'WVU', color: GOLD, place: 'left', row: 0, cells: true, phoneOutline: '#fff' },
-      { text: 'MOUNTAINEERS!', color: GOLD, place: 'left', row: 1, phoneOutline: '#fff' },
+      { text: 'MOUNTAINEERS !', color: GOLD, place: 'left', row: 1, phoneOutline: '#fff' },
       { text: 'SHS', color: RED, place: 'right', row: 0, cells: true },
-      { text: 'INDIANS!', color: RED, place: 'right', row: 1 }] })),
-    { words: [{ text: 'ZIG', color: GREEN, place: 'left', cells: true, gap: -0.2 }, { text: 'ZIG', color: GREEN, place: 'right', cells: true, gap: -0.2 }], clip: 'crispy', clipAt: 2500 },
+      { text: 'INDIANS !', color: RED, place: 'right', row: 1 }] })),
+    { words: [{ text: 'ZIG', color: GREEN, place: 'left', cells: true, gap: -0.2, big: true }, { text: 'ZIG', color: GREEN, place: 'right', cells: true, gap: -0.2, big: true }], clip: 'crispy', clipAt: 2500 },
   ];
   // no lockout: every click starts the next show right away, even if the last one is still up (each show has its own layer)
   let fwRound = 0;
@@ -2326,13 +2326,14 @@
     const wordSpot = w => {
       const W = innerWidth, H = innerHeight, m = document.createElement('canvas').getContext('2d');
       m.font = FONT(100);
-      const w100 = w.cells ? w.text.length * (m.measureText('W').width / 100 + CELL_GAP) : m.measureText(w.text).width / 100;   // width per px of font size
+      const w100 = w.cells ? w.text.length * (m.measureText('W').width / 100 + (w.big ? w.gap ?? CELL_GAP : CELL_GAP)) : m.measureText(w.text).width / 100;   // width per px of font size
       const logo = document.querySelector('.logo-wrap').getBoundingClientRect(), gap = 24;
       const side = w.place === 'left' ? logo.left - gap - 16 : W - logo.right - gap - 16;
       const two = w.row !== undefined;   // a word on one of two lines on its side (row 0 on top)
       if (w.place !== 'center' && side >= 220 && logo.bottom > 0) {
         const lh = logo.bottom - logo.top, mid = Math.max(60, (logo.top + logo.bottom) / 2);
-        const cy = two ? mid + (w.row ? 0.25 : -0.25) * lh : mid, fs = Math.min(side * 0.92 / w100, lh * (two ? 0.4 : 0.75));
+        // a big word (ZIG) alone on its side fills the height the two lines of words take, as wide as the side allows
+        const cy = two ? mid + (w.row ? 0.25 : -0.25) * lh : mid, fs = Math.min(side * 0.92 / w100, lh * (two ? 0.4 : w.big ? 1.1 : 0.75));
         return { fs, cy, cx: w.place === 'left' ? logo.left - gap - side / 2 : logo.right + gap + side / 2 };
       }
       if (w.place !== 'center') {   // narrow screen: stacked, left side's lines above right side's
