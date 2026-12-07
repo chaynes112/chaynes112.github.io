@@ -2359,11 +2359,24 @@
       const letters = chars.map((ch, k) => {
         const c = document.createElement('canvas'), x = c.getContext('2d');
         x.font = FONT(fs);
-        const lw = Math.ceil(x.measureText(ch).width) + 2;
-        c.width = lw; c.height = th;
-        x.font = FONT(fs); x.textBaseline = 'middle'; x.fillText(ch, 1, th / 2);
+        let lw = Math.ceil(x.measureText(ch).width) + 2, x0 = 0, y0 = 0;
+        if (ch === '!') {
+          // the font's ! is too thin to come out in dots, so it is drawn by hand: a bar that narrows toward the bottom and a
+          // square dot, as tall as the capitals and as thick as the I, sampled on a grid centered on it so both sides match
+          x.textBaseline = 'middle';
+          const I = x.measureText('I'), bw = I.actualBoundingBoxLeft + I.actualBoundingBoxRight;
+          const a = th / 2 - I.actualBoundingBoxAscent, b = th / 2 + I.actualBoundingBoxDescent, d = bw * 0.95;
+          lw = Math.ceil(bw) + 2 * step; c.width = lw; c.height = th;
+          const m0 = lw / 2, barEnd = b - d * 1.55;
+          x.beginPath(); x.moveTo(m0 - bw / 2, a); x.lineTo(m0 + bw / 2, a); x.lineTo(m0 + bw * 0.33, barEnd); x.lineTo(m0 - bw * 0.33, barEnd); x.fill();
+          x.fillRect(m0 - d / 2, b - d, d, d);
+          x0 = m0 % step; y0 = a % step;
+        } else {
+          c.width = lw; c.height = th;
+          x.font = FONT(fs); x.textBaseline = 'middle'; x.fillText(ch, 1, th / 2);
+        }
         const px = x.getImageData(0, 0, lw, th).data, pts = [], left = centers[k] - lw / 2;
-        for (let y = 0; y < th; y += step) for (let i = 0; i < lw; i += step)
+        for (let y = Math.floor(y0); y < th; y += step) for (let i = Math.floor(x0); i < lw; i += step)
           if (px[(y * lw + i) * 4 + 3] > 128) pts.push([left + i, top + y]);
         return { cx: centers[k], pts };
       });
