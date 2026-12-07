@@ -1258,8 +1258,8 @@
   }
 
   // Easter egg: click the (R) on the Flying WV for its own fireworks show, one rocket per letter and
-  // no other fireworks. The first and second clicks spell WVU over MOUNTAINEERS in gold to the left of the logo and SHS
-  // over INDIANS in Sissonville red to the right; the third, ZIG in green on both sides, and the Toasty guy pops in saying
+  // no other fireworks. The first and second clicks spell WVU over MOUNTAINEERS! in gold to the left of the logo and SHS
+  // over INDIANS! in Sissonville red to the right; the third, ZIG in green on both sides, and the Toasty guy pops in saying
   // "Crispy!" as the letters form. Then it starts over.
   // (A win still sets off the regular many-color show.)
   const GOLD = '#ffc21a', RED = '#ee2021', GREEN = '#22dd22';
@@ -1268,9 +1268,9 @@
     // row 0 / row 1: the top and bottom line on that side
     ...[0, 1].map(() => ({ words: [
       { text: 'WVU', color: GOLD, place: 'left', row: 0, cells: true, phoneOutline: '#fff' },
-      { text: 'MOUNTAINEERS', color: GOLD, place: 'left', row: 1, phoneOutline: '#fff' },
+      { text: 'MOUNTAINEERS!', color: GOLD, place: 'left', row: 1, phoneOutline: '#fff' },
       { text: 'SHS', color: RED, place: 'right', row: 0, cells: true },
-      { text: 'INDIANS', color: RED, place: 'right', row: 1 }] })),
+      { text: 'INDIANS!', color: RED, place: 'right', row: 1 }] })),
     { words: [{ text: 'ZIG', color: GREEN, place: 'left', cells: true, gap: -0.2 }, { text: 'ZIG', color: GREEN, place: 'right', cells: true, gap: -0.2 }], clip: 'crispy', clipAt: 2500 },
   ];
   // no lockout: every click starts the next show right away, even if the last one is still up (each show has its own layer)
