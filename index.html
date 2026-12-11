@@ -1519,6 +1519,9 @@
                          return d.getTime() + ((18 - h) * 60 - d.getUTCMinutes()) * 60e3; };
   const fieldEnd = x => { const e = x.through || x.date; return Math.max(sixPmET(e), new Date(e).getTime() + 4 * 3600e3); };
   const stillUp = x => (x.through ? fieldEnd(x) : new Date(x.date).getTime()) >= Date.now() - FINAL_HOURS * 3600e3;
+  // the game a card shows: the first one still up, unless the one after it has already started (a game the next morning
+  // takes over from last night's FINAL, which would otherwise hold the card for FINAL_HOURS)
+  const currentGame = games => games.find((x, i) => stillUp(x) && !(games[i + 1] && new Date(games[i + 1].date).getTime() <= Date.now()));
   // liveWindow (rifle: an ncaarifle.org match with live pages, set by the GitHub job): LIVE NOW 8 AM - 6 PM ET on each
   // match day. There's no live feed to say when shooting starts or stops, and the schools post different start times.
   const ymdOf = x => new Date(x).toLocaleDateString('en-CA', { timeZone: ET });
@@ -2079,7 +2082,7 @@
     const card = el('article', 'game');
     if (first) card.dataset.first = '1';   // pinned to the top of its section
     card.append(el('div', 'sport', label));
-    const g = games.find(stillUp);
+    const g = currentGame(games);
     if (!g) {
       // doneStrong: the line in the matchup-note font (weight, size, full color), like 'Players Era 8'
       const note = el('p', 'note' + (doneLogo ? ' with-logo' : '') + (doneStrong ? ' strong' : ''));
@@ -2221,7 +2224,7 @@
   }
   // rifle-style cards (liveWindow) have no feed to refresh them, so check each minute whether LIVE NOW should turn on or off
   setInterval(() => grid.querySelectorAll('.game').forEach(c => {
-    const g = c._liveArgs && c._liveArgs.games.find(stillUp);
+    const g = c._liveArgs && currentGame(c._liveArgs.games);
     if (c._liveArgs && (fieldLive(g) !== c._onNow || fieldScores(g) !== c._scoresUp || fieldDone(g) !== c._done)) { c.replaceWith(manualCard(c._liveArgs)); byDate(grid); }
   }), 60e3);
   // rifle live scores: ask the Worker for each card whose score line is up (fieldScores), then redraw that card. Every 30 s while the tab
@@ -2230,7 +2233,7 @@
   async function rifleScores() {
     clearTimeout(rifleTimer);
     for (const c of [...grid.querySelectorAll('.game')]) {
-      const args = c._liveArgs, g = args && c._scoresUp && args.games.find(stillUp);
+      const args = c._liveArgs, g = args && c._scoresUp && currentGame(args.games);
       // final scores don't change: fetched once
       if (!g || !g.liveMatch || !g.liveTeams || (document.hidden && !rifleFirst) || (fieldDone(g) && g._rifle)) continue;
       try {
@@ -2535,10 +2538,15 @@
         us: { name: 'Sissonville', nick: 'Indians', logo: 'sissonville-logo.png', record: '0-0' }, them: { name: 'Logan', nick: 'Wildcats', logo: 'logan-logo.png', record: '0-0' }, rows: [
         ['Venue', 'Logan High School']] },
     ] },
+    // Girls (MaxPreps, Dec 11, 2026; Sissonville's MaxPreps pages are now under /wv/charleston/): 0-2 after Ripley and Logan;
+    // Fri Dec 11 9:00 PM at Wheeling Central Catholic, then Sat Dec 12 11:45 AM vs Lewis County at a neutral site (MaxPreps: "@ RCB").
     { label: 'Girls Basketball', games: [
-      { date: '2026-12-10T00:00:00Z', where: 'Charleston, WV', prefix: 'vs',
-        us: { name: 'Sissonville', nick: 'Indians', logo: 'sissonville-logo.png', record: '0-0' }, them: { name: 'Logan', nick: 'Wildcats', logo: 'logan-logo.png', record: '0-0' }, rows: [
-        ['Venue', 'Sissonville High School']] },
+      { date: '2026-12-12T02:00:00Z', where: 'Wheeling, WV', prefix: 'at',
+        us: { name: 'Sissonville', nick: 'Indians', logo: 'sissonville-logo.png', record: '0-2' }, them: { name: 'Wheeling Central Catholic', nick: 'Maroon Knights', logo: 'wheeling-central-logo.png', record: '0-1' }, rows: [
+        ['Venue', 'Wheeling Central Catholic High School']] },
+      { date: '2026-12-12T16:45:00Z', prefix: 'vs',
+        us: { name: 'Sissonville', nick: 'Indians', logo: 'sissonville-logo.png', record: '0-2' }, them: { name: 'Lewis County', nick: 'Minutemen', logo: 'lewis-county-logo.png', record: '2-1' }, rows: [
+        ['Venue', 'RCB (neutral site)']] },
     ] },
     // Spring 2026 seasons (MaxPreps 25-26 schedules and rankings, updated Jun 26, 2026; MetroNews / WSAZ for the rounds).
     // Next spring's openers, for when these go back to game cards: baseball at Williamstown Mon Apr 26, 2027
@@ -2572,7 +2580,7 @@
     async function watch() {
       for (const x of cards) {
         // the game the card is showing (same pick as manualCard)
-        const g = (x.s.games || []).find(stillUp);
+        const g = currentGame(x.s.games || []);
         if (!g || !g.live || document.hidden) continue;
         const t = new Date(g.date).getTime();
         if (Date.now() < t - WINDOW_BEFORE || Date.now() > t + WINDOW_AFTER || (g._live && g._live.state === 'post')) continue;
