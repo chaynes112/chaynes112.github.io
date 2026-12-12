@@ -9,6 +9,8 @@
   Soccer opponents' conf. ranks  the opponent's conference site (ESPN says which conference)
   Soccer national ranks          unitedsoccercoaches.org (ESPN's copy of the poll stopped updating)
   Team abbreviations/conference  ESPN
+  Tournament names, Season Ended wvusports.com schedules (every sport ESPN covers), WVU rank from ESPN
+  Sissonville High School        MaxPreps' data API (schedules, scores, records, every sport)
 
 Run by .github/workflows/update-wvu-data.yml. Any source that fails is left out of the file, and the
 page falls back to the values typed into index.html for that part.
@@ -696,6 +698,245 @@ def soccer_poll():
     return out
 
 
+# ======================================== WVU: SEASON ENDED CARDS AND TOURNAMENT NAMES ========================================
+# From wvusports.com's schedule for each sport (the same Sidearm data as rifle and baseball): the tournament or event
+# each game belongs to (Holiday Hoopfest, NCAA Second Round), and once a season is over, its Season Ended summary.
+# Keyed by the page's card label (data-fallback) and ESPN league.
+WVU_SPORTS = [  # card label, ESPN sport, ESPN league, wvusports.com path
+    ('Football', 'football', 'college-football', 'football'),
+    ("Men's Soccer", 'soccer', 'usa.ncaa.m.1', 'mens-soccer'),
+    ("Women's Soccer", 'soccer', 'usa.ncaa.w.1', 'womens-soccer'),
+    ("Men's Basketball", 'basketball', 'mens-college-basketball', 'mens-basketball'),
+    ("Women's Basketball", 'basketball', 'womens-college-basketball', 'womens-basketball'),
+    ('Volleyball', 'volleyball', 'womens-college-volleyball', 'womens-volleyball'),
+    ('Baseball', 'baseball', 'college-baseball', 'baseball'),
+]
+ESPN_WVU_ID = {'college-baseball': '136'}   # every other ESPN league: 277 (soccer's ids aren't needed here)
+
+
+# A season counts as over once nothing is left on the schedule and the last game is old enough that no tournament
+# game can still be added: 3 days after a loss or tie, 10 days after a win (a winner usually plays again).
+def season_over(last_day, result):
+    return (TODAY - last_day).days >= (10 if result == 'W' else 3)
+
+
+def score_str(r):
+    s = f"{r['status']} {r['team_score']}-{r['opponent_score']}"
+    extra = (r.get('postscore_info') or '').strip()
+    return s + (f' ({extra.strip("()")})' if extra else '')
+
+
+def wvu_rank(sport, league):
+    try:
+        team = get_json(f'https://site.api.espn.com/apis/site/v2/sports/{sport}/{league}/teams/{ESPN_WVU_ID.get(league, "277")}')['team']
+        r = team.get('rank')
+        return f'#{r}' if r and r < 99 else None
+    except Exception as e:
+        log('WVU rank failed for', league, e)
+        return None
+
+
+def wvu_extras():
+    notes, ended = {}, {}
+    for label, sport, league, path in WVU_SPORTS:
+        try:
+            games, _ = sidearm_games(f'https://wvusports.com/sports/{path}/schedule')
+        except Exception as e:
+            log('wvusports schedule failed for', path, e)
+            continue
+        day = lambda g: datetime.fromisoformat(g['date'][:19]).date()
+        n = {}
+        for g in games:
+            t = ((g.get('tournament') or {}).get('title') or '').strip()
+            if t and g.get('date'):
+                n[day(g).strftime('%Y%m%d')] = t
+        if n:
+            notes[league] = n
+        # type S/E: scrimmages and exhibitions, which don't count in the record
+        played = sorted((g for g in games if (g.get('result') or {}).get('status') in ('W', 'L', 'T') and g.get('type') not in ('S', 'E')),
+                        key=lambda g: g['date'])
+        unplayed = [g for g in games if g not in played and g.get('date') and day(g) >= TODAY]
+        if unplayed or not played:
+            continue
+        last = played[-1]
+        r = last['result']
+        if not season_over(day(last), r['status']):
+            continue
+        cnt = lambda s, conf=False: sum(g['result']['status'] == s and (not conf or bool(g.get('conference'))) for g in played)
+        soccer = sport == 'soccer'
+        rec = lambda conf=False: '-'.join(str(cnt(s, conf)) for s in (('W', 'L', 'T') if soccer else ('W', 'L')))
+        o = last.get('opponent') or {}
+        # the rank in front of the name: "#5", or "No. 2/2" (AP/Coaches) shown as #2
+        m = re.match(r'^\s*(?:#\s*(\d+)|no\.\s*(\d+)(?:/\d+)?)\s+(.*)$', o.get('title') or '', flags=re.I)
+        prefix, opp = (f'#{m.group(1) or m.group(2)}', m.group(3).strip()) if m else ('', (o.get('title') or '').strip())
+        start, _ = when(last)
+        rows = [['Last game', ((last.get('tournament') or {}).get('title') or '').strip() or 'Regular-season finale'],
+                ['Last opponent', (prefix + ' ' if prefix else '') + opp]]
+        rank = wvu_rank(sport, league)
+        if rank:
+            rows.append(['WVU rank', rank])
+        rows.append(['WVU record', f'{rec()} ({rec(True)})'])
+        ended[label] = {'league': league, 'last': start, 'result': score_str(r), 'rows': rows}
+    return notes, ended
+
+
+# ======================================== SISSONVILLE HIGH SCHOOL (MaxPreps) ========================================
+# MaxPreps' data API (the one its own pages use): every Sissonville schedule, score and record. Each sport is found from
+# any season's id: schedule-seasons lists that sport's seasons newest first, so a new season is picked up by itself.
+# MaxPreps turns away requests that claim to be a browser, so these go out with a plain User-Agent.
+MP = 'https://production.api.maxpreps.com/'
+SVILLE_ID = 'cc2d65e6-6cae-440c-b54f-61919399928d'
+SVILLE_SPORTS = {   # card label -> any season of that sport (from its MaxPreps schedule page)
+    'Football': '2286cd80-c46d-4739-8dd1-92a67ca8daa7',
+    'Girls Soccer': 'cf0a49ca-ee08-43c3-b26d-050cdcbd1b8e',
+    'Boys Soccer': 'ca5a6045-d072-443c-85de-08ce0e287273',
+    'Volleyball': '9f2e0dd1-c299-4f3e-8e0e-744d108b6db7',
+    'Boys Basketball': 'a5dadf08-21fb-4889-bd84-1d0c6816e29a',
+    'Girls Basketball': 'e3e91f97-0b3e-4627-9b25-52d957e3aad5',
+    'Baseball': '0e872276-ae3c-4868-8b66-cb53e9727cfb',
+    'Softball': 'a6ccb887-0c63-4341-99f6-bb65454b4b99',
+}
+# opponents with a cleaned-up logo in the repo (name, mascot as MaxPreps spells them); the rest use MaxPreps' mascot
+# image, which has a white background that the page removes
+SVILLE_LOGOS = {
+    ('Herbert Hoover', 'Huskies'): 'herbert-hoover-logo.png', ('Lewis County', 'Minutemen'): 'lewis-county-logo.png',
+    ('Lincoln', 'Cougars'): 'lincoln-logo.png', ('Logan', 'Wildcats'): 'logan-logo.png',
+    ('Mingo Central', 'Miners'): 'mingo-central-logo.png', ('Ravenswood', 'Red Devils'): 'ravenswood-logo.png',
+    ('Ripley', 'Vikings'): 'ripley-logo.png', ('Roane County', 'Raiders'): 'roane-county-logo.png',
+    ('Wayne', 'Pioneers'): 'wayne-logo.png', ('Wheeling Central Catholic', 'Maroon Knights'): 'wheeling-central-logo.png',
+    ('Williamstown', 'Yellowjackets'): 'williamstown-logo.png',
+}
+SVILLE_OPP_RECORDS = 3   # opponents' records for the next few games (one extra request each)
+
+
+def mp(path):
+    req = urllib.request.Request(MP + path, headers={'User-Agent': 'chuckhaynes.com schedule'})
+    with urllib.request.urlopen(req, timeout=45) as r:
+        return json.loads(r.read().decode('utf-8'))['data']
+
+
+def mp_schedule(team, season):
+    return mp(f'gatewayapp/team-schedule/v1?teamId={team}&sportSeasonId={season}')
+
+
+def mp_when(c):
+    """MaxPreps dates are local (Eastern) time; returns UTC ISO, plus date/time TBA flags."""
+    calc = c['calculatedFields']
+    local = datetime.fromisoformat(c['contest']['date'][:19]).replace(tzinfo=ET)
+    return local.astimezone(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'), bool(calc.get('isDateTba')), bool(calc.get('isTimeTba'))
+
+
+def playoff_name(t):
+    b = (t.get('bracketName') or '').strip()
+    if b:
+        return (b if b.lower().startswith('class') else 'Class ' + b) + ' Playoffs'
+    return t.get('name') or 'Playoffs'
+
+
+def blank(v):
+    return not v or str(v).strip().lower() in ('', 'none', 'tba', 'null')
+
+
+OFFSEASON_DAYS = 30   # a new season's opener further off than this: the card keeps the last season's Season Ended summary
+
+
+def sville_sport(label, any_season, season=None):
+    seasons = mp(f'gatewayweb/react/schedule-seasons/v1?teamId={SVILLE_ID}&sportSeasonId={any_season}')
+    season = season or seasons[0]['sportSeasonId']
+    d = mp_schedule(SVILLE_ID, season)
+    record = d['overallStanding']['overallWinLossTies']
+    games, opp_records = [], {}
+    contests = []
+    for c in d['contests']:
+        x = c['contest']
+        if x.get('isDeleted'):
+            continue
+        us = next((t for t in x['teams'] if t['teamId'] == SVILLE_ID and not t.get('isDeleted')), None)
+        them = next((t for t in x['teams'] if t['teamId'] != SVILLE_ID and not t.get('isDeleted')), None)
+        if us and them:
+            contests.append((mp_when(c), c, us, them))
+    contests.sort(key=lambda z: z[0][0])
+    done = [z for z in contests if z[2].get('result') in ('W', 'L', 'T') and z[2].get('score') is not None]
+    for (start, date_tba, time_tba), c, us, them in contests:
+        if datetime.fromisoformat(start.replace('Z', '+00:00')) < NOW - timedelta(hours=24):
+            continue
+        x = c['contest']
+        home = us.get('homeAwayType')   # 0 home, 1 away, 2 neutral
+        name, nick = them['name'].strip(), (them.get('mascot') or '').strip()
+        loc = '' if blank(x.get('location')) else re.sub(r'^(@|at)\s+', '', x['location'].strip(), flags=re.I)
+        if home == 0:
+            # a "home" game played somewhere else (Cabell Midland): no city, since MaxPreps doesn't give one
+            where = 'Charleston, WV' if not loc or 'sissonville' in loc.lower() else None
+            venue = loc or 'Sissonville High School'
+        elif home == 1:
+            where = f"{them['city']}, {them['state']}" if them.get('city') else None
+            venue = loc or (name if re.search(r'academy|school|christian', name, re.I) else name + ' High School')
+        else:
+            where = None if blank(x.get('city')) else f"{x['city']}, {x.get('state') or 'WV'}"
+            venue = (loc + ' (neutral site)') if loc else None
+        logo = SVILLE_LOGOS.get((name, nick))
+        g = {'date': start, 'prefix': 'at' if home == 1 else 'vs',
+             'us': {'name': 'Sissonville', 'nick': 'Indians', 'logo': 'sissonville-logo.png', 'record': record},
+             'them': {'name': name, 'nick': nick or None,
+                      'logo': logo or re.sub(r'width=\d+&height=\d+', 'width=256&height=256', them.get('mascotUrl') or '') or None},
+             'rows': [['Venue', venue]] if venue else [],
+             'mp': {'c': c['contestId'], 's': season}}
+        if not logo and g['them']['logo']:
+            g['them']['knockout'] = True
+        if where:
+            g['where'] = where
+        if date_tba:
+            g['dateTBA'] = True
+        if time_tba:
+            g['timeTBA'] = True
+        if label == 'Football':
+            g['live'] = 'Sissonville'   # MetroNews scoreboard name (football only)
+        t = c.get('tournamentInfo') or {}
+        if c.get('contestTypeName') == 'Playoff':
+            g['subtitle'] = playoff_name(t)
+        if us.get('result') in ('W', 'L', 'T') and us.get('score') is not None and them.get('score') is not None:
+            g['final'] = {'us': us['score'], 'them': them['score']}
+        elif len(opp_records) < SVILLE_OPP_RECORDS or them['teamId'] in opp_records:
+            if them['teamId'] not in opp_records:
+                try:
+                    opp_records[them['teamId']] = mp_schedule(them['teamId'], season)['overallStanding']['overallWinLossTies']
+                except Exception as e:
+                    log('MaxPreps record failed for', name, e)
+                    opp_records[them['teamId']] = None
+            if opp_records[them['teamId']]:
+                g['them']['record'] = opp_records[them['teamId']]
+        games.append(g)
+    out = {'record': record, 'games': games}
+    upcoming = [z for z in contests if z not in done and datetime.fromisoformat(z[0][0].replace('Z', '+00:00')) >= NOW - timedelta(hours=24)]
+    if not upcoming and done:
+        (start, _, _), c, us, them = done[-1]
+        if season_over(datetime.fromisoformat(start.replace('Z', '+00:00')).astimezone(ET).date(), us['result']):
+            t = c.get('tournamentInfo') or {}
+            kind = c.get('contestTypeName')
+            last_game = playoff_name(t) if kind == 'Playoff' \
+                else (t.get('name') or 'Tournament') if kind == 'Tournament' else 'Regular-season finale'
+            out['ended'] = {'last': start, 'result': f"{us['result']} {us['score']}-{them['score']}",
+                            'rows': [['Last game', last_game], ['Last opponent', them['name'].strip()], ['Sissonville record', record]]}
+    # a season that hasn't started yet, opener more than OFFSEASON_DAYS away: also send the season before's summary,
+    # which the page shows until then
+    if not done and upcoming and season == seasons[0]['sportSeasonId'] and len(seasons) > 1 and \
+            datetime.fromisoformat(upcoming[0][0][0].replace('Z', '+00:00')) > NOW + timedelta(days=OFFSEASON_DAYS):
+        prev = sville_sport(label, any_season, seasons[1]['sportSeasonId'])
+        if prev.get('ended'):
+            out['ended'] = prev['ended']
+    return out
+
+
+def sville():
+    out = {}
+    for label, any_season in SVILLE_SPORTS.items():
+        try:
+            out[label] = sville_sport(label, any_season)
+        except Exception as e:
+            log('MaxPreps failed for', label, repr(e))
+    return out
+
+
 def main():
     data = {}
     for key, fn in (('Rifle', rifle), ('Baseball', baseball)):
@@ -715,6 +956,14 @@ def main():
         data['soccerOppRanks'] = soccer_opponent_ranks()
     except Exception as e:
         log('opponent ranks failed:', e)
+    try:
+        data['gameNotes'], data['ended'] = wvu_extras()
+    except Exception as e:
+        log('WVU notes/ended failed:', e)
+    try:
+        data['sville'] = sville()
+    except Exception as e:
+        log('Sissonville failed:', e)
     path = sys.argv[1] if len(sys.argv) > 1 else 'wvu-data.json'
     old = None
     try:

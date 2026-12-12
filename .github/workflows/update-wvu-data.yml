@@ -1,4 +1,5 @@
-# Refreshes wvu-data.json (rifle, baseball until ESPN has it, soccer standings) from the official sites.
+# Refreshes wvu-data.json (rifle, baseball until ESPN has it, soccer standings, WVU event names and Season Ended summaries,
+# and every Sissonville High School schedule from MaxPreps) from the official sites.
 # The page reads that file from raw.githubusercontent.com, because commits made here don't rebuild GitHub Pages.
 name: Update WVU data
 

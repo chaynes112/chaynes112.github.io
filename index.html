@@ -309,8 +309,8 @@
       <article class="game" data-sport="football" data-league="college-football" data-team="277" data-conf="Big 12" data-groups="80" data-polls="Playoff Committee Rankings|AP Top 25" data-fallback="Football"><div class="sport">Football</div><p class="note">Loading&hellip;</p></article>
       <article class="game" data-sport="soccer" data-league="usa.ncaa.m.1" data-team="5658" data-conf="Sun Belt" data-fallback="Men's Soccer"><div class="sport">Men's Soccer</div><p class="note">Loading&hellip;</p></article>
       <article class="game" data-sport="soccer" data-league="usa.ncaa.w.1" data-team="20382" data-conf="Big 12" data-votes="1" data-fallback="Women's Soccer"><div class="sport">Women's Soccer</div><p class="note">Loading&hellip;</p></article>
-      <article class="game" data-sport="basketball" data-league="mens-college-basketball" data-team="277" data-conf="Big 12" data-groups="50" data-season-end="1" data-votes="AP Poll"><div class="sport">Men's Basketball</div><p class="note">Loading&hellip;</p></article>
-      <article class="game" data-sport="basketball" data-league="womens-college-basketball" data-team="277" data-conf="Big 12" data-groups="50" data-season-end="1"><div class="sport">Women's Basketball</div><p class="note">Loading&hellip;</p></article>
+      <article class="game" data-sport="basketball" data-league="mens-college-basketball" data-team="277" data-conf="Big 12" data-groups="50" data-season-end="1" data-votes="AP Poll" data-fallback="Men's Basketball"><div class="sport">Men's Basketball</div><p class="note">Loading&hellip;</p></article>
+      <article class="game" data-sport="basketball" data-league="womens-college-basketball" data-team="277" data-conf="Big 12" data-groups="50" data-season-end="1" data-fallback="Women's Basketball"><div class="sport">Women's Basketball</div><p class="note">Loading&hellip;</p></article>
       <article class="game" data-sport="volleyball" data-league="womens-college-volleyball" data-team="277" data-conf="Big 12" data-fallback="Volleyball"><div class="sport">Volleyball</div><p class="note">Loading&hellip;</p></article>
       <article class="game" data-sport="baseball" data-league="college-baseball" data-team="136" data-season-end="1" data-conf="Big 12" data-scan="7" data-fallback="Baseball"><div class="sport">Baseball</div><p class="note">Loading&hellip;</p></article>
     </div>
@@ -1766,6 +1766,8 @@
     '401920515': 'Players Era 8 Semifinal',    // men's basketball vs Kansas, Las Vegas, Nov 18, 2026
     '401920517': 'Players Era 8 Third Place Game', // men's basketball vs Florida, Las Vegas, Nov 19, 2026
   };
+  // event names from wvusports.com, read by the GitHub job (wvu-data.json gameNotes: {league: {YYYYMMDD: name}})
+  const JOB_NOTES = {};
   // NCAA tournament seeds for specific ESPN games: [WVU, opponent] (null = no seed / not known yet)
   // NCAA brackets for the soccer cards' Poll link during the tournament (the polls stop at the end of the regular season)
   const NCAA_BRACKET = { 'usa.ncaa.m.1': 'https://www.ncaa.com/brackets/soccer-men/d1/2026', 'usa.ncaa.w.1': 'https://www.ncaa.com/brackets/soccer-women/d1/2026' };
@@ -1946,7 +1948,11 @@
       }
 
       card.append(matchup);
-      if (GAME_NOTE[ev.id]) card.append(el('div', 'matchup', GAME_NOTE[ev.id]));
+      // the event's name: typed in above, else wvusports.com's (GitHub job), by the game's date there -- ET, or a day
+      // earlier for a late game out west (wvusports.com dates games in local time)
+      const notes = JOB_NOTES[card.dataset.league] || {};
+      const note = GAME_NOTE[ev.id] || notes[ymdET(ev.date)] || notes[ymdET(new Date(Date.parse(ev.date) - 6 * 3600e3).toISOString())];
+      if (note) card.append(el('div', 'matchup', note));
       card.append(when, details('WVU', tbd ? 'Opponent' : abbr(opp), rows));
       if (starred) card.append(el('p', 'footnote', '*' + votes));
       card._ok = true;
@@ -1962,18 +1968,36 @@
   // ESPN's blue Flying WV for the game cards (the big logo at the top stays gold)
   const WVU_CARD_LOGO = 'https://a.espncdn.com/i/teamlogos/ncaa/500/277.png';
   const LOGO_AREA = 26.25 * 30;
-  function teamLogo(src) {
+  // knockout: the logo has a solid white background (MaxPreps' mascot images); the white reaching in from the edges is cleared
+  function teamLogo(src, knockout) {
     const img = el('img');
     img.alt = '';
     img.crossOrigin = 'anonymous';
     img.addEventListener('load', function fit() {
       img.removeEventListener('load', fit);
       try {
-        const n = 120, c = document.createElement('canvas'), x = c.getContext('2d');
+        const n = knockout ? Math.max(img.naturalWidth, img.naturalHeight) : 120, c = document.createElement('canvas'), x = c.getContext('2d');
         const s = Math.min(n / img.naturalWidth, n / img.naturalHeight);
         c.width = Math.round(img.naturalWidth * s); c.height = Math.round(img.naturalHeight * s);
         x.drawImage(img, 0, 0, c.width, c.height);
-        const a = x.getImageData(0, 0, c.width, c.height).data;
+        const px = x.getImageData(0, 0, c.width, c.height), a = px.data;
+        if (knockout) {
+          const W = c.width, H = c.height, seen = new Uint8Array(W * H), stack = [];
+          const white = i => a[i * 4 + 3] > 0 && a[i * 4] > 225 && a[i * 4 + 1] > 225 && a[i * 4 + 2] > 225;
+          for (let i = 0; i < W; i++) stack.push(i, (H - 1) * W + i);
+          for (let j = 0; j < H; j++) stack.push(j * W, j * W + W - 1);
+          while (stack.length) {
+            const i = stack.pop();
+            if (seen[i] || !white(i)) continue;
+            seen[i] = 1; a[i * 4 + 3] = 0;
+            const xx = i % W;
+            if (xx > 0) stack.push(i - 1);
+            if (xx < W - 1) stack.push(i + 1);
+            if (i >= W) stack.push(i - W);
+            if (i < W * (H - 1)) stack.push(i + W);
+          }
+          x.putImageData(px, 0, 0);
+        }
         let l = c.width, t = c.height, r = -1, b = -1;
         for (let y = 0; y < c.height; y++) for (let xx = 0; xx < c.width; xx++) {
           if (a[(y * c.width + xx) * 4 + 3] > 40) { if (xx < l) l = xx; if (xx > r) r = xx; if (y < t) t = y; if (y > b) b = y; }
@@ -1983,7 +2007,8 @@
         const w = r - l + 1, h = b - t + 1, k = Math.min(Math.sqrt(LOGO_AREA / (w * h)), 27 / h, 40 / w);
         const out = document.createElement('canvas');
         out.width = Math.round(img.naturalWidth * w / c.width); out.height = Math.round(img.naturalHeight * h / c.height);
-        out.getContext('2d').drawImage(img, l / s, t / s, w / s, h / s, 0, 0, out.width, out.height);
+        if (knockout) out.getContext('2d').drawImage(c, l, t, w, h, 0, 0, out.width, out.height);
+        else out.getContext('2d').drawImage(img, l / s, t / s, w / s, h / s, 0, 0, out.width, out.height);
         img.style.width = Math.round(w * k) + 'px';
         img.style.height = Math.round(h * k) + 'px';
         img.src = out.toDataURL();
@@ -1999,7 +2024,7 @@
       // logo, rank, name -- the same order ESPN's schedule uses; * (receiving votes) goes in front of the name.
       // Logo and rank sit in their own column so the record lines up under the start of the name.
       const b = el('div', 'team'), lead = el('div', 'team-lead'), main = el('div', 'team-main'), top = el('div', 'team-name');
-      if (t.logo) { const img = teamLogo(t.logo); if (t.noOutline) img.style.filter = 'none'; lead.append(img); }
+      if (t.logo) { const img = teamLogo(t.logo, t.knockout); if (t.noOutline) img.style.filter = 'none'; lead.append(img); }
       if (t.rank) lead.append(el('span', 'team-rank', String(t.rank)));
       top.append(el('span', null, (t.star ? '*' : '') + t.name));
       main.append(top);
@@ -2221,6 +2246,16 @@
     Object.entries(d.soccerStandings || {}).forEach(([league, table]) => { if (Array.isArray(table) && table.length) SOCCER_STANDINGS[league] = table; });
     Object.assign(SOCCER_OPP_RANK, d.soccerOppRanks || {});
     Object.assign(SOCCER_POLL, d.soccerPoll || {});
+    Object.assign(JOB_NOTES, d.gameNotes || {});
+    // Season Ended summaries the job builds from wvusports.com once a season is over. One typed in above for the
+    // same season (last game within 2 days) stays, since it can have more (seeds, round names); an older one is replaced.
+    Object.entries(d.ended || {}).forEach(([label, e]) => {
+      if (!e || !e.last || !Array.isArray(e.rows)) return;
+      const i = WVU_MANUAL.findIndex(m => m.label === label), h = WVU_MANUAL[i];
+      if (h && (!h.done || Date.parse(h.last) >= Date.parse(e.last) - 2 * 86400e3)) return;
+      const card = { label, poll: POLL_LINK[e.league], done: 'Season Ended', doneLogo: WVU_CARD_LOGO, last: e.last, result: e.result, rows: e.rows };
+      if (h) WVU_MANUAL[i] = card; else WVU_MANUAL.push(card);
+    });
   }
   // rifle-style cards (liveWindow) have no feed to refresh them, so check each minute whether LIVE NOW should turn on or off
   setInterval(() => grid.querySelectorAll('.game').forEach(c => {
@@ -2511,7 +2546,9 @@
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - lastAll > REFRESH_IDLE) refresh(true); });
 
-  // Sissonville High School -- no public live feed, so schedules (MaxPreps) and ranks are entered by hand.
+  // Sissonville High School. Schedules, scores and records come from MaxPreps through the GitHub job (wvu-data.json sville,
+  // every hour); the cards typed in below are used when that file can't be loaded, and a Season Ended card typed in for
+  // the same season stays (it has ranks and round names MaxPreps doesn't carry). Ranks are entered by hand.
   // Football ranks are the WVSSAC playoff ratings (Tuesdays); soccer shows WVSSAC state-tournament seeds.
   // As of: football ranks WVSSAC final Week 11 (Nov 7, 2026); girls soccer WVSSAC state seed (= MaxPreps AA-A #3);
   // boys soccer and volleyball ranks MaxPreps (last updated Nov 5 / Nov 7, 2026); records checked against MaxPreps Nov 8, 2026.
@@ -2565,11 +2602,49 @@
   // Cloudflare Worker (Desktop\Website stuff\live-scores-worker.js). Checked every 30 seconds from 15 minutes
   // before the start until MetroNews shows it final (at most 4 hours after the start); not while the tab is hidden.
   const SVILLE_LIVE = 'https://live-scores.chaynes112.workers.dev/';
+  // Live and final scores for every sport from MaxPreps' data API (it lets chuckhaynes.com read it): the team's schedule for
+  // that season, checked every 60 seconds over the same window
+  const SVILLE_MP = 'https://production.api.maxpreps.com/gatewayapp/team-schedule/v1?teamId=cc2d65e6-6cae-440c-b54f-61919399928d&sportSeasonId=';
+  const SVILLE_ID = 'cc2d65e6-6cae-440c-b54f-61919399928d';
+  // a new season whose first game is further off than this: its card keeps the last season's Season Ended summary until then
+  const OFFSEASON_DAYS = 30;
+  function svilleData(d) {
+    const all = d && d.sville;
+    if (!all) return;
+    SVILLE.forEach((s, i) => {
+      const x = all[s.label];
+      if (!x) return;
+      const games = (Array.isArray(x.games) ? x.games : []).map(g => g.final ? { ...g, _live: { state: 'post', status: 'Final', us: g.final.us, them: g.final.them } } : g);
+      const next = games.find(stillUp);
+      const ended = x.ended && x.ended.last ? x.ended : null;
+      if (next && (Date.parse(next.date) <= Date.now() + OFFSEASON_DAYS * 86400e3 || !(ended || s.done))) { SVILLE[i] = { label: s.label, games }; return; }
+      if (!ended || (s.done && Date.parse(s.last) >= Date.parse(ended.last) - 2 * 86400e3)) return;
+      SVILLE[i] = { label: s.label, done: 'Season Ended', doneLogo: 'sissonville-logo.png', last: ended.last, result: ended.result, rows: ended.rows };
+    });
+  }
+  // what MaxPreps says about one game: { state, status, us, them }, or null before it starts
+  function mpScore(data, id) {
+    const c = ((data && data.data && data.data.contests) || []).find(x => x.contestId === id);
+    if (!c) return null;
+    const teams = c.contest.teams, cf = c.calculatedFields || {};
+    const us = teams.find(t => t.teamId === SVILLE_ID), them = teams.find(t => t.teamId !== SVILLE_ID);
+    if (!us || !them) return null;
+    if (us.result && us.score != null && them.score != null) return { state: 'post', status: 'Final', us: us.score, them: them.score };
+    if (!cf.isLiveGameInProgress) return null;
+    const live = t => Number(((cf.teamsCalculated || []).find(x => x.teamId === t.teamId) || {}).currentLiveScore) || 0;
+    return { state: 'in', status: [cf.currentLivePeriod, cf.currentLiveTime].filter(Boolean).join(' ') || 'In progress', us: live(us), them: live(them) };
+  }
   (function () {
     const grid = document.getElementById('sville-grid');
-    const cards = SVILLE.map(s => { const c = manualCard(s); grid.append(c); return { s, c }; });
-    byDate(grid);
-    if (!SVILLE_LIVE) return;
+    let cards = [];
+    wvuData.then(d => {
+      try { svilleData(d); } catch (e) { /* bad data: keep the cards typed in above */ }
+      cards = SVILLE.map(s => { const c = manualCard(s); grid.append(c); return { s, c }; });
+      byDate(grid);
+      // a win the card is showing (from the job) sets off the fireworks, same as one seen live
+      cards.forEach(x => { const g = currentGame(x.s.games || []); if (g && g.mp && g._live && g._live.state === 'post' && g._live.us > g._live.them) hsWin('sville-' + g.mp.c); });
+      watch();
+    });
     const WINDOW_BEFORE = 15 * 60e3, WINDOW_AFTER = FINAL_HOURS * 3600e3;   // keep checking until MetroNews says Final
     const lc = s => String(s || '').trim().toLowerCase();
     // Fireworks for a Sissonville win, same rules as a WVU win: once per browser, skipped if animations are off
@@ -2584,16 +2659,32 @@
       for (const x of cards) {
         // the game the card is showing (same pick as manualCard)
         const g = currentGame(x.s.games || []);
-        if (!g || !g.live || document.hidden) continue;
+        if (!g || !(g.live || g.mp) || document.hidden) continue;
         const t = new Date(g.date).getTime();
         if (Date.now() < t - WINDOW_BEFORE || Date.now() > t + WINDOW_AFTER || (g._live && g._live.state === 'post')) continue;
+        // MaxPreps first (every sport); MetroNews (football) when MaxPreps has nothing yet
+        if (g.mp && !(g._mpAt > Date.now() - 55e3)) {
+          g._mpAt = Date.now();
+          try {
+            const m = mpScore(await getJSON(SVILLE_MP + g.mp.s), g.mp.c);
+            if (m) {
+              g._live = m;
+              if (m.state === 'post' && m.us > m.them) hsWin('sville-' + g.mp.c);
+              const fresh = manualCard(x.s);
+              x.c.replaceWith(fresh);
+              x.c = fresh;
+              continue;
+            }
+          } catch (e) { /* MaxPreps unavailable: try MetroNews, else keep the card as it was */ }
+        }
+        if (!g.live || (g._live && g._live.src !== 'metro' && g._live.state !== 'pre')) continue;
         try {
           const d = await getJSON(SVILLE_LIVE + '?team=' + encodeURIComponent(g.live));
           const m = (d.games || []).find(y => [y.away.name, y.home.name].some(n => lc(n) === lc(g.them.name)));
           if (!m) continue;
           const [us, them] = lc(m.away.name) === lc(g.live) ? [m.away, m.home] : [m.home, m.away];
-          g._live = { state: m.state, status: m.status, us: us.score, them: them.score };
-          if (m.state === 'post' && us.score > them.score) hsWin('sville-' + lc(x.s.label) + '-' + m.id);
+          g._live = { state: m.state, status: m.status, us: us.score, them: them.score, src: 'metro' };
+          if (m.state === 'post' && us.score > them.score) hsWin(g.mp ? 'sville-' + g.mp.c : 'sville-' + lc(x.s.label) + '-' + m.id);
           const fresh = manualCard(x.s);
           x.c.replaceWith(fresh);
           x.c = fresh;
@@ -2601,7 +2692,6 @@
       }
       setTimeout(watch, 30e3);
     }
-    watch();
   })();
 </script>
 </body>
