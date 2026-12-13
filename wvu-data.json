@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-13T03:18:29Z",
+ "updated": "2026-12-13T18:28:50Z",
  "manual": {
   "Baseball": [
    {
@@ -564,7 +564,7 @@
      }
     },
     {
-     "date": "2026-12-20T00:30:00Z",
+     "date": "2026-12-19T22:30:00Z",
      "prefix": "at",
      "us": {
       "name": "Sissonville",
@@ -573,23 +573,23 @@
       "record": "0-2"
      },
      "them": {
-      "name": "Doddridge County",
-      "nick": "Bulldogs",
-      "logo": "https://image.maxpreps.io/school-mascot/0/e/a/0eab1f68-407a-4d93-90f1-082de0c55dba.gif?version=637595188200000000&width=256&height=256",
+      "name": "Preston",
+      "nick": "Knights",
+      "logo": "https://image.maxpreps.io/school-mascot/e/7/b/e7baaf57-94b4-423e-acbb-d242e726fb88.gif?version=637362880800000000&width=256&height=256",
       "knockout": true,
-      "record": "2-0"
+      "record": "0-1"
      },
      "rows": [
       [
        "Venue",
-       "Doddridge County High School"
+       "Preston High School"
       ]
      ],
      "mp": {
-      "c": "09253a24-23a9-4ccb-b171-ec3867c040fe",
+      "c": "95ef7d14-041b-41bc-82c2-59be57bf3cc9",
       "s": "a5dadf08-21fb-4889-bd84-1d0c6816e29a"
      },
-     "where": "West Union, WV"
+     "where": "Kingwood, WV"
     },
     {
      "date": "2026-12-23T00:00:00Z",
@@ -1049,35 +1049,6 @@
   "Girls Basketball": {
    "record": "0-4",
    "games": [
-    {
-     "date": "2026-12-12T16:45:00Z",
-     "prefix": "vs",
-     "us": {
-      "name": "Sissonville",
-      "nick": "Indians",
-      "logo": "sissonville-logo.png",
-      "record": "0-4"
-     },
-     "them": {
-      "name": "Lewis County",
-      "nick": "Minutemen",
-      "logo": "lewis-county-logo.png"
-     },
-     "rows": [
-      [
-       "Venue",
-       "RCB (neutral site)"
-      ]
-     ],
-     "mp": {
-      "c": "897940d3-b3b9-49dc-a27f-61882b59fccb",
-      "s": "e3e91f97-0b3e-4627-9b25-52d957e3aad5"
-     },
-     "final": {
-      "us": 44,
-      "them": 52
-     }
-    },
     {
      "date": "2026-12-16T23:00:00Z",
      "prefix": "vs",
