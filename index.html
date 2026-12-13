@@ -248,8 +248,8 @@
               --mw: min(230px, calc((100% - 1280px) / 2 - 24px));   /* as wide as the strip allows, up to 230px */
               width: var(--mw); left: calc(((100% - 1280px) / 2 - var(--mw)) / 2); }
   }
-  /* the painted Mountaineer: an image inside the cartoon's SVG, placed so his rifle's muzzle sits where the cartoon's does,
-     so the muzzle flash and smoke (click him) still come out of the barrel; the cartoon's own parts are hidden meanwhile */
+  /* the painted Mountaineer: an image inside the cartoon's SVG (so clicks still reach the same handler), flipped through
+     painted frames when he fires; the cartoon's own parts are hidden meanwhile */
   .mascot svg .painted { display: none; }
   .mascot svg.paint .painted { display: inline; pointer-events: auto; cursor: default; }
   .mascot svg.paint > ellipse, .mascot svg.paint .bob > :not(.ready):not(.smoke),
@@ -369,7 +369,7 @@
 
   <div class="mascot mascot-sville" aria-hidden="true">
     <svg viewBox="0 0 160 220" xmlns="http://www.w3.org/2000/svg">
-      <image class="painted" x="66.1" y="7.95" width="142.36" height="212" preserveAspectRatio="none"/>
+      <image class="painted" x="0" y="6" width="160.5" height="212" preserveAspectRatio="none"/>
       <ellipse cx="80" cy="212" rx="52" ry="6" fill="#000" opacity=".35"/>
       <g class="bob" stroke-linejoin="round" stroke-linecap="round">
         <!-- fringed buckskin leggings and moccasins, wide stance -->
@@ -1331,6 +1331,17 @@
 
   // Click the Mountaineer: flintlock fires -- pan flash, muzzle flash, recoil, boom, then a drifting cloud of smoke
   const mascot = document.querySelector('.mascot svg');
+  // the painted Mountaineer fires by flipping through 9 painted frames (raise, flash, smoke, lower), each held this many ms;
+  // frame 0 is also his resting picture. Fetched only on wide screens, all up front so the flipping never waits on the network.
+  const FIRE_MS = [250, 100, 100, 120, 700, 80, 350, 120, 200], FIRE_FLASH = 1270;   // the flash is frame 5
+  let fireImgs = null, firing = false;
+  function loadFire() { if (!fireImgs) fireImgs = FIRE_MS.map((_, i) => { const im = new Image(); im.src = `img/mt-fire-${i}.webp`; return im; }); }
+  function fireFrames() {
+    const art = mascot.querySelector('.painted');
+    firing = true; let t = 0;
+    FIRE_MS.forEach((ms, i) => { setTimeout(() => art.setAttribute('href', `img/mt-fire-${i}.webp`), t); t += ms; });
+    setTimeout(() => { art.setAttribute('href', 'img/mt-fire-0.webp'); firing = false; }, t);
+  }
   // One mascot per section: narrow screens -- the Mountaineer stands under the WVU cards, the Indian under the Sissonville
   // cards; wide screens (one box fixed on the mountains) -- the Indian once the Sissonville cards reach mid-screen, else the Mountaineer
   {
@@ -1351,9 +1362,9 @@
     const place = () => {
       // wide: the painted Mountaineer (loaded only here), framed by his own view box; narrow: the cartoon
       const art = figWvu.querySelector('.painted'), artSv = figSv.querySelector('.painted');
-      if (wide.matches && !art.getAttribute('href')) { art.setAttribute('href', 'img/mountaineer.webp'); artSv.setAttribute('href', 'img/indian.webp'); }
+      if (wide.matches && !art.getAttribute('href')) { art.setAttribute('href', 'img/mt-fire-0.webp'); artSv.setAttribute('href', 'img/indian.webp'); loadFire(); }
       figWvu.classList.toggle('paint', wide.matches); figSv.classList.toggle('paint', wide.matches);
-      figWvu.setAttribute('viewBox', wide.matches ? '62 4 150 218' : '0 0 160 220');
+      figWvu.setAttribute('viewBox', wide.matches ? '0 4 161 218' : '0 0 160 220');
       figSv.setAttribute('viewBox', wide.matches ? '-4 -6 168 226' : '0 0 160 220');
       if (wide.matches) { boxSv.prepend(figWvu); boxWvu.hidden = true; pick(); }
       else { boxWvu.append(figWvu); boxWvu.hidden = false; figWvu.classList.remove('off'); figSv.classList.remove('off'); }
@@ -1428,18 +1439,23 @@
   }
 
   mascot.addEventListener('click', () => {
+    // painted: the frames carry their own flash and smoke; the boom lands on the flash frame (a click mid-shot is ignored)
+    if (mascot.classList.contains('paint')) {
+      if (firing) return;
+      fireFrames(); setTimeout(gunshotSound, FIRE_FLASH);
+      if (++shots % 3 === 0) setTimeout(() => toastyPop('toasty'), FIRE_FLASH + 400);
+      return;
+    }
     gunshotSound();
     const flash = mascot.querySelector('.flash');
     flash.animate([{ opacity: 1 }, { opacity: 1, offset: 0.4 }, { opacity: 0 }], { duration: 120 });
-    // the cartoon kicks back; the painted Mountaineer is one still image, so his flash stays put at the muzzle
-    if (!mascot.classList.contains('paint')) mascot.querySelector('.recoil').animate([
+    mascot.querySelector('.recoil').animate([
       { transform: 'none' },
       { transform: 'translate(-5px, 5px) rotate(-5deg)', offset: 0.12 },
       { transform: 'none' },
     ], { duration: 450, easing: 'ease-out' });
     // small puff at the flintlock pan, then a big cloud out of the muzzle drifting up and away
-    // (the painted Mountaineer on wide screens has his lock higher up the rifle, just above his hand)
-    if (mascot.classList.contains('paint')) puff(111, 84, 3, -6, -14, 3, 900, 0); else puff(77, 137, 3, -6, -14, 3, 900, 0);
+    puff(77, 137, 3, -6, -14, 3, 900, 0);
     for (let i = 0; i < 9; i++) {
       puff(186 + i * 2.5, 15 - i * 3, 4 + Math.random() * 3, 18 + Math.random() * 26, -22 - Math.random() * 30, 2.4 + Math.random() * 1.6, 1600 + Math.random() * 900, i * 25);
     }
@@ -2238,16 +2254,17 @@
   const WVU_MANUAL = [
     { label: 'Rifle', poll: { text: 'Rankings', href: 'https://www.ncaa.com/rankings/rifle/nc/crca' }, games: [
       // Copied from wvu-data.json (GitHub job, Nov 17, 2026): wvusports.com schedule (times TBA), CRCA ranks (ncaa.com),
-      // records overall (conference) and GARC conf. rank from each school's schedule. The Nov 14-15 WVU Fall Classic is over;
+      // records overall (conference) and GARC conf. rank from each school's schedule. Ranks: CRCA poll through Nov 22, 2026;
+      // UAF 9-1 (5-1 PRC) per alaskananooks.com. The Nov 14-15 WVU Fall Classic is over;
       // next meet Jan 15-16, 2027 at Alaska Fairbanks.
-      { date: '2027-01-15T17:00:00Z', timeTBA: true, where: 'Fairbanks, AK', prefix: 'at', us: { rank: null, name: 'West Virginia', short: 'WVU', nick: 'Mountaineers', logo: WVU_CARD_LOGO, record: '10-1 (2-0)' }, them: { rank: 6, name: 'Alaska Fairbanks', short: 'UAF', nick: 'Nanooks', logo: 'https://dxbhsrqyrr690.cloudfront.net/sidearm.nextgen.sites/wvuni.sidearmsports.com/images/logos/u20.png', record: '5-1' }, rows: [['Venue', 'UAF Range']], pairs: [['Conference', 'GARC', null], ['Conf. rank', '1st of 6', null]] },
-      { date: '2027-01-16T17:00:00Z', timeTBA: true, where: 'Fairbanks, AK', prefix: 'at', us: { rank: null, name: 'West Virginia', short: 'WVU', nick: 'Mountaineers', logo: WVU_CARD_LOGO, record: '10-1 (2-0)' }, them: { rank: 6, name: 'Alaska Fairbanks', short: 'UAF', nick: 'Nanooks', logo: 'https://dxbhsrqyrr690.cloudfront.net/sidearm.nextgen.sites/wvuni.sidearmsports.com/images/logos/u20.png', record: '5-1' }, rows: [['Venue', 'TVSA Range']], pairs: [['Conference', 'GARC', null], ['Conf. rank', '1st of 6', null]] },
-      { date: '2027-01-23T17:00:00Z', timeTBA: true, where: 'Morgantown, WV', prefix: 'vs', us: { rank: null, name: 'West Virginia', short: 'WVU', nick: 'Mountaineers', logo: WVU_CARD_LOGO, record: '10-1 (2-0)' }, them: { rank: 4, name: 'Navy', short: 'NAVY', nick: 'Midshipmen ', logo: 'https://dxbhsrqyrr690.cloudfront.net/sidearm.nextgen.sites/wvuni.sidearmsports.com/images/logos/Navy.png', record: '11-0 (3-0)' }, rows: [['Venue', 'WVU Rifle Range']], pairs: [['Conference', 'GARC', 'GARC'], ['Conf. rank', '1st of 6', '1st of 6']] },
-      { date: '2027-01-30T17:00:00Z', timeTBA: true, where: 'Akron, OH', prefix: 'at', us: { rank: null, name: 'West Virginia', short: 'WVU', nick: 'Mountaineers', logo: WVU_CARD_LOGO, record: '10-1 (2-0)' }, them: { rank: 15, name: 'Akron', short: 'AKR', nick: 'Zips', logo: 'https://dxbhsrqyrr690.cloudfront.net/sidearm.nextgen.sites/wvuni.sidearmsports.com/images/logos/android-chrome-192x192.png', record: '3-5 (0-3)' }, rows: [['Venue', 'Robert A. Pinn Shooting Range']], pairs: [['Conference', 'GARC', 'GARC'], ['Conf. rank', '1st of 6', '5th of 6']] },
-      { date: '2027-02-13T17:00:00Z', timeTBA: true, where: 'Lexington, KY', prefix: 'at', us: { rank: null, name: 'West Virginia', short: 'WVU', nick: 'Mountaineers', logo: WVU_CARD_LOGO, record: '10-1 (2-0)' }, them: { rank: 8, name: 'Kentucky', short: 'UK', nick: 'Wildcats', logo: 'https://dxbhsrqyrr690.cloudfront.net/sidearm.nextgen.sites/wvuni.sidearmsports.com/images/logos/Kentucky.png', record: '5-3 (1-1)' }, rows: [['Venue', 'Barker Hall Rifle Range']], pairs: [['Conference', 'GARC', 'GARC'], ['Conf. rank', '1st of 6', '3rd of 6']] },
-      { date: '2027-02-20T17:00:00Z', timeTBA: true, where: 'Morgantown, WV', prefix: 'at', us: { rank: null, name: 'West Virginia', short: 'WVU', nick: 'Mountaineers', logo: WVU_CARD_LOGO, record: '10-1 (2-0)' }, them: { name: 'NCAA Qualifying Match (VMI)', logo: 'wvu-logo.png', noOutline: true }, noOpp: true, rows: [['Venue', 'WVU Shell Building']], pairs: [['Conference', 'GARC', null], ['Conf. rank', '1st of 6', null]] },
-      { date: '2027-02-27T17:00:00Z', through: '2027-02-28T17:00:00Z', timeTBA: true, where: 'Morgantown, WV', prefix: 'at', us: { rank: null, name: 'West Virginia', short: 'WVU', nick: 'Mountaineers', logo: WVU_CARD_LOGO, record: '10-1 (2-0)' }, them: { name: 'GARC Championships', logo: 'wvu-logo.png', noOutline: true }, noOpp: true, rows: [['Venue', 'WVU Shell Building']], pairs: [['Conference', 'GARC', null], ['Conf. rank', '1st of 6', null]] },
-      { date: '2027-03-12T17:00:00Z', through: '2027-03-13T17:00:00Z', timeTBA: true, where: 'Statesboro, GA', prefix: 'at', us: { rank: null, name: 'West Virginia', short: 'WVU', nick: 'Mountaineers', logo: WVU_CARD_LOGO, record: '10-1 (2-0)' }, them: { name: 'NCAA Championships', logo: 'https://dxbhsrqyrr690.cloudfront.net/sidearm.nextgen.sites/wvuni.sidearmsports.com/images/logos/NCAALogoUpdated.png', noOutline: false }, noOpp: true, rows: [['Venue', 'Georgia Southern Shooting Sports Education Center']], pairs: [['Conference', 'GARC', null], ['Conf. rank', '1st of 6', null]] },
+      { date: '2027-01-15T17:00:00Z', timeTBA: true, where: 'Fairbanks, AK', prefix: 'at', us: { rank: 1, name: 'West Virginia', short: 'WVU', nick: 'Mountaineers', logo: WVU_CARD_LOGO, record: '10-1 (2-0)' }, them: { rank: 2, name: 'Alaska Fairbanks', short: 'UAF', nick: 'Nanooks', logo: 'https://dxbhsrqyrr690.cloudfront.net/sidearm.nextgen.sites/wvuni.sidearmsports.com/images/logos/u20.png', record: '9-1 (5-1)' }, rows: [['Venue', 'UAF Range']], pairs: [['Conference', 'GARC', 'PRC'], ['Conf. rank', '1st of 6', null]] },
+      { date: '2027-01-16T17:00:00Z', timeTBA: true, where: 'Fairbanks, AK', prefix: 'at', us: { rank: 1, name: 'West Virginia', short: 'WVU', nick: 'Mountaineers', logo: WVU_CARD_LOGO, record: '10-1 (2-0)' }, them: { rank: 2, name: 'Alaska Fairbanks', short: 'UAF', nick: 'Nanooks', logo: 'https://dxbhsrqyrr690.cloudfront.net/sidearm.nextgen.sites/wvuni.sidearmsports.com/images/logos/u20.png', record: '9-1 (5-1)' }, rows: [['Venue', 'TVSA Range']], pairs: [['Conference', 'GARC', 'PRC'], ['Conf. rank', '1st of 6', null]] },
+      { date: '2027-01-23T17:00:00Z', timeTBA: true, where: 'Morgantown, WV', prefix: 'vs', us: { rank: 1, name: 'West Virginia', short: 'WVU', nick: 'Mountaineers', logo: WVU_CARD_LOGO, record: '10-1 (2-0)' }, them: { rank: 4, name: 'Navy', short: 'NAVY', nick: 'Midshipmen ', logo: 'https://dxbhsrqyrr690.cloudfront.net/sidearm.nextgen.sites/wvuni.sidearmsports.com/images/logos/Navy.png', record: '11-0 (3-0)' }, rows: [['Venue', 'WVU Rifle Range']], pairs: [['Conference', 'GARC', 'GARC'], ['Conf. rank', '1st of 6', '1st of 6']] },
+      { date: '2027-01-30T17:00:00Z', timeTBA: true, where: 'Akron, OH', prefix: 'at', us: { rank: 1, name: 'West Virginia', short: 'WVU', nick: 'Mountaineers', logo: WVU_CARD_LOGO, record: '10-1 (2-0)' }, them: { rank: 9, name: 'Akron', short: 'AKR', nick: 'Zips', logo: 'https://dxbhsrqyrr690.cloudfront.net/sidearm.nextgen.sites/wvuni.sidearmsports.com/images/logos/android-chrome-192x192.png', record: '3-5 (0-3)' }, rows: [['Venue', 'Robert A. Pinn Shooting Range']], pairs: [['Conference', 'GARC', 'GARC'], ['Conf. rank', '1st of 6', '5th of 6']] },
+      { date: '2027-02-13T17:00:00Z', timeTBA: true, where: 'Lexington, KY', prefix: 'at', us: { rank: 1, name: 'West Virginia', short: 'WVU', nick: 'Mountaineers', logo: WVU_CARD_LOGO, record: '10-1 (2-0)' }, them: { rank: 7, name: 'Kentucky', short: 'UK', nick: 'Wildcats', logo: 'https://dxbhsrqyrr690.cloudfront.net/sidearm.nextgen.sites/wvuni.sidearmsports.com/images/logos/Kentucky.png', record: '5-3 (1-1)' }, rows: [['Venue', 'Barker Hall Rifle Range']], pairs: [['Conference', 'GARC', 'GARC'], ['Conf. rank', '1st of 6', '3rd of 6']] },
+      { date: '2027-02-20T17:00:00Z', timeTBA: true, where: 'Morgantown, WV', prefix: 'at', us: { rank: 1, name: 'West Virginia', short: 'WVU', nick: 'Mountaineers', logo: WVU_CARD_LOGO, record: '10-1 (2-0)' }, them: { name: 'NCAA Qualifying Match (VMI)', logo: 'wvu-logo.png', noOutline: true }, noOpp: true, rows: [['Venue', 'WVU Shell Building']], pairs: [['Conference', 'GARC', null], ['Conf. rank', '1st of 6', null]] },
+      { date: '2027-02-27T17:00:00Z', through: '2027-02-28T17:00:00Z', timeTBA: true, where: 'Morgantown, WV', prefix: 'at', us: { rank: 1, name: 'West Virginia', short: 'WVU', nick: 'Mountaineers', logo: WVU_CARD_LOGO, record: '10-1 (2-0)' }, them: { name: 'GARC Championships', logo: 'wvu-logo.png', noOutline: true }, noOpp: true, rows: [['Venue', 'WVU Shell Building']], pairs: [['Conference', 'GARC', null], ['Conf. rank', '1st of 6', null]] },
+      { date: '2027-03-12T17:00:00Z', through: '2027-03-13T17:00:00Z', timeTBA: true, where: 'Statesboro, GA', prefix: 'at', us: { rank: 1, name: 'West Virginia', short: 'WVU', nick: 'Mountaineers', logo: WVU_CARD_LOGO, record: '10-1 (2-0)' }, them: { name: 'NCAA Championships', logo: 'https://dxbhsrqyrr690.cloudfront.net/sidearm.nextgen.sites/wvuni.sidearmsports.com/images/logos/NCAALogoUpdated.png', noOutline: false }, noOpp: true, rows: [['Venue', 'Georgia Southern Shooting Sports Education Center']], pairs: [['Conference', 'GARC', null], ['Conf. rank', '1st of 6', null]] },
     ] },
     // 2026 season over (ESPN; final USA TODAY Coaches Poll Jun 23, 2026). Won the Morgantown Regional and Super Regional,
     // 2-2 at the program's first College World Series, eliminated by North Carolina 12-7 on Jun 17.
