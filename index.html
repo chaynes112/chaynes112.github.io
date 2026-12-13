@@ -46,6 +46,14 @@
     body::before { background-image: linear-gradient(180deg, rgba(0, 10, 28, .1) 0%, rgba(0, 10, 28, .3) 40%, rgba(0, 12, 30, .78) 100%),
                                      url("img/bg-mobile.jpg"); }
   }
+  /* basketball season (Dec 1 - Apr 15, set on <html> by the script at the end of <head>): the Hope Coliseum scene instead */
+  html.hoops body::before { background-image: linear-gradient(180deg, rgba(0, 10, 28, .15) 0%, rgba(0, 10, 28, .4) 40%, rgba(0, 12, 30, .82) 100%),
+                                              url("img/bg-coliseum.jpg");
+                            background-position: center 35%; }
+  @media (max-aspect-ratio: 4/5) {
+    html.hoops body::before { background-image: linear-gradient(180deg, rgba(0, 10, 28, .15) 0%, rgba(0, 10, 28, .4) 40%, rgba(0, 12, 30, .82) 100%),
+                                                url("img/bg-coliseum-mobile.jpg"); }
+  }
   #stars { position: fixed; inset: 0; z-index: 0; width: 100vw; height: 100vh; }
   main {
     position: relative; z-index: 2;
@@ -298,6 +306,11 @@
   /* refresh: the cards stay hidden (still taking up their space) until they've loaded and the page is back at its spot */
   html.restoring main > :not(.mascot) { visibility: hidden; }
 </style>
+<script>
+  // Season background: Hope Coliseum from Dec 1 through Apr 15 (basketball), the stadium the rest of the year
+  (function () { const d = new Date(), m = d.getMonth() + 1;
+    if (m === 12 || m <= 3 || (m === 4 && d.getDate() <= 15)) document.documentElement.classList.add('hoops'); })();
+</script>
 </head>
 <body>
 <canvas id="stars"></canvas>
@@ -356,7 +369,7 @@
 
   <div class="mascot mascot-sville" aria-hidden="true">
     <svg viewBox="0 0 160 220" xmlns="http://www.w3.org/2000/svg">
-      <image class="painted" x="32.6" y="9.6" width="169" height="210.4" preserveAspectRatio="none"/>
+      <image class="painted" x="66.1" y="7.95" width="142.36" height="212" preserveAspectRatio="none"/>
       <ellipse cx="80" cy="212" rx="52" ry="6" fill="#000" opacity=".35"/>
       <g class="bob" stroke-linejoin="round" stroke-linecap="round">
         <!-- fringed buckskin leggings and moccasins, wide stance -->
@@ -1340,7 +1353,7 @@
       const art = figWvu.querySelector('.painted'), artSv = figSv.querySelector('.painted');
       if (wide.matches && !art.getAttribute('href')) { art.setAttribute('href', 'img/mountaineer.webp'); artSv.setAttribute('href', 'img/indian.webp'); }
       figWvu.classList.toggle('paint', wide.matches); figSv.classList.toggle('paint', wide.matches);
-      figWvu.setAttribute('viewBox', wide.matches ? '28 4 178 218' : '0 0 160 220');
+      figWvu.setAttribute('viewBox', wide.matches ? '62 4 150 218' : '0 0 160 220');
       figSv.setAttribute('viewBox', wide.matches ? '-4 -6 168 226' : '0 0 160 220');
       if (wide.matches) { boxSv.prepend(figWvu); boxWvu.hidden = true; pick(); }
       else { boxWvu.append(figWvu); boxWvu.hidden = false; figWvu.classList.remove('off'); figSv.classList.remove('off'); }
@@ -1418,14 +1431,15 @@
     gunshotSound();
     const flash = mascot.querySelector('.flash');
     flash.animate([{ opacity: 1 }, { opacity: 1, offset: 0.4 }, { opacity: 0 }], { duration: 120 });
-    mascot.querySelector('.recoil').animate([
+    // the cartoon kicks back; the painted Mountaineer is one still image, so his flash stays put at the muzzle
+    if (!mascot.classList.contains('paint')) mascot.querySelector('.recoil').animate([
       { transform: 'none' },
       { transform: 'translate(-5px, 5px) rotate(-5deg)', offset: 0.12 },
       { transform: 'none' },
     ], { duration: 450, easing: 'ease-out' });
     // small puff at the flintlock pan, then a big cloud out of the muzzle drifting up and away
     // (the painted Mountaineer on wide screens has his lock higher up the rifle, just above his hand)
-    if (mascot.classList.contains('paint')) puff(114, 95, 3, -6, -14, 3, 900, 0); else puff(77, 137, 3, -6, -14, 3, 900, 0);
+    if (mascot.classList.contains('paint')) puff(111, 84, 3, -6, -14, 3, 900, 0); else puff(77, 137, 3, -6, -14, 3, 900, 0);
     for (let i = 0; i < 9; i++) {
       puff(186 + i * 2.5, 15 - i * 3, 4 + Math.random() * 3, 18 + Math.random() * 26, -22 - Math.random() * 30, 2.4 + Math.random() * 1.6, 1600 + Math.random() * 900, i * 25);
     }
