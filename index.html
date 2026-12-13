@@ -37,8 +37,16 @@
     font-family: "Inter", system-ui, sans-serif;
     overflow-x: hidden;
   }
+  /* night scene behind everything: mountains, fog and the lit stadium, darkening toward the bottom so the cards read;
+     a fixed layer rather than background-attachment: fixed, which phones ignore */
+  body::before { content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+                 background: linear-gradient(180deg, rgba(0, 10, 28, .1) 0%, rgba(0, 10, 28, .3) 40%, rgba(0, 12, 30, .78) 100%),
+                             var(--deep) url("img/bg-desktop.jpg") center top / cover no-repeat; }
+  @media (max-aspect-ratio: 4/5) {
+    body::before { background-image: linear-gradient(180deg, rgba(0, 10, 28, .1) 0%, rgba(0, 10, 28, .3) 40%, rgba(0, 12, 30, .78) 100%),
+                                     url("img/bg-mobile.jpg"); }
+  }
   #stars { position: fixed; inset: 0; z-index: 0; width: 100vw; height: 100vh; }
-  .mountains { position: fixed; left: 0; right: 0; bottom: 0; width: 100%; height: 38vh; z-index: 1; }
   main {
     position: relative; z-index: 2;
     min-height: 100%;
@@ -55,23 +63,40 @@
   /* The pop-up guy peeks in from the bottom-right corner, like the old arcade gag */
   #toasty { position: fixed; z-index: 5; right: 0; bottom: 0; width: min(260px, 55vw); pointer-events: none; }
   #toasty img { display: block; width: 100%; height: auto; }
-  .logo-wrap img { width: 100%; height: auto; display: block; filter: drop-shadow(0 6px 18px rgba(0,0,0,.5)); }
+  .logo-wrap img { width: 100%; height: auto; display: block; filter: drop-shadow(0 6px 18px rgba(0,0,0,.55)) drop-shadow(0 0 26px rgba(234,170,0,.35)); }
   .logo-fallback {
     font-family: "Oswald", Impact, sans-serif; font-weight: 700;
     font-size: clamp(4rem, 18vw, 8rem); line-height: 1; color: var(--gold);
     letter-spacing: -.04em; text-shadow: 0 6px 18px rgba(0,0,0,.5);
   }
-  .tag {
-    font-family: "Oswald", Impact, sans-serif; font-weight: 500;
-    font-size: clamp(1.1rem, 3.5vw, 1.6rem);
-    color: var(--gold); letter-spacing: .12em; word-spacing: .3em; text-transform: uppercase;   /* word-spacing: about one extra space between words */
-    margin: 0; animation: rise 1.2s .3s ease-out both;
-  }
+  .tag { display: flex; flex-direction: column; align-items: center; margin: 0; line-height: 1;
+         font-family: "Oswald", Impact, sans-serif; text-transform: uppercase; animation: rise 1.2s .3s ease-out both; }
+  /* brushed-chrome lettering: light-dark-light bands clipped to the text, a dark edge under it and a soft shadow */
+  .tag-top { display: block; font-style: italic; font-weight: 700; font-size: clamp(2.3rem, 8.4vw, 5.4rem); letter-spacing: .01em;
+             padding: 0 .12em;   /* room for the slanted letters' tips */
+             background: linear-gradient(180deg, #ffffff 0%, #e4eaf1 36%, #8d99a8 50%, #f5f8fb 62%, #b7c1cd 100%);
+             -webkit-background-clip: text; background-clip: text; color: transparent;
+             filter: drop-shadow(0 3px 0 #0a1830) drop-shadow(0 8px 16px rgba(0, 0, 0, .6)); }
+  .tag-sub { display: flex; align-items: center; justify-content: center; gap: .55em; width: 100%; margin-top: .22em;
+             font-style: italic; font-weight: 700; font-size: clamp(1.25rem, 4.2vw, 2.7rem); color: var(--gold);
+             text-shadow: 0 2px 0 #3d2c00, 0 0 18px rgba(234, 170, 0, .35); }
+  .tag-sub span { letter-spacing: .34em; margin-right: -.34em; }   /* the spacing's trailing gap taken back so the word stays centered */
+  .tag-sub::before, .tag-sub::after { content: ""; flex: 0 1 13rem; min-width: 1.2rem; height: 3px; border-radius: 2px;
+             background: linear-gradient(90deg, transparent, var(--gold)); box-shadow: 0 0 10px rgba(234, 170, 0, .5); }
+  .tag-sub::after { background: linear-gradient(270deg, transparent, var(--gold)); }
+  /* Sissonville: same chrome name, INDIANS and its rules in the logo's red */
+  .tag.sv .tag-sub { color: #ee2021; text-shadow: 0 2px 0 #3d0606, 0 0 18px rgba(238, 32, 33, .35); }
+  .tag.sv .tag-sub::before { background: linear-gradient(90deg, transparent, #ee2021); box-shadow: 0 0 10px rgba(238, 32, 33, .5); }
+  .tag.sv .tag-sub::after { background: linear-gradient(270deg, transparent, #ee2021); box-shadow: 0 0 10px rgba(238, 32, 33, .5); }
   .subhead {
-    font: 500 .95rem "Oswald", Impact, sans-serif; letter-spacing: .18em; word-spacing: .3em; text-transform: uppercase;
-    color: var(--text); opacity: .8; margin: .45rem 0 0; animation: rise 1.2s .5s ease-out both;
+    display: flex; align-items: center; justify-content: center; gap: 1em; width: min(900px, 100%);
+    font: 500 clamp(.9rem, 2.2vw, 1.15rem) "Oswald", Impact, sans-serif; letter-spacing: .4em; text-transform: uppercase;
+    color: var(--text); opacity: .9; margin: .9rem 0 0; animation: rise 1.2s .5s ease-out both;
   }
-  .games .subhead { margin: -.5rem 0 2.25rem; animation: none; }
+  .subhead span { margin-right: -.4em; white-space: nowrap; }
+  .subhead::before, .subhead::after { content: ""; flex: 1 1 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(190, 215, 255, .55)); }
+  .subhead::after { background: linear-gradient(270deg, transparent, rgba(190, 215, 255, .55)); }
+  .games .subhead { margin: .9rem auto 2.25rem; animation: none; }
   @keyframes rise { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
   .music {
     position: fixed; z-index: 3; right: 1.25rem; bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
@@ -97,10 +122,6 @@
   }
   midi-player { display: none; }
   .games { width: min(1280px, 100%); margin-top: 2.25rem; animation: rise 1.2s 1.2s ease-out both; }
-  .games h2 {
-    font: 500 1rem "Oswald", Impact, sans-serif; letter-spacing: .2em; word-spacing: .3em; text-transform: uppercase;
-    color: var(--gold); margin: 0 0 .9rem;
-  }
   .game-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(480px, 100%), 1fr)); gap: 1rem; }
   /* WVU | opponent comparison table under each matchup */
   .game .cmp { display: grid; grid-template-columns: auto 1fr 1fr; gap: .2rem .8rem; margin: .75rem 0 0; font-size: .88rem; white-space: nowrap; }
@@ -120,23 +141,30 @@
     .game .team-name { height: auto; min-height: 32px; } .game .team, .game .team-main, .game .team-name span { min-width: 0; } .game .team { flex: 1 1 0; } }
   @media (max-width: 360px) { .game .cmp { column-gap: .35rem; } }   /* room for "Mountaineers" without breaking it */
   .game {
-    /* WVU blue, a shade brighter than the night-sky page so the cards stand out from it, still see-through */
-    background: rgba(0, 48, 110, .72); border: 2px solid rgba(234, 170, 0, .35); border-top: 3px solid var(--gold);
-    border-radius: 10px; padding: 1rem 1.1rem; text-align: left;
+    /* dark blue glass over the night scene, with a glowing edge in the card's color (--glow: r, g, b) */
+    --glow: 70, 150, 255;
+    background: linear-gradient(160deg, rgba(10, 42, 96, .84), rgba(3, 16, 42, .9));
+    border: 1.5px solid rgba(var(--glow), .6); border-radius: 8px; padding: 0 1.1rem 1rem; text-align: left;
+    box-shadow: 0 0 16px rgba(var(--glow), .3), inset 0 0 24px rgba(var(--glow), .12);
   }
-  .game .sport { font: 500 .8rem "Oswald", Impact, sans-serif; letter-spacing: .16em; text-transform: uppercase; color: var(--gold); }
+  /* the sport name: a header strip across the top of the card, lit from the left */
+  .game .sport { margin: 0 -1.1rem; padding: .6rem 1.1rem .5rem; border-radius: 7px 7px 0 0;
+                 font: italic 700 1.1rem "Oswald", Impact, sans-serif; letter-spacing: .05em; text-transform: uppercase; color: var(--gold);
+                 background: linear-gradient(90deg, rgba(var(--glow), .3), rgba(var(--glow), .08) 55%, transparent 85%);
+                 border-bottom: 1px solid rgba(var(--glow), .35); text-shadow: 0 1px 0 rgba(0, 0, 0, .6); }
   /* a big ball for the sport in each card's top right corner, in the empty space beside the matchup */
   .game { position: relative; }
-  .game .sport[data-ball]::before { content: ''; position: absolute; top: 1.2rem; right: 1.4rem; width: 6rem; height: 6rem;
-                                    background: center / contain no-repeat; pointer-events: none; }
-  @media (max-width: 480px) { .game .sport[data-ball]::before { top: .9rem; right: 1rem; width: 3.4rem; height: 3.4rem; } }   /* phones: smaller, so it stays clear of the longer lines below */
-  .game .sport[data-ball="football"]::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cdefs%3E%3CradialGradient id='fbg' cx='.42' cy='.3' r='.78'%3E%3Cstop offset='0' stop-color='%23b56b3b'/%3E%3Cstop offset='.45' stop-color='%238c4622'/%3E%3Cstop offset='.85' stop-color='%235f2d13'/%3E%3Cstop offset='1' stop-color='%234a210c'/%3E%3C/radialGradient%3E%3ClinearGradient id='fbs' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='.14'/%3E%3Cstop offset='.4' stop-color='%23fff' stop-opacity='0'/%3E%3Cstop offset='.68' stop-color='%23000' stop-opacity='0'/%3E%3Cstop offset='1' stop-color='%23000' stop-opacity='.3'/%3E%3C/linearGradient%3E%3CclipPath id='fbc'%3E%3Cpath d='M25.459 11.439A15.583 15.583 0 0 0 -1.459 11.439A1.114 1.114 0 0 0 -1.459 12.561A15.583 15.583 0 0 0 25.459 12.561A1.114 1.114 0 0 0 25.459 11.439Z'/%3E%3C/clipPath%3E%3C/defs%3E%3Cg transform='rotate%28-35 12 12%29'%3E%3Cpath d='M25.459 11.439A15.583 15.583 0 0 0 -1.459 11.439A1.114 1.114 0 0 0 -1.459 12.561A15.583 15.583 0 0 0 25.459 12.561A1.114 1.114 0 0 0 25.459 11.439Z' fill='url%28%23fbg%29'/%3E%3Cg clip-path='url%28%23fbc%29'%3E%3Cpath d='M17.692 3.549Q19.177 12 17.692 20.451L19.548 19.578Q21.033 12 19.548 4.422ZM6.308 3.549Q4.823 12 6.308 20.451L4.452 19.578Q2.967 12 4.452 4.422Z' fill='%23f2ede4'/%3E%3Cpath d='M25.459 11.439A15.583 15.583 0 0 0 -1.459 11.439A1.114 1.114 0 0 0 -1.459 12.561A15.583 15.583 0 0 0 25.459 12.561A1.114 1.114 0 0 0 25.459 11.439Z' fill='url%28%23fbs%29'/%3E%3Cpath d='M-1.611 12L-.93 11.579L-.25 11.298L.431 11.056L1.111 10.844L1.792 10.656L2.472 10.489L3.153 10.339L3.834 10.206L4.514 10.088L5.195 9.982L5.875 9.889L6.556 9.808L7.236 9.737L7.917 9.676L8.597 9.626L9.278 9.585L9.958 9.553L10.639 9.531L11.319 9.517L12 9.513L12.681 9.517L13.361 9.531L14.042 9.553L14.722 9.585L15.403 9.626L16.083 9.676L16.764 9.737L17.444 9.808L18.125 9.889L18.805 9.982L19.486 10.088L20.166 10.206L20.847 10.339L21.528 10.489L22.208 10.656L22.889 10.844L23.569 11.056L24.25 11.298L24.93 11.579L25.611 12' fill='none' stroke='%233a1907' stroke-width='.3' opacity='.9'/%3E%3C/g%3E%3Cpath d='M7.546 9.708L8.288 9.648L9.03 9.599L9.773 9.561L10.515 9.534L11.258 9.518L12 9.513L12.742 9.518L13.485 9.534L14.227 9.561L14.97 9.599L15.712 9.648L16.454 9.708' fill='none' stroke='%23f4f0e8' stroke-width='.32' stroke-linecap='round'/%3E%3Cpath d='M7.958 8.618L8.123 10.715M9.114 8.54L9.23 10.641M10.269 8.49L10.338 10.592M11.423 8.464L11.446 10.568M12.577 8.464L12.554 10.568M13.731 8.49L13.662 10.592M14.886 8.54L14.77 10.641M16.042 8.618L15.877 10.715' stroke='%23f4f0e8' stroke-width='.42' stroke-linecap='round'/%3E%3Cpath d='M25.459 11.439A15.583 15.583 0 0 0 -1.459 11.439A1.114 1.114 0 0 0 -1.459 12.561A15.583 15.583 0 0 0 25.459 12.561A1.114 1.114 0 0 0 25.459 11.439Z' fill='none' stroke='%232a1206' stroke-width='.4'/%3E%3C/g%3E%3C/svg%3E"); }
-  .game .sport[data-ball="soccer"]::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke-linejoin='round'%3E%3Cdefs%3E%3CclipPath id='c'%3E%3Ccircle cx='12' cy='12' r='10.6'/%3E%3C/clipPath%3E%3C/defs%3E%3Ccircle cx='12' cy='12' r='10.6' fill='%23fff'/%3E%3Cg clip-path='url%28%23c%29' stroke='%23141414' stroke-width='1' stroke-linejoin='round'%3E%3Cpath d='M12 8.7 L12 3.3 M15.23 0.95 L21.51 5.51 M15.14 10.98 L20.27 9.31 M23.51 11.66 L21.11 19.04 M13.94 14.67 L17.11 19.04 M15.88 22.84 L8.12 22.84 M10.06 14.67 L6.89 19.04 M2.89 19.04 L0.49 11.66 M8.86 10.98 L3.73 9.31 M2.49 5.51 L8.77 0.95' fill='none'/%3E%3Cpath d='M12 8.7 L15.14 10.98 L13.94 14.67 L10.06 14.67 L8.86 10.98Z' fill='%23141414'/%3E%3Cpath d='M12 3.3 L8.77 0.95 L10 -2.85 L14 -2.85 L15.23 0.95Z' fill='%23141414'/%3E%3Cpath d='M20.27 9.31 L21.51 5.51 L25.51 5.51 L26.74 9.31 L23.51 11.66Z' fill='%23141414'/%3E%3Cpath d='M17.11 19.04 L21.11 19.04 L22.35 22.84 L19.11 25.19 L15.88 22.84Z' fill='%23141414'/%3E%3Cpath d='M6.89 19.04 L8.12 22.84 L4.89 25.19 L1.65 22.84 L2.89 19.04Z' fill='%23141414'/%3E%3Cpath d='M3.73 9.31 L0.49 11.66 L-2.74 9.31 L-1.51 5.51 L2.49 5.51Z' fill='%23141414'/%3E%3C/g%3E%3Ccircle cx='12' cy='12' r='10.6' fill='none' stroke='%23141414' stroke-width='.45'/%3E%3C/svg%3E"); }
-  .game .sport[data-ball="basketball"]::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10.6' fill='%23e8731d' stroke='%23141414' stroke-width='.45'/%3E%3Cpath d='M1.4 12 H22.6 M12 1.4 V22.6 M4.4 4.6 Q9.4 12 4.4 19.4 M19.6 4.6 Q14.6 12 19.6 19.4' stroke='%23141414' stroke-width='.85' fill='none'/%3E%3C/svg%3E"); }
-  .game .sport[data-ball="volleyball"]::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke-linejoin='round'%3E%3Cg transform='translate%2812 12%29 scale%281.1778%29 translate%28-12 -12%29' stroke='%23141414' stroke-width='.9' stroke-linecap='round'%3E%3Cpath d='M12 12A8 8 0 0 0 20 16A9 9 0 0 1 4.54 16.93A8 8 0 0 1 12 12Z' fill='%23fff' stroke='none'/%3E%3Cpath d='M12 12A8 8 0 0 0 4.54 16.93A9 9 0 0 1 11.46 3.07A8 8 0 0 1 12 12Z' fill='%23eaaa00' stroke='none'/%3E%3Cpath d='M12 12A8 8 0 0 0 11.46 3.07A9 9 0 0 1 20 16A8 8 0 0 1 12 12Z' fill='%230d3b8c' stroke='none'/%3E%3Cpath d='M12 12a8 8 0 0 0 8 4M7.5 13.5a12 12 0 0 0 8.5 6.5M12 12a8 8 0 0 0 -7.464 4.928M12.951 7.353a12 12 0 0 0 -9.88 4.111M12 12a8 8 0 0 0 -.536 -8.928M15.549 15.147a12 12 0 0 0 1.38 -10.611' fill='none'/%3E%3C/g%3E%3Ccircle cx='12' cy='12' r='10.6' fill='none' stroke='%23141414' stroke-width='.45'/%3E%3C/svg%3E"); }
-  .game .sport[data-ball="baseball"]::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke-linejoin='round'%3E%3Cdefs%3E%3CclipPath id='c'%3E%3Ccircle cx='12' cy='12' r='10.6'/%3E%3C/clipPath%3E%3C/defs%3E%3Ccircle cx='12' cy='12' r='10.6' fill='%23fff'/%3E%3Cg clip-path='url%28%23c%29' fill='none' stroke='%23d22' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.2 0.6 Q11.2 12 3.2 23.4' stroke-width='1.15'/%3E%3Cpath d='M4.85 5.95 L6.17 6.23 L7.01 5.16' stroke-width='.85'/%3E%3Cpath d='M5.55 8.07 L6.83 8.51 L7.79 7.56' stroke-width='.85'/%3E%3Cpath d='M5.95 10.18 L7.16 10.8 L8.24 9.99' stroke-width='.85'/%3E%3Cpath d='M6.04 12.72 L7.13 13.53 L8.33 12.92' stroke-width='.85'/%3E%3Cpath d='M5.79 14.86 L6.75 15.81 L8.03 15.36' stroke-width='.85'/%3E%3Cpath d='M5.23 17.02 L6.06 18.08 L7.39 17.81' stroke-width='.85'/%3E%3Cpath d='M20.8 0.6 Q12.8 12 20.8 23.4' stroke-width='1.15'/%3E%3Cpath d='M19.15 5.95 L17.83 6.23 L16.99 5.16' stroke-width='.85'/%3E%3Cpath d='M18.45 8.07 L17.17 8.51 L16.21 7.56' stroke-width='.85'/%3E%3Cpath d='M18.05 10.18 L16.84 10.8 L15.76 9.99' stroke-width='.85'/%3E%3Cpath d='M17.96 12.72 L16.87 13.53 L15.67 12.92' stroke-width='.85'/%3E%3Cpath d='M18.21 14.86 L17.25 15.81 L15.97 15.36' stroke-width='.85'/%3E%3Cpath d='M18.77 17.02 L17.94 18.08 L16.61 17.81' stroke-width='.85'/%3E%3C/g%3E%3Ccircle cx='12' cy='12' r='10.6' fill='none' stroke='%23141414' stroke-width='.45'/%3E%3C/svg%3E"); }
-  .game .sport[data-ball="softball"]::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke-linejoin='round'%3E%3Cdefs%3E%3CclipPath id='c'%3E%3Ccircle cx='12' cy='12' r='10.6'/%3E%3C/clipPath%3E%3C/defs%3E%3Ccircle cx='12' cy='12' r='10.6' fill='%23dff23a'/%3E%3Cg clip-path='url%28%23c%29' fill='none' stroke='%23d22' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.2 0.6 Q11.2 12 3.2 23.4' stroke-width='1.15'/%3E%3Cpath d='M4.85 5.95 L6.17 6.23 L7.01 5.16' stroke-width='.85'/%3E%3Cpath d='M5.55 8.07 L6.83 8.51 L7.79 7.56' stroke-width='.85'/%3E%3Cpath d='M5.95 10.18 L7.16 10.8 L8.24 9.99' stroke-width='.85'/%3E%3Cpath d='M6.04 12.72 L7.13 13.53 L8.33 12.92' stroke-width='.85'/%3E%3Cpath d='M5.79 14.86 L6.75 15.81 L8.03 15.36' stroke-width='.85'/%3E%3Cpath d='M5.23 17.02 L6.06 18.08 L7.39 17.81' stroke-width='.85'/%3E%3Cpath d='M20.8 0.6 Q12.8 12 20.8 23.4' stroke-width='1.15'/%3E%3Cpath d='M19.15 5.95 L17.83 6.23 L16.99 5.16' stroke-width='.85'/%3E%3Cpath d='M18.45 8.07 L17.17 8.51 L16.21 7.56' stroke-width='.85'/%3E%3Cpath d='M18.05 10.18 L16.84 10.8 L15.76 9.99' stroke-width='.85'/%3E%3Cpath d='M17.96 12.72 L16.87 13.53 L15.67 12.92' stroke-width='.85'/%3E%3Cpath d='M18.21 14.86 L17.25 15.81 L15.97 15.36' stroke-width='.85'/%3E%3Cpath d='M18.77 17.02 L17.94 18.08 L16.61 17.81' stroke-width='.85'/%3E%3C/g%3E%3Ccircle cx='12' cy='12' r='10.6' fill='none' stroke='%23141414' stroke-width='.45'/%3E%3C/svg%3E"); }
-  .game .sport[data-ball="rifle"]::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='10.6' fill='%23fff' stroke='%23141414' stroke-width='.45'/%3E%3Ccircle cx='12' cy='12' r='7.6' fill='none' stroke='%23141414' stroke-width='.9'/%3E%3Ccircle cx='12' cy='12' r='5.4' fill='%23141414'/%3E%3Ccircle cx='12' cy='12' r='3.4' fill='none' stroke='%23fff' stroke-width='.8'/%3E%3Ccircle cx='12' cy='12' r='1.4' fill='%23d22'/%3E%3C/svg%3E"); }
+  .game .sport[data-ball]::before { content: ''; position: absolute; top: 1.1rem; right: 1.3rem; width: 6.5rem; height: 6.5rem;
+                                    background: center / contain no-repeat; pointer-events: none;
+                                    filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .55)); }
+  @media (max-width: 480px) { .game .sport[data-ball]::before { top: .8rem; right: 1rem; width: 3.6rem; height: 3.6rem; } }   /* phones: smaller, so it stays clear of the longer lines below */
+  .game .sport[data-ball="football"]::before { background-image: url("img/ball-football.webp"); }
+  .game .sport[data-ball="soccer"]::before { background-image: url("img/ball-soccer.webp"); }
+  .game .sport[data-ball="basketball"]::before { background-image: url("img/ball-basketball.webp"); }
+  .game .sport[data-ball="volleyball"]::before { background-image: url("img/ball-volleyball.webp"); }
+  .game .sport[data-ball="baseball"]::before { background-image: url("img/ball-baseball.webp"); }
+  .game .sport[data-ball="softball"]::before { background-image: url("img/ball-softball.webp"); }
+  .game .sport[data-ball="rifle"]::before { background-image: url("img/ball-rifle.webp"); }
   .game .matchup { display: flex; align-items: center; gap: .55rem; margin: .5rem 0 .35rem; font-weight: 600; font-size: 1.1rem; line-height: 1.25; }
   /* Matchup: [logo][rank] West Virginia / record  vs  [logo][rank] Opponent / record -- the biggest text on the card */
   .game .teams { display: flex; align-items: flex-start; gap: .5rem; margin: .9rem 0 .75rem; }
@@ -172,9 +200,9 @@
   @media (prefers-reduced-motion: reduce) { .game .live { animation: none; } }
   .game .final { color: var(--gold); font-weight: 700; }
   /* a card with a game in progress: green border (LIVE NOW itself stays red) */
-  .game:has(.live) { border-color: rgba(34, 221, 34, .35); border-top-color: #22dd22; }
+  .game:has(.live) { --glow: 34, 221, 34; }
   /* a finished game (FINAL), until the card moves on to the next game: light blue border */
-  .game:has(.final) { border-color: rgba(91, 192, 235, .35); border-top-color: #5bc0eb; }
+  .game:has(.final) { --glow: 91, 192, 235; }
   /* live / final score, right after each team's name */
   .game .team-score { font: 700 1.6rem/32px "Oswald", Impact, sans-serif; margin-left: .35rem; flex: none; }
   .game .team-score.lost { opacity: .55; }
@@ -193,15 +221,12 @@
                               filter: drop-shadow(0 0 .6px rgba(255,255,255,.95)) drop-shadow(0 0 .6px rgba(255,255,255,.95)); }
   .games .source { margin: .7rem 0 0; font-size: .78rem; opacity: .55; }
   .games.sville { margin-top: 4rem; }
-  .games.sville h2 { color: #ee2021; }   /* Sissonville red (the logo's) */
   /* Sissonville cards: red border, sport label and column heads, on a see-through near-black (live and FINAL borders still win) */
-  .games.sville .game { background: rgba(20, 18, 16, .78); border-color: rgba(238, 32, 33, .35); border-top-color: #ee2021; }
+  .games.sville .game { --glow: 238, 32, 33; background: linear-gradient(160deg, rgba(48, 12, 12, .86), rgba(14, 8, 8, .92)); }
   .games.sville .game .sport, .games.sville .game .cmp-head { color: #ee2021; }
-  /* the balls' black outline and soccer pentagons vanish on the near-black cards, so they get the logos' thin light outline */
-  .games.sville .game .sport[data-ball]::before { filter: drop-shadow(0 0 .6px rgba(255,255,255,.95)) drop-shadow(0 0 .6px rgba(255,255,255,.95)); }
-  .games.sville .game:has(.live) { border-color: rgba(34, 221, 34, .35); border-top-color: #22dd22; }
-  .games.sville .game:has(.final) { border-color: rgba(91, 192, 235, .35); border-top-color: #5bc0eb; }
-  .games .team-logo-wrap { position: relative; width: 96px; margin: 0 auto .6rem; }
+  .games.sville .game:has(.live) { --glow: 34, 221, 34; }
+  .games.sville .game:has(.final) { --glow: 91, 192, 235; }
+  .games .team-logo-wrap { position: relative; width: 120px; margin: 0 auto .9rem; }
   .games .team-logo { display: block; width: 100%; height: auto; filter: drop-shadow(0 4px 10px rgba(0,0,0,.45)); }
   /* Cartoon Mountaineer with the WVU cards, Sissonville Indian with the Sissonville cards: on narrow screens each stands
      under its own section; on wide ones one at a time stands on the mountains -- whichever section is on screen */
@@ -212,10 +237,16 @@
      shrinking to fit when that strip is narrower than 290px */
   @media (min-width: 1640px) {
     .mascot { position: fixed; z-index: 2; bottom: calc(1rem + env(safe-area-inset-bottom, 0px)); margin: 0;
-              --pair: min(290px, calc((100% - 1280px) / 2 - 16px));   /* the size the two figures had side by side */
-              width: calc((var(--pair) - 10px) / 2);
-              left: calc(((100% - 1280px) / 2 - (var(--pair) - 10px) / 2) / 2); }
+              --mw: min(230px, calc((100% - 1280px) / 2 - 24px));   /* as wide as the strip allows, up to 230px */
+              width: var(--mw); left: calc(((100% - 1280px) / 2 - var(--mw)) / 2); }
   }
+  /* the painted Mountaineer: an image inside the cartoon's SVG, placed so his rifle's muzzle sits where the cartoon's does,
+     so the muzzle flash and smoke (click him) still come out of the barrel; the cartoon's own parts are hidden meanwhile */
+  .mascot svg .painted { display: none; }
+  .mascot svg.paint .painted { display: inline; pointer-events: auto; cursor: default; }
+  .mascot svg.paint > ellipse, .mascot svg.paint .bob > :not(.ready):not(.smoke),
+  .mascot svg.paint .recoil > :not(g), .mascot svg.paint .recoil > g > :not(.flash) { display: none; }
+  .mascot svg.paint .bob, .mascot svg.paint .ready { animation: none; }
   /* Country Roads button centered in the strip between the cards and the right edge; up to 1699px the strip is only
      180-210px wide, so the button's side padding is trimmed there so it fits without touching the cards */
   @media (min-width: 1640px) {
@@ -290,19 +321,13 @@
   </svg>
 </div>
 
-<svg class="mountains" viewBox="0 0 1440 400" preserveAspectRatio="none" aria-hidden="true">
-  <path fill="#00213f" d="M0 260 L120 170 L230 230 L380 120 L520 220 L640 150 L780 240 L920 110 L1060 210 L1200 140 L1340 220 L1440 170 L1440 400 L0 400 Z"/>
-  <path fill="#001630" d="M0 320 L160 240 L300 300 L450 210 L600 290 L760 220 L900 300 L1060 230 L1220 300 L1440 240 L1440 400 L0 400 Z"/>
-  <path fill="#000e22" d="M0 370 L200 320 L420 360 L640 310 L860 365 L1080 320 L1300 360 L1440 330 L1440 400 L0 400 Z"/>
-</svg>
-
 <main>
   <div class="logo-wrap">
     <img src="wvu-logo.png" alt="WVU logo" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'logo-fallback',textContent:'WV'}))">
     <button id="r-spot" type="button" tabindex="-1" aria-hidden="true"></button>
   </div>
-  <h1 class="tag">West Virginia Mountaineers</h1>
-  <p class="subhead">Upcoming Games</p>
+  <h1 class="tag"><span class="tag-top">West Virginia</span> <span class="tag-sub"><span>Mountaineers</span></span></h1>
+  <p class="subhead"><span>Upcoming Games</span></p>
 
   <section class="games" aria-label="Next Mountaineer games">
     <div class="game-grid" id="game-grid">
@@ -322,13 +347,14 @@
     <div class="team-logo-wrap">
       <img class="team-logo" src="sissonville-logo.png" alt="Sissonville High School logo">
     </div>
-    <h2 id="sville-title">Sissonville Indians</h2>
-    <p class="subhead">Upcoming Games</p>
+    <h2 id="sville-title" class="tag sv"><span class="tag-top">Sissonville</span> <span class="tag-sub"><span>Indians</span></span></h2>
+    <p class="subhead"><span>Upcoming Games</span></p>
     <div class="game-grid" id="sville-grid"></div>
   </section>
 
   <div class="mascot mascot-sville" aria-hidden="true">
     <svg viewBox="0 0 160 220" xmlns="http://www.w3.org/2000/svg">
+      <image class="painted" x="32.6" y="9.6" width="169" height="210.4" preserveAspectRatio="none"/>
       <ellipse cx="80" cy="212" rx="52" ry="6" fill="#000" opacity=".35"/>
       <g class="bob" stroke-linejoin="round" stroke-linecap="round">
         <!-- fringed buckskin leggings and moccasins, wide stance -->
@@ -1307,6 +1333,11 @@
       if (document.readyState === 'complete') release(); else addEventListener('load', release);
     }
     const place = () => {
+      // wide: the painted Mountaineer (loaded only here), framed by his own view box; narrow: the cartoon
+      const art = figWvu.querySelector('.painted');
+      if (wide.matches && !art.getAttribute('href')) art.setAttribute('href', 'img/mountaineer.webp');
+      figWvu.classList.toggle('paint', wide.matches);
+      figWvu.setAttribute('viewBox', wide.matches ? '28 4 178 218' : '0 0 160 220');
       if (wide.matches) { boxSv.prepend(figWvu); boxWvu.hidden = true; pick(); }
       else { boxWvu.append(figWvu); boxWvu.hidden = false; figWvu.classList.remove('off'); figSv.classList.remove('off'); }
     };
@@ -1389,7 +1420,8 @@
       { transform: 'none' },
     ], { duration: 450, easing: 'ease-out' });
     // small puff at the flintlock pan, then a big cloud out of the muzzle drifting up and away
-    puff(77, 137, 3, -6, -14, 3, 900, 0);
+    // (the painted Mountaineer on wide screens has his lock higher up the rifle, just above his hand)
+    if (mascot.classList.contains('paint')) puff(114, 95, 3, -6, -14, 3, 900, 0); else puff(77, 137, 3, -6, -14, 3, 900, 0);
     for (let i = 0; i < 9; i++) {
       puff(186 + i * 2.5, 15 - i * 3, 4 + Math.random() * 3, 18 + Math.random() * 26, -22 - Math.random() * 30, 2.4 + Math.random() * 1.6, 1600 + Math.random() * 900, i * 25);
     }
