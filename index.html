@@ -247,6 +247,8 @@
   .mascot svg.paint > ellipse, .mascot svg.paint .bob > :not(.ready):not(.smoke),
   .mascot svg.paint .recoil > :not(g), .mascot svg.paint .recoil > g > :not(.flash) { display: none; }
   .mascot svg.paint .bob, .mascot svg.paint .ready { animation: none; }
+  /* the painted Indian (on his rock) hops as one piece when clicked; the cartoon's figure and shadow are hidden */
+  .mascot svg.indian.paint > ellipse, .mascot svg.indian.paint .bob { display: none; }
   /* Country Roads button centered in the strip between the cards and the right edge; up to 1699px the strip is only
      180-210px wide, so the button's side padding is trimmed there so it fits without touching the cards */
   @media (min-width: 1640px) {
@@ -551,6 +553,7 @@
     <svg class="indian off" viewBox="0 0 160 220" xmlns="http://www.w3.org/2000/svg">
       <ellipse cx="80" cy="212" rx="52" ry="6" fill="#000" opacity=".35"/>
       <g class="stomp">
+      <image class="painted" x="6.7" y="0" width="146.7" height="220" preserveAspectRatio="none"/>
       <g class="bob" stroke-linejoin="round" stroke-linecap="round">
         <!-- war bonnet trailers hanging down both sides -->
         <g transform="translate(47.0 84.0) rotate(200.0)"><g class="sway trail" style="animation-delay:-0.00s"><path d="M0 0 Q-6.5 -11.7 -4.5 -21.3 Q0 -29.0 4.5 -21.3 Q6.5 -11.7 0 0 Z" fill="#c8102e" stroke="#141414" stroke-width="1.3"/><path d="M-4.7 -22.6 Q0 -29.0 4.7 -22.6 Q0 -21.3 -4.7 -22.6 Z" fill="#ffffff" stroke="#141414" stroke-width="1"/><path d="M0 -2 L0 -23.4" stroke="#141414" stroke-width="1"/><path d="M0 -7.8 l-3 -4 M0 -11.7 l3 -4 M0 -15.6 l-3 -4" stroke="#7a0a1c" stroke-width=".9"/></g></g>
@@ -1334,10 +1337,11 @@
     }
     const place = () => {
       // wide: the painted Mountaineer (loaded only here), framed by his own view box; narrow: the cartoon
-      const art = figWvu.querySelector('.painted');
-      if (wide.matches && !art.getAttribute('href')) art.setAttribute('href', 'img/mountaineer.webp');
-      figWvu.classList.toggle('paint', wide.matches);
+      const art = figWvu.querySelector('.painted'), artSv = figSv.querySelector('.painted');
+      if (wide.matches && !art.getAttribute('href')) { art.setAttribute('href', 'img/mountaineer.webp'); artSv.setAttribute('href', 'img/indian.webp'); }
+      figWvu.classList.toggle('paint', wide.matches); figSv.classList.toggle('paint', wide.matches);
       figWvu.setAttribute('viewBox', wide.matches ? '28 4 178 218' : '0 0 160 220');
+      figSv.setAttribute('viewBox', wide.matches ? '-4 -6 168 226' : '0 0 160 220');
       if (wide.matches) { boxSv.prepend(figWvu); boxWvu.hidden = true; pick(); }
       else { boxWvu.append(figWvu); boxWvu.hidden = false; figWvu.classList.remove('off'); figSv.classList.remove('off'); }
     };
@@ -1475,8 +1479,10 @@
       { transform: 'none' },
     ], { duration: 500, easing: 'ease-out' });
     // dust kicked up from the lance butt and both feet as he lands
-    for (let i = 0; i < 7; i++) dust(121, 206, 3 + Math.random() * 2, -10 + Math.random() * 28, -6 - Math.random() * 12, 2 + Math.random(), 700 + Math.random() * 400, 220 + i * 15);
-    for (const x of [66, 94]) for (let i = 0; i < 4; i++) dust(x, 209, 3 + Math.random() * 1.5, (x < 80 ? -1 : 1) * (6 + Math.random() * 14), -3 - Math.random() * 7, 1.8 + Math.random(), 600 + Math.random() * 300, 220 + i * 20);
+    // (the painted Indian on wide screens: lance butt and boots on his rock)
+    const pt = indian.classList.contains('paint'), [lx, ly, fy, feet] = pt ? [102, 198, 201, [45, 106]] : [121, 206, 209, [66, 94]];
+    for (let i = 0; i < 7; i++) dust(lx, ly, 3 + Math.random() * 2, -10 + Math.random() * 28, -6 - Math.random() * 12, 2 + Math.random(), 700 + Math.random() * 400, 220 + i * 15);
+    for (const x of feet) for (let i = 0; i < 4; i++) dust(x, fy, 3 + Math.random() * 1.5, (x < (pt ? 75 : 80) ? -1 : 1) * (6 + Math.random() * 14), -3 - Math.random() * 7, 1.8 + Math.random(), 600 + Math.random() * 300, 220 + i * 20);
     if (++stamps % 3 === 0) setTimeout(() => toastyPop('frosty'), 650);
   });
 </script>
