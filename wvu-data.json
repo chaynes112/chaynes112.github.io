@@ -1,6 +1,324 @@
 {
- "updated": "2026-12-13T18:28:50Z",
+ "updated": "2026-12-15T05:41:16Z",
  "manual": {
+  "Rifle": [
+   {
+    "date": "2027-01-15T17:00:00Z",
+    "where": "Fairbanks, AK",
+    "us": {
+     "rank": 1,
+     "name": "West Virginia",
+     "short": "WVU",
+     "nick": "Mountaineers",
+     "logo": "WVU_CARD_LOGO",
+     "record": "10-1 (2-0)"
+    },
+    "rows": [
+     [
+      "Venue",
+      "UAF Range"
+     ]
+    ],
+    "timeTBA": true,
+    "prefix": "at",
+    "them": {
+     "rank": 2,
+     "name": "Alaska Fairbanks",
+     "short": "UAF",
+     "nick": "Nanooks",
+     "logo": "https://dxbhsrqyrr690.cloudfront.net/sidearm.nextgen.sites/wvuni.sidearmsports.com/images/logos/u20.png",
+     "record": "9-1"
+    },
+    "pairs": [
+     [
+      "Conference",
+      "GARC",
+      "PRC"
+     ],
+     [
+      "Conf. rank",
+      "1st of 6",
+      null
+     ]
+    ]
+   },
+   {
+    "date": "2027-01-16T17:00:00Z",
+    "where": "Fairbanks, AK",
+    "us": {
+     "rank": 1,
+     "name": "West Virginia",
+     "short": "WVU",
+     "nick": "Mountaineers",
+     "logo": "WVU_CARD_LOGO",
+     "record": "10-1 (2-0)"
+    },
+    "rows": [
+     [
+      "Venue",
+      "TVSA Range"
+     ]
+    ],
+    "timeTBA": true,
+    "prefix": "at",
+    "them": {
+     "rank": 2,
+     "name": "Alaska Fairbanks",
+     "short": "UAF",
+     "nick": "Nanooks",
+     "logo": "https://dxbhsrqyrr690.cloudfront.net/sidearm.nextgen.sites/wvuni.sidearmsports.com/images/logos/u20.png",
+     "record": "9-1"
+    },
+    "pairs": [
+     [
+      "Conference",
+      "GARC",
+      "PRC"
+     ],
+     [
+      "Conf. rank",
+      "1st of 6",
+      null
+     ]
+    ]
+   },
+   {
+    "date": "2027-01-23T17:00:00Z",
+    "where": "Morgantown, WV",
+    "us": {
+     "rank": 1,
+     "name": "West Virginia",
+     "short": "WVU",
+     "nick": "Mountaineers",
+     "logo": "WVU_CARD_LOGO",
+     "record": "10-1 (2-0)"
+    },
+    "rows": [
+     [
+      "Venue",
+      "WVU Rifle Range"
+     ]
+    ],
+    "timeTBA": true,
+    "prefix": "vs",
+    "them": {
+     "rank": 4,
+     "name": "Navy",
+     "short": "NAVY",
+     "nick": "Midshipmen ",
+     "logo": "https://dxbhsrqyrr690.cloudfront.net/sidearm.nextgen.sites/wvuni.sidearmsports.com/images/logos/Navy.png",
+     "record": "11-0 (3-0)"
+    },
+    "pairs": [
+     [
+      "Conference",
+      "GARC",
+      "GARC"
+     ],
+     [
+      "Conf. rank",
+      "1st of 6",
+      "1st of 6"
+     ]
+    ]
+   },
+   {
+    "date": "2027-01-30T17:00:00Z",
+    "where": "Akron, OH",
+    "us": {
+     "rank": 1,
+     "name": "West Virginia",
+     "short": "WVU",
+     "nick": "Mountaineers",
+     "logo": "WVU_CARD_LOGO",
+     "record": "10-1 (2-0)"
+    },
+    "rows": [
+     [
+      "Venue",
+      "Robert A. Pinn Shooting Range"
+     ]
+    ],
+    "timeTBA": true,
+    "prefix": "at",
+    "them": {
+     "rank": 9,
+     "name": "Akron",
+     "short": "AKR",
+     "nick": "Zips",
+     "logo": "https://dxbhsrqyrr690.cloudfront.net/sidearm.nextgen.sites/wvuni.sidearmsports.com/images/logos/android-chrome-192x192.png",
+     "record": "3-5 (0-3)"
+    },
+    "pairs": [
+     [
+      "Conference",
+      "GARC",
+      "GARC"
+     ],
+     [
+      "Conf. rank",
+      "1st of 6",
+      "5th of 6"
+     ]
+    ]
+   },
+   {
+    "date": "2027-02-13T17:00:00Z",
+    "where": "Lexington, KY",
+    "us": {
+     "rank": 1,
+     "name": "West Virginia",
+     "short": "WVU",
+     "nick": "Mountaineers",
+     "logo": "WVU_CARD_LOGO",
+     "record": "10-1 (2-0)"
+    },
+    "rows": [
+     [
+      "Venue",
+      "Barker Hall Rifle Range"
+     ]
+    ],
+    "timeTBA": true,
+    "prefix": "at",
+    "them": {
+     "rank": 7,
+     "name": "Kentucky",
+     "short": "UK",
+     "nick": "Wildcats",
+     "logo": "https://dxbhsrqyrr690.cloudfront.net/sidearm.nextgen.sites/wvuni.sidearmsports.com/images/logos/Kentucky.png",
+     "record": "7-5 (1-1)"
+    },
+    "pairs": [
+     [
+      "Conference",
+      "GARC",
+      "GARC"
+     ],
+     [
+      "Conf. rank",
+      "1st of 6",
+      "3rd of 6"
+     ]
+    ]
+   },
+   {
+    "date": "2027-02-20T17:00:00Z",
+    "where": "Morgantown, WV",
+    "us": {
+     "rank": 1,
+     "name": "West Virginia",
+     "short": "WVU",
+     "nick": "Mountaineers",
+     "logo": "WVU_CARD_LOGO",
+     "record": "10-1 (2-0)"
+    },
+    "rows": [
+     [
+      "Venue",
+      "WVU Shell Building"
+     ]
+    ],
+    "timeTBA": true,
+    "prefix": "at",
+    "them": {
+     "name": "NCAA Qualifying Match (VMI)",
+     "logo": "wvu-logo.png",
+     "noOutline": true
+    },
+    "noOpp": true,
+    "pairs": [
+     [
+      "Conference",
+      "GARC",
+      null
+     ],
+     [
+      "Conf. rank",
+      "1st of 6",
+      null
+     ]
+    ]
+   },
+   {
+    "date": "2027-02-27T17:00:00Z",
+    "where": "Morgantown, WV",
+    "us": {
+     "rank": 1,
+     "name": "West Virginia",
+     "short": "WVU",
+     "nick": "Mountaineers",
+     "logo": "WVU_CARD_LOGO",
+     "record": "10-1 (2-0)"
+    },
+    "rows": [
+     [
+      "Venue",
+      "WVU Shell Building"
+     ]
+    ],
+    "through": "2027-02-28T17:00:00Z",
+    "timeTBA": true,
+    "prefix": "at",
+    "them": {
+     "name": "GARC Championships",
+     "logo": "wvu-logo.png",
+     "noOutline": true
+    },
+    "noOpp": true,
+    "pairs": [
+     [
+      "Conference",
+      "GARC",
+      null
+     ],
+     [
+      "Conf. rank",
+      "1st of 6",
+      null
+     ]
+    ]
+   },
+   {
+    "date": "2027-03-12T17:00:00Z",
+    "where": "Statesboro, GA",
+    "us": {
+     "rank": 1,
+     "name": "West Virginia",
+     "short": "WVU",
+     "nick": "Mountaineers",
+     "logo": "WVU_CARD_LOGO",
+     "record": "10-1 (2-0)"
+    },
+    "rows": [
+     [
+      "Venue",
+      "Georgia Southern Shooting Sports Education Center"
+     ]
+    ],
+    "through": "2027-03-13T17:00:00Z",
+    "timeTBA": true,
+    "prefix": "at",
+    "them": {
+     "name": "NCAA Championships",
+     "logo": "https://dxbhsrqyrr690.cloudfront.net/sidearm.nextgen.sites/wvuni.sidearmsports.com/images/logos/NCAALogoUpdated.png",
+     "noOutline": false
+    },
+    "noOpp": true,
+    "pairs": [
+     [
+      "Conference",
+      "GARC",
+      null
+     ],
+     [
+      "Conf. rank",
+      "1st of 6",
+      null
+     ]
+    ]
+   }
+  ],
   "Baseball": [
    {
     "date": "2027-02-19T17:00:00Z",
@@ -564,34 +882,6 @@
      }
     },
     {
-     "date": "2026-12-19T22:30:00Z",
-     "prefix": "at",
-     "us": {
-      "name": "Sissonville",
-      "nick": "Indians",
-      "logo": "sissonville-logo.png",
-      "record": "0-2"
-     },
-     "them": {
-      "name": "Preston",
-      "nick": "Knights",
-      "logo": "https://image.maxpreps.io/school-mascot/e/7/b/e7baaf57-94b4-423e-acbb-d242e726fb88.gif?version=637362880800000000&width=256&height=256",
-      "knockout": true,
-      "record": "0-1"
-     },
-     "rows": [
-      [
-       "Venue",
-       "Preston High School"
-      ]
-     ],
-     "mp": {
-      "c": "95ef7d14-041b-41bc-82c2-59be57bf3cc9",
-      "s": "a5dadf08-21fb-4889-bd84-1d0c6816e29a"
-     },
-     "where": "Kingwood, WV"
-    },
-    {
      "date": "2026-12-23T00:00:00Z",
      "prefix": "at",
      "us": {
@@ -603,7 +893,8 @@
      "them": {
       "name": "Calvary Baptist Academy",
       "nick": "Patriots",
-      "logo": null
+      "logo": null,
+      "record": "3-1"
      },
      "rows": [
       [
@@ -789,7 +1080,8 @@
      "them": {
       "name": "Calvary Baptist Academy",
       "nick": "Patriots",
-      "logo": null
+      "logo": null,
+      "record": "3-1"
      },
      "rows": [
       [
@@ -1509,171 +1801,8 @@
    ]
   },
   "Baseball": {
-   "record": "0-0",
-   "games": [
-    {
-     "date": "2027-04-09T15:30:00Z",
-     "prefix": "vs",
-     "us": {
-      "name": "Sissonville",
-      "nick": "Indians",
-      "logo": "sissonville-logo.png",
-      "record": "0-0"
-     },
-     "them": {
-      "name": "North Bullitt",
-      "nick": "Eagles",
-      "logo": "https://image.maxpreps.io/school-mascot/e/e/0/ee0cc661-cfb1-4d1e-a0d9-23d0d467b0f0.gif?version=635439578400000000&width=256&height=256",
-      "knockout": true,
-      "record": "0-0"
-     },
-     "rows": [
-      [
-       "Venue",
-       "Ripken"
-      ]
-     ],
-     "mp": {
-      "c": "acf0dae7-b993-4486-8278-8b4a077a69f6",
-      "s": "0e872276-ae3c-4868-8b66-cb53e9727cfb"
-     }
-    },
-    {
-     "date": "2027-04-26T21:00:00Z",
-     "prefix": "at",
-     "us": {
-      "name": "Sissonville",
-      "nick": "Indians",
-      "logo": "sissonville-logo.png",
-      "record": "0-0"
-     },
-     "them": {
-      "name": "Williamstown",
-      "nick": "Yellowjackets",
-      "logo": "williamstown-logo.png",
-      "record": "0-0"
-     },
-     "rows": [
-      [
-       "Venue",
-       "Williamstown High School"
-      ]
-     ],
-     "mp": {
-      "c": "7ebd4474-410b-4f5b-9175-4f070afcf24c",
-      "s": "0e872276-ae3c-4868-8b66-cb53e9727cfb"
-     },
-     "where": "Williamstown, WV"
-    },
-    {
-     "date": "2027-04-29T22:00:00Z",
-     "prefix": "at",
-     "us": {
-      "name": "Sissonville",
-      "nick": "Indians",
-      "logo": "sissonville-logo.png",
-      "record": "0-0"
-     },
-     "them": {
-      "name": "Ravenswood",
-      "nick": "Red Devils",
-      "logo": "ravenswood-logo.png",
-      "record": "0-0"
-     },
-     "rows": [
-      [
-       "Venue",
-       "Ravenswood Baseball Field"
-      ]
-     ],
-     "mp": {
-      "c": "eb83388b-5780-49ea-a8e6-2e9165e5b2ee",
-      "s": "0e872276-ae3c-4868-8b66-cb53e9727cfb"
-     },
-     "where": "Ravenswood, WV"
-    },
-    {
-     "date": "2027-05-05T22:00:00Z",
-     "prefix": "at",
-     "us": {
-      "name": "Sissonville",
-      "nick": "Indians",
-      "logo": "sissonville-logo.png",
-      "record": "0-0"
-     },
-     "them": {
-      "name": "Clay County",
-      "nick": "Panthers",
-      "logo": "https://image.maxpreps.io/school-mascot/b/9/4/b94ff94c-510a-4c97-b575-8b5fee9712d3.gif?version=636489292800000000&width=256&height=256",
-      "knockout": true
-     },
-     "rows": [
-      [
-       "Venue",
-       "Clay County High School"
-      ]
-     ],
-     "mp": {
-      "c": "88bcecb7-d1ec-483d-bca3-6d73ad3267a7",
-      "s": "0e872276-ae3c-4868-8b66-cb53e9727cfb"
-     },
-     "where": "Clay, WV"
-    },
-    {
-     "date": "2027-05-06T23:00:00Z",
-     "prefix": "at",
-     "us": {
-      "name": "Sissonville",
-      "nick": "Indians",
-      "logo": "sissonville-logo.png",
-      "record": "0-0"
-     },
-     "them": {
-      "name": "George Washington",
-      "nick": "Patriots",
-      "logo": "https://image.maxpreps.io/school-mascot/2/6/2/2629cc3a-c3f3-4238-8d59-b43955446994.gif?version=636706070400000000&width=256&height=256",
-      "knockout": true
-     },
-     "rows": [
-      [
-       "Venue",
-       "George Washington High School"
-      ]
-     ],
-     "mp": {
-      "c": "7e1f546b-352c-4ac4-8268-4cedd1ed9a73",
-      "s": "0e872276-ae3c-4868-8b66-cb53e9727cfb"
-     },
-     "where": "Charleston, WV"
-    },
-    {
-     "date": "2027-05-13T21:30:00Z",
-     "prefix": "at",
-     "us": {
-      "name": "Sissonville",
-      "nick": "Indians",
-      "logo": "sissonville-logo.png",
-      "record": "0-0"
-     },
-     "them": {
-      "name": "Independence",
-      "nick": "Patriots",
-      "logo": "https://image.maxpreps.io/school-mascot/6/1/d/61d870e2-3668-406a-ae0d-3b464d093c37.gif?version=636706065600000000&width=256&height=256",
-      "knockout": true
-     },
-     "rows": [
-      [
-       "Venue",
-       "Independence High School"
-      ]
-     ],
-     "mp": {
-      "c": "26525fd2-d4df-4515-83d4-119af7270ed5",
-      "s": "0e872276-ae3c-4868-8b66-cb53e9727cfb"
-     },
-     "where": "Coal City, WV"
-    }
-   ],
+   "record": "23-7",
+   "games": [],
    "ended": {
     "last": "2026-05-23T15:30:00Z",
     "result": "L 3-8",
