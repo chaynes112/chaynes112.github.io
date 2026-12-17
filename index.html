@@ -1832,6 +1832,11 @@
     'womens-college-volleyball': 'https://www.espn.com/college-sports/rankings/_/pollId/89/sportId/18530000',
     'college-baseball': 'https://www.espn.com/college-sports/rankings/_/pollId/10543/sportId/10031000',
   };
+  // basketball: NCAA NET rankings, linked in the Poll row's right-hand column
+  const NET_LINK = {
+    'mens-college-basketball': { text: 'NET Rankings', href: 'https://www.ncaa.com/rankings/basketball-men/d1/ncaa-mens-basketball-net-rankings' },
+    'womens-college-basketball': { text: 'NET Rankings', href: 'https://www.ncaa.com/rankings/basketball-women/d1/ncaa-womens-basketball-net-rankings' },
+  };
   const POLL_LINK = Object.fromEntries(Object.entries(ESPN_RANKINGS).map(([k, href]) => [k, { text: 'Rankings', href }]));
 
   // Team nickname (Mountaineers, Bearcats). ESPN's soccer feed puts the school in 'name', so fall back to
@@ -2031,7 +2036,7 @@
         ['Nickname', wvNick || DASH, oppNick || DASH],
         ['Conference', card.dataset.conf || DASH, oppConfName || ((SOCCER_OPP_RANK[card.dataset.league] || {})[opp.id] || {}).conf || DASH],
         ['Conf. rank', soccerConfRank(card, wv, wvConf) || wvRank || DASH, soccerConfRank(card, opp, oppConf) || soccerOppRank(card, opp) || oppRank || DASH],
-        ['Poll', pollLink || DASH],   // right under Conf. rank (the votes footnote still sits below the table)
+        NET_LINK[card.dataset.league] ? ['Poll', pollLink || DASH, NET_LINK[card.dataset.league]] : ['Poll', pollLink || DASH],   // right under Conf. rank (the votes footnote still sits below the table)
         // only when there's data
         ['Win chance', projection(wv), projection(opp)],
       ];
