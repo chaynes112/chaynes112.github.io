@@ -102,6 +102,7 @@
     color: var(--text); opacity: .9; margin: .9rem 0 0; animation: rise 1.2s .5s ease-out both;
   }
   .subhead span { margin-right: -.4em; white-space: nowrap; }
+  @media (max-width: 480px) { .subhead span { white-space: normal; text-align: center; } }   /* phones: the long heading wraps to two lines */
   .subhead::before, .subhead::after { content: ""; flex: 1 1 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(190, 215, 255, .55)); }
   .subhead::after { background: linear-gradient(270deg, transparent, rgba(190, 215, 255, .55)); }
   .games .subhead { margin: .9rem auto 2.25rem; animation: none; }
@@ -194,6 +195,9 @@
   .game .rifle-scores .na { opacity: .6; }
   .game .when .changed, .game .cmp-val .changed { background: var(--gold); color: var(--navy); font-weight: 700; padding: 0 .35em; border-radius: 4px; }
   /* phones: the bigger names don't fit side by side, so each team gets its own line */
+  /* a matchup line too long to clear the ball (long names plus scores) also gets one line per team (set by fitBalls) */
+  .game.stack .teams { flex-direction: column; gap: .1rem; }
+  .game.stack .team-vs { padding: 0; font-size: .95rem; }
   @media (max-width: 480px) {
     .game .teams { flex-direction: column; gap: .1rem; }
     .game .teams .team-name { white-space: normal; height: auto; min-height: 32px; }
@@ -207,10 +211,13 @@
   @keyframes live-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
   @media (prefers-reduced-motion: reduce) { .game .live { animation: none; } }
   .game .final { color: var(--gold); font-weight: 700; }
-  /* a card with a game in progress: green border (LIVE NOW itself stays red) */
-  .game:has(.live) { --glow: 34, 221, 34; }
-  /* a finished game (FINAL), until the card moves on to the next game: light blue border */
+  /* a card with a game in progress: yellow border (LIVE NOW itself stays red) */
+  .game:has(.live) { --glow: 255, 204, 0; }
+  /* a finished game (FINAL), until the card moves on to the next game: green border for a win, red for a loss
+     (our team is the first block; the loser's score is dimmed); light blue when there's no single score to compare (rifle meets, ties) */
   .game:has(.final) { --glow: 91, 192, 235; }
+  .game:has(.final):has(.teams > .team:last-child .team-score.lost) { --glow: 34, 221, 34; }
+  .game:has(.final):has(.teams > .team:first-child .team-score.lost) { --glow: 238, 32, 33; }
   /* live / final score, right after each team's name */
   .game .team-score { font: 700 1.6rem/32px "Oswald", Impact, sans-serif; margin-left: .35rem; flex: none; }
   .game .team-score.lost { opacity: .55; }
@@ -232,8 +239,10 @@
   /* Sissonville cards: red border, sport label and column heads, on a see-through near-black (live and FINAL borders still win) */
   .games.sville .game { --glow: 238, 32, 33; background: linear-gradient(160deg, rgba(48, 12, 12, .86), rgba(14, 8, 8, .92)); }
   .games.sville .game .sport, .games.sville .game .cmp-head { color: #ee2021; }
-  .games.sville .game:has(.live) { --glow: 34, 221, 34; }
+  .games.sville .game:has(.live) { --glow: 255, 204, 0; }
   .games.sville .game:has(.final) { --glow: 91, 192, 235; }
+  .games.sville .game:has(.final):has(.teams > .team:last-child .team-score.lost) { --glow: 34, 221, 34; }
+  .games.sville .game:has(.final):has(.teams > .team:first-child .team-score.lost) { --glow: 238, 32, 33; }
   .games .team-logo-wrap { position: relative; width: 120px; margin: 0 auto .9rem; }
   .games .team-logo { display: block; width: 100%; height: auto; filter: drop-shadow(0 4px 10px rgba(0,0,0,.45)); }
   /* Cartoon Mountaineer with the WVU cards, Sissonville Indian with the Sissonville cards: on narrow screens each stands
@@ -342,7 +351,7 @@
     <button id="r-spot" type="button" tabindex="-1" aria-hidden="true"></button>
   </div>
   <h1 class="tag"><span class="tag-top">West Virginia</span> <span class="tag-sub"><span>Mountaineers</span></span></h1>
-  <p class="subhead"><span>Upcoming Games</span></p>
+  <p class="subhead"><span>Live, Upcoming, and Recent Games</span></p>
 
   <section class="games" aria-label="Next Mountaineer games">
     <div class="game-grid" id="game-grid">
@@ -363,7 +372,7 @@
       <img class="team-logo" src="sissonville-logo.png" alt="Sissonville High School logo">
     </div>
     <h2 id="sville-title" class="tag sv"><span class="tag-top">Sissonville</span> <span class="tag-sub"><span>Indians</span></span></h2>
-    <p class="subhead"><span>Upcoming Games</span></p>
+    <p class="subhead"><span>Live, Upcoming, and Recent Games</span></p>
     <div class="game-grid" id="sville-grid"></div>
   </section>
 
@@ -1538,6 +1547,27 @@
     if (m) div.dataset.ball = m[0].toLowerCase();
   }
   document.querySelectorAll('.game .sport').forEach(tagBall);
+  // Keep the ball off the matchup: if a card's team line runs into the ball's corner, that card stacks its teams
+  // (one per line, like phones). Checked whenever cards redraw and when the window resizes.
+  function fitBalls() {
+    for (const card of document.querySelectorAll('.game')) {
+      const sport = card.querySelector('.sport[data-ball]'), teams = card.querySelector('.teams');
+      card.classList.remove('stack');
+      if (!sport || !teams || matchMedia('(max-width: 480px)').matches) continue;
+      const b = getComputedStyle(sport, '::before'), c = card.getBoundingClientRect();
+      const ballLeft = c.right - parseFloat(b.right) - parseFloat(b.width) - 8, ballBottom = c.top + parseFloat(b.top) + parseFloat(b.height);
+      let right = 0;
+      for (const x of teams.querySelectorAll('.team-name span, .team-score, .team-rec')) {
+        const r = x.getBoundingClientRect(); if (r.top < ballBottom) right = Math.max(right, r.right);
+      }
+      if (right > ballLeft) card.classList.add('stack');
+    }
+  }
+  let fitQueued = false;
+  const queueFit = () => { if (!fitQueued) { fitQueued = true; requestAnimationFrame(() => { fitQueued = false; fitBalls(); }); } };
+  new MutationObserver(queueFit).observe(document.querySelector('main'), { childList: true, subtree: true, characterData: true });
+  addEventListener('resize', queueFit);
+  document.fonts.ready.then(queueFit);
 
   // Every game on a team's season, from the core API
   async function seasonEvents(sport, league, team, season) {
