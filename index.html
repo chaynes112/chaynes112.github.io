@@ -2031,8 +2031,7 @@
       const rows = [
         // always shown (TBA / dash when ESPN has nothing yet)
         ['Venue', (comp.venue && (VENUE_FIX[comp.venue.fullName] || comp.venue.fullName)) || 'TBA'],
-        // a moved game's broadcast gets the same gold highlight as its changed time
-        ['Broadcast', (tv => moved && tv !== 'TBA' ? { text: tv, changed: true } : tv)(gameTV(comp) || GAME_TV[ev.id] || 'TBA')],
+        ['Broadcast', gameTV(comp) || GAME_TV[ev.id] || 'TBA'],
         ['Nickname', wvNick || DASH, oppNick || DASH],
         ['Conference', card.dataset.conf || DASH, oppConfName || ((SOCCER_OPP_RANK[card.dataset.league] || {})[opp.id] || {}).conf || DASH],
         ['Conf. rank', soccerConfRank(card, wv, wvConf) || wvRank || DASH, soccerConfRank(card, opp, oppConf) || soccerOppRank(card, opp) || oppRank || DASH],
