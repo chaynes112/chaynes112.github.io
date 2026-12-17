@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-17T02:49:40Z",
+ "updated": "2026-12-17T10:34:16Z",
  "manual": {
   "Rifle": [
    {
@@ -1779,8 +1779,198 @@
    ]
   },
   "Baseball": {
-   "record": "23-7",
-   "games": [],
+   "record": "0-0",
+   "games": [
+    {
+     "date": "2027-04-09T15:30:00Z",
+     "prefix": "vs",
+     "us": {
+      "name": "Sissonville",
+      "nick": "Indians",
+      "logo": "sissonville-logo.png",
+      "record": "0-0"
+     },
+     "them": {
+      "name": "North Bullitt",
+      "nick": "Eagles",
+      "logo": "https://image.maxpreps.io/school-mascot/e/e/0/ee0cc661-cfb1-4d1e-a0d9-23d0d467b0f0.gif?version=635439578400000000&width=256&height=256",
+      "knockout": true,
+      "record": "0-0"
+     },
+     "rows": [
+      [
+       "Venue",
+       "Ripken"
+      ]
+     ],
+     "mp": {
+      "c": "acf0dae7-b993-4486-8278-8b4a077a69f6",
+      "s": "0e872276-ae3c-4868-8b66-cb53e9727cfb"
+     }
+    },
+    {
+     "date": "2027-04-26T21:00:00Z",
+     "prefix": "at",
+     "us": {
+      "name": "Sissonville",
+      "nick": "Indians",
+      "logo": "sissonville-logo.png",
+      "record": "0-0"
+     },
+     "them": {
+      "name": "Williamstown",
+      "nick": "Yellowjackets",
+      "logo": "williamstown-logo.png",
+      "record": "0-0"
+     },
+     "rows": [
+      [
+       "Venue",
+       "Williamstown High School"
+      ]
+     ],
+     "mp": {
+      "c": "7ebd4474-410b-4f5b-9175-4f070afcf24c",
+      "s": "0e872276-ae3c-4868-8b66-cb53e9727cfb"
+     },
+     "where": "Williamstown, WV"
+    },
+    {
+     "date": "2027-04-29T22:00:00Z",
+     "prefix": "at",
+     "us": {
+      "name": "Sissonville",
+      "nick": "Indians",
+      "logo": "sissonville-logo.png",
+      "record": "0-0"
+     },
+     "them": {
+      "name": "Ravenswood",
+      "nick": "Red Devils",
+      "logo": "ravenswood-logo.png",
+      "record": "0-0"
+     },
+     "rows": [
+      [
+       "Venue",
+       "Ravenswood Baseball Field"
+      ]
+     ],
+     "mp": {
+      "c": "eb83388b-5780-49ea-a8e6-2e9165e5b2ee",
+      "s": "0e872276-ae3c-4868-8b66-cb53e9727cfb"
+     },
+     "where": "Ravenswood, WV"
+    },
+    {
+     "date": "2027-05-03T22:00:00Z",
+     "prefix": "at",
+     "us": {
+      "name": "Sissonville",
+      "nick": "Indians",
+      "logo": "sissonville-logo.png",
+      "record": "0-0"
+     },
+     "them": {
+      "name": "Poca",
+      "nick": "Dots",
+      "logo": "https://image.maxpreps.io/school-mascot/a/d/b/adb40a69-f78c-4126-be64-01d18fea372d.gif?version=637390463400000000&width=256&height=256",
+      "knockout": true
+     },
+     "rows": [
+      [
+       "Venue",
+       "Poca High School"
+      ]
+     ],
+     "mp": {
+      "c": "7f855032-172b-40d6-8c9d-18434a8e1ba8",
+      "s": "0e872276-ae3c-4868-8b66-cb53e9727cfb"
+     },
+     "where": "Poca, WV"
+    },
+    {
+     "date": "2027-05-05T22:00:00Z",
+     "prefix": "at",
+     "us": {
+      "name": "Sissonville",
+      "nick": "Indians",
+      "logo": "sissonville-logo.png",
+      "record": "0-0"
+     },
+     "them": {
+      "name": "Clay County",
+      "nick": "Panthers",
+      "logo": "https://image.maxpreps.io/school-mascot/b/9/4/b94ff94c-510a-4c97-b575-8b5fee9712d3.gif?version=636489292800000000&width=256&height=256",
+      "knockout": true
+     },
+     "rows": [
+      [
+       "Venue",
+       "Clay County High School"
+      ]
+     ],
+     "mp": {
+      "c": "88bcecb7-d1ec-483d-bca3-6d73ad3267a7",
+      "s": "0e872276-ae3c-4868-8b66-cb53e9727cfb"
+     },
+     "where": "Clay, WV"
+    },
+    {
+     "date": "2027-05-06T23:00:00Z",
+     "prefix": "at",
+     "us": {
+      "name": "Sissonville",
+      "nick": "Indians",
+      "logo": "sissonville-logo.png",
+      "record": "0-0"
+     },
+     "them": {
+      "name": "George Washington",
+      "nick": "Patriots",
+      "logo": "https://image.maxpreps.io/school-mascot/2/6/2/2629cc3a-c3f3-4238-8d59-b43955446994.gif?version=636706070400000000&width=256&height=256",
+      "knockout": true
+     },
+     "rows": [
+      [
+       "Venue",
+       "George Washington High School"
+      ]
+     ],
+     "mp": {
+      "c": "7e1f546b-352c-4ac4-8268-4cedd1ed9a73",
+      "s": "0e872276-ae3c-4868-8b66-cb53e9727cfb"
+     },
+     "where": "Charleston, WV"
+    },
+    {
+     "date": "2027-05-13T21:30:00Z",
+     "prefix": "at",
+     "us": {
+      "name": "Sissonville",
+      "nick": "Indians",
+      "logo": "sissonville-logo.png",
+      "record": "0-0"
+     },
+     "them": {
+      "name": "Independence",
+      "nick": "Patriots",
+      "logo": "https://image.maxpreps.io/school-mascot/6/1/d/61d870e2-3668-406a-ae0d-3b464d093c37.gif?version=636706065600000000&width=256&height=256",
+      "knockout": true
+     },
+     "rows": [
+      [
+       "Venue",
+       "Independence High School"
+      ]
+     ],
+     "mp": {
+      "c": "26525fd2-d4df-4515-83d4-119af7270ed5",
+      "s": "0e872276-ae3c-4868-8b66-cb53e9727cfb"
+     },
+     "where": "Coal City, WV"
+    }
+   ],
    "ended": {
     "last": "2026-05-23T15:30:00Z",
     "result": "L 3-8",
