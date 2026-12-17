@@ -229,9 +229,11 @@ GARC_SIDEARM = {'army': 'https://goarmywestpoint.com/sports/rifle/schedule',
                 'akron': 'https://gozips.com/sports/rifle/schedule'}
 GARC_LEGACY = {'navy': 'https://navysports.com/sports/rifle/schedule'}
 GARC = {'west virginia', 'navy', 'army', 'kentucky', 'memphis', 'akron'}
-# other rifle conferences, for the opponent's Conference row (no standings for them, so their Conf. rank stays blank)
+# other rifle conferences, for the opponent's Conference row and Conf. rank
 # Patriot Rifle Conference members per alaskananooks.com (2026-27)
 RIFLE_CONF = {t: 'PRC' for t in ('alaska fairbanks', 'air force', 'nebraska', 'ohio state', 'ole miss', 'tcu', 'utep')}
+# PRC Championships (first day): left out of the PRC regular-season record. Ohio State's schedule, 2026-27. Update each season.
+PRC_CHAMP = date(2027, 2, 5)
 
 # Teams that withdrew from a WVU meet, by the meet's first day (ET). They stay in the Opponents list, marked (Withdrew).
 WITHDREW = {
@@ -302,6 +304,28 @@ def garc_standings(wvu_games, matches):
     return conf
 
 
+def match_day(day):
+    """ncaarifle.org's 'Oct. 03' -> a date in this season."""
+    mo = datetime.strptime(day.split('.')[0][:3], '%b').month
+    return date(SEASON_START.year if mo >= 7 else SEASON_START.year + 1, mo, int(re.sub(r'\D', '', day)))
+
+
+def prc_standings(matches):
+    """PRC W-L-T for every member: head-to-head results between PRC teams in every ncaarifle.org match before the
+    championships. The PRC publishes no standings; its members count every match against another member as a
+    conference match (Ohio State's schedule marks them all), and coaches quote it as the PRC head-to-head record."""
+    conf = {t: [0, 0, 0] for t in RIFLE_CONF}
+    for teams in matches.values():
+        if match_day(teams[0][1]) >= PRC_CHAMP:
+            continue
+        prc = [t for t in teams if t[0] in conf]
+        for a in prc:
+            for b in prc:
+                if a is not b:
+                    conf[a[0]][0 if a[2] > b[2] else 1 if a[2] < b[2] else 2] += 1
+    return conf
+
+
 def conf_rank(conf, team):
     pct = lambda r: (r[0] + r[2] / 2) / sum(r) if sum(r) else 0.5   # no conference matches yet counts as even
     return ordinal(1 + sum(pct(r) > pct(conf[team]) for r in conf.values())) + ' of ' + str(len(conf))
@@ -360,6 +384,7 @@ def rifle():
         log('CRCA ranks failed:', e)
         ranks = {}
     conf = garc_standings(games, matches)
+    prc = prc_standings(matches)
     # WVU's matches on ncaarifle.org, by first day, for the live scorecard link. The field comes from wvusports.com only:
     # ncaarifle.org keeps a team that withdrew (Ole Miss, 2026 Fall Classic, FAA ground stop) on the match listing.
     live = {x['start'].isoformat(): x for x in schedule if {'West Virginia', 'WVU'} & set(x['teams'])}
@@ -368,7 +393,8 @@ def rifle():
     def team_rec(t, with_conf):
         r = rec.get(t, [0, 0, 0])
         s = rec_str(*r)
-        return s + (f' ({rec_str(*conf[t])})' if with_conf and t in conf else '')
+        cf = conf if t in conf else prc
+        return s + (f' ({rec_str(*cf[t])})' if with_conf and t in cf else '')
 
     def field_line(name):
         t = norm(name)
@@ -459,7 +485,7 @@ def rifle():
                                   'nick': o.get('mascot') or None, 'logo': (o.get('image') or {}).get('fullpath'),
                                   'record': team_rec(t, True)},
                          'pairs': [['Conference', conf_abbr, conf_abbr if t in GARC else RIFLE_CONF.get(t)],
-                                   ['Conf. rank', conf_rank(conf, 'west virginia'), conf_rank(conf, t) if t in GARC else None]]})
+                                   ['Conf. rank', conf_rank(conf, 'west virginia'), conf_rank(conf, t) if t in GARC else conf_rank(prc, t) if t in prc else None]]})
         out.append(game)
     return out
 
