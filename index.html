@@ -161,9 +161,9 @@
                  font: italic 700 1.1rem "Oswald", Impact, sans-serif; letter-spacing: .05em; text-transform: uppercase; color: var(--gold);
                  background: linear-gradient(90deg, rgba(var(--glow), .3), rgba(var(--glow), .08) 55%, transparent 85%);
                  border-bottom: 1px solid rgba(var(--glow), .35); text-shadow: 0 1px 0 rgba(0, 0, 0, .6); }
-  /* a big ball for the sport in each card's top right corner, in the empty space beside the matchup */
+  /* a ball for the sport tucked in each card's top right corner, overlapping the header strip, so the matchup keeps one line */
   .game { position: relative; }
-  .game .sport[data-ball]::before { content: ''; position: absolute; top: 1.1rem; right: 1.3rem; width: 6.5rem; height: 6.5rem;
+  .game .sport[data-ball]::before { content: ''; position: absolute; top: .35rem; right: .5rem; width: 4.2rem; height: 4.2rem;
                                     background: center / contain no-repeat; pointer-events: none;
                                     filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .55)); }
   @media (max-width: 480px) { .game .sport[data-ball]::before { top: .8rem; right: 1rem; width: 3.6rem; height: 3.6rem; } }   /* phones: smaller, so it stays clear of the longer lines below */
@@ -1777,6 +1777,7 @@
   // Broadcast for games ESPN's feed has none for yet, by ESPN event id (ESPN's own listing wins once it has one)
   // kickoff times ESPN hasn't caught up with, by ESPN game id (UTC)
   const GAME_TIME = {
+    '401909735': '2026-12-19T20:45Z',   // men's basketball vs Wake Forest, Holiday Hoopfest, moved to 3:45 PM ET (wvusports.com, Dec 15, 2026)
   };
 
   const GAME_TV = {
