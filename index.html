@@ -9,6 +9,8 @@
 <link rel="icon" type="image/png" href="wvu-logo.png">
 <link rel="apple-touch-icon" href="wvu-logo.png">
 <link rel="canonical" href="https://chuckhaynes.com/">
+<link rel="preload" as="image" href="img/mt-coonskin.webp?v=2" media="(min-width: 1640px)">
+<link rel="preload" as="image" href="img/indian-chief.webp?v=2" media="(min-width: 1640px)">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="chuckhaynes.com">
 <meta property="og:title" content="Let's Go Mountaineers!">
@@ -382,7 +384,7 @@
 
   <div class="mascot mascot-sville" aria-hidden="true">
     <svg viewBox="0 0 160 220" xmlns="http://www.w3.org/2000/svg">
-      <image class="painted" x="0" y="4" width="161" height="218" preserveAspectRatio="xMidYMax meet"/>
+      <image class="painted" x="0" y="0" width="161" height="224.4" preserveAspectRatio="xMidYMax meet"/>
       <ellipse cx="80" cy="212" rx="52" ry="6" fill="#000" opacity=".35"/>
       <g class="bob" stroke-linejoin="round" stroke-linecap="round">
         <!-- fringed buckskin leggings and moccasins, wide stance -->
@@ -825,6 +827,22 @@
       <g class="dust"></g>
     </svg>
   </div>
+  <script>
+    // Wide screens: switch to the painted mascots right here. The main script only runs once the MIDI library (from jsDelivr,
+    // further down) has downloaded, which can take a few seconds on a refresh, and until then the cartoons would show.
+    // place() in the main script calls this again on resize (off on narrow screens: the cartoons).
+    // Both pictures are drawn at one scale (0.14524 units per picture pixel) so the two men match in height and build;
+    // the Indian's box is taller by his headdress.
+    window.paintMascots = on => {
+      const mt = document.querySelector('.mascot svg:not(.indian)'), ind = document.querySelector('.mascot svg.indian');
+      const a = mt.querySelector('.painted'), b = ind.querySelector('.painted');
+      if (on && !a.getAttribute('href')) { a.setAttribute('href', 'img/mt-coonskin.webp?v=2'); b.setAttribute('href', 'img/indian-chief.webp?v=2'); }
+      mt.classList.toggle('paint', on); ind.classList.toggle('paint', on);
+      mt.setAttribute('viewBox', on ? '0 0 161 224.4' : '0 0 160 220');
+      ind.setAttribute('viewBox', on ? '0 0 161 235' : '0 0 160 220');
+    };
+    if (matchMedia('(min-width: 1640px)').matches) paintMascots(true);
+  </script>
   <script>
     // Wide screens, page reloaded (or back/forward) while the Indian was showing: show him right away. The browser only scrolls
     // back down once the cards have loaded, so until then the page sits at the top, which would otherwise pick the Mountaineer.
@@ -1369,7 +1387,7 @@
   // frame 0 is also his resting picture. Fetched only on wide screens, all up front so the flipping never waits on the network.
   // OFF for now: those frames are of the old Mountaineer (on his rock); the coonskin-cap one (img/mt-coonskin.webp) has none yet,
   // so a click just booms. Set FIRE_ANIM true (and point the frames at new art) to bring it back.
-  const FIRE_ANIM = false, MT_ART = FIRE_ANIM ? 'img/mt-fire-0.webp' : 'img/mt-coonskin.webp';
+  const FIRE_ANIM = false, MT_ART = FIRE_ANIM ? 'img/mt-fire-0.webp' : 'img/mt-coonskin.webp?v=2';
   const FIRE_MS = [250, 100, 100, 120, 700, 80, 350, 120, 200], FIRE_FLASH = 1270;   // the flash is frame 5
   let fireImgs = null, firing = false;
   function loadFire() { if (!fireImgs) fireImgs = FIRE_MS.map((_, i) => { const im = new Image(); im.src = `img/mt-fire-${i}.webp`; return im; }); }
@@ -1398,13 +1416,9 @@
     }
     const place = () => {
       // wide: the painted Mountaineer (loaded only here), framed by his own view box; narrow: the cartoon
-      const art = figWvu.querySelector('.painted'), artSv = figSv.querySelector('.painted');
-      if (wide.matches && !art.getAttribute('href')) { art.setAttribute('href', MT_ART); artSv.setAttribute('href', 'img/indian-chief.webp'); if (FIRE_ANIM) loadFire(); }
-      figWvu.classList.toggle('paint', wide.matches); figSv.classList.toggle('paint', wide.matches);
-      figWvu.setAttribute('viewBox', wide.matches ? '0 4 161 218' : '0 0 160 220');
-      // the chief is drawn at the Mountaineer's scale (same units per picture pixel: both pictures have the men the same size),
-      // so his box is taller by his headdress and the two stand the same height and build
-      figSv.setAttribute('viewBox', wide.matches ? '0 0 161 235' : '0 0 160 220');
+      // (pictures, classes and view boxes: paintMascots, in the script right after the mascots)
+      paintMascots(wide.matches);
+      if (wide.matches && FIRE_ANIM && !fireImgs) { figWvu.querySelector('.painted').setAttribute('href', MT_ART); loadFire(); }
       if (wide.matches) { boxSv.prepend(figWvu); boxWvu.hidden = true; pick(); }
       else { boxWvu.append(figWvu); boxWvu.hidden = false; figWvu.classList.remove('off'); figSv.classList.remove('off'); }
     };
