@@ -264,10 +264,6 @@
   /* the painted Mountaineer: an image inside the cartoon's SVG (so clicks still reach the same handler), flipped through
      painted frames when he fires; the cartoon's own parts are hidden meanwhile */
   .mascot svg .painted { display: none; }
-  /* the painted Mountaineer's rock is its own image behind him, so the UFO takes him and leaves the rock */
-  .mascot svg .rock-art { display: none; pointer-events: none; }
-  .mascot svg.paint .rock-art { display: inline; }
-  .mascot svg.taken > :not(.rock-art) { visibility: hidden; }
   .mascot svg.paint .painted { display: inline; pointer-events: auto; cursor: default; }
   .mascot svg.paint > ellipse, .mascot svg.paint .bob > :not(.ready):not(.smoke),
   .mascot svg.paint .recoil > :not(g), .mascot svg.paint .recoil > g > :not(.flash) { display: none; }
@@ -386,8 +382,7 @@
 
   <div class="mascot mascot-sville" aria-hidden="true">
     <svg viewBox="0 0 160 220" xmlns="http://www.w3.org/2000/svg">
-      <image class="rock-art" x="0" y="6" width="160.5" height="212" preserveAspectRatio="none"/>
-      <image class="painted" x="0" y="6" width="160.5" height="212" preserveAspectRatio="none"/>
+      <image class="painted" x="0" y="4" width="161" height="218" preserveAspectRatio="xMidYMax meet"/>
       <ellipse cx="80" cy="212" rx="52" ry="6" fill="#000" opacity=".35"/>
       <g class="bob" stroke-linejoin="round" stroke-linecap="round">
         <!-- fringed buckskin leggings and moccasins, wide stance -->
@@ -1258,11 +1253,7 @@
     const S = ABDUCT_MS / 1000;
     beamSound(0.38 * S, 0.36 * S, 0.05 * S, 0.27 * S, cx);
     // the mascot floats up the beam, turning and shrinking, into the saucer (43% to 70%); his box drops under the UFO meanwhile
-    // the painted Mountaineer goes up without his rock: only his image moves, in the picture's own units
-    const rock = fig.classList.contains('paint') && fig.querySelector('.rock-art');
-    const mover = rock ? fig.querySelector('.painted') : fig, k = rock ? fig.viewBox.baseVal.width / m.width : 1;
-    if (rock) Object.assign(mover.style, { transformBox: 'fill-box', transformOrigin: 'center' });
-    const box = fig.closest('.mascot'), dx = (cx - mx) * k, dy = (under - 8 - my) * k;
+    const mover = fig, box = fig.closest('.mascot'), dx = cx - mx, dy = under - 8 - my;
     box.style.zIndex = '0';
     const lift = mover.animate([
       { transform: 'none', opacity: 1, offset: 0 }, { transform: 'none', opacity: 1, offset: 0.43 },
@@ -1273,7 +1264,7 @@
     ], { duration: ABDUCT_MS, fill: 'forwards' });
     // he stays gone until the page is reloaded (hidden, so his click spot goes too)
     fig.dataset.gone = '1';
-    lift.onfinish = () => { if (rock) fig.classList.add('taken'); else fig.style.visibility = 'hidden'; box.style.zIndex = ''; };
+    lift.onfinish = () => { fig.style.visibility = 'hidden'; box.style.zIndex = ''; };
   }
 
   document.getElementById('egg').addEventListener('click', () => {
@@ -1388,6 +1379,9 @@
   const mascot = document.querySelector('.mascot svg');
   // the painted Mountaineer fires by flipping through 9 painted frames (raise, flash, smoke, lower), each held this many ms;
   // frame 0 is also his resting picture. Fetched only on wide screens, all up front so the flipping never waits on the network.
+  // OFF for now: those frames are of the old Mountaineer (on his rock); the coonskin-cap one (img/mt-coonskin.webp) has none yet,
+  // so a click just booms. Set FIRE_ANIM true (and point the frames at new art) to bring it back.
+  const FIRE_ANIM = false, MT_ART = FIRE_ANIM ? 'img/mt-fire-0.webp' : 'img/mt-coonskin.webp';
   const FIRE_MS = [250, 100, 100, 120, 700, 80, 350, 120, 200], FIRE_FLASH = 1270;   // the flash is frame 5
   let fireImgs = null, firing = false;
   function loadFire() { if (!fireImgs) fireImgs = FIRE_MS.map((_, i) => { const im = new Image(); im.src = `img/mt-fire-${i}.webp`; return im; }); }
@@ -1395,7 +1389,7 @@
     const art = mascot.querySelector('.painted');
     firing = true; let t = 0;
     FIRE_MS.forEach((ms, i) => { setTimeout(() => art.setAttribute('href', `img/mt-fire-${i}.webp`), t); t += ms; });
-    setTimeout(() => { art.setAttribute('href', 'img/mt-fire-0.webp'); firing = false; }, t);
+    setTimeout(() => { art.setAttribute('href', MT_ART); firing = false; }, t);
   }
   // One mascot per section: narrow screens -- the Mountaineer stands under the WVU cards, the Indian under the Sissonville
   // cards; wide screens (one box fixed on the mountains) -- the Indian once the Sissonville cards reach mid-screen, else the Mountaineer
@@ -1417,7 +1411,7 @@
     const place = () => {
       // wide: the painted Mountaineer (loaded only here), framed by his own view box; narrow: the cartoon
       const art = figWvu.querySelector('.painted'), artSv = figSv.querySelector('.painted');
-      if (wide.matches && !art.getAttribute('href')) { art.setAttribute('href', 'img/mt-fire-0.webp'); figWvu.querySelector('.rock-art').setAttribute('href', 'img/mt-rock.webp'); artSv.setAttribute('href', 'img/indian.webp'); loadFire(); }
+      if (wide.matches && !art.getAttribute('href')) { art.setAttribute('href', MT_ART); artSv.setAttribute('href', 'img/indian.webp'); if (FIRE_ANIM) loadFire(); }
       figWvu.classList.toggle('paint', wide.matches); figSv.classList.toggle('paint', wide.matches);
       figWvu.setAttribute('viewBox', wide.matches ? '0 4 161 218' : '0 0 160 220');
       figSv.setAttribute('viewBox', wide.matches ? '-4 -6 168 226' : '0 0 160 220');
@@ -1494,9 +1488,10 @@
   }
 
   mascot.addEventListener('click', () => {
-    if (mascot.dataset.gone) return;   // taken by the UFO (only his rock is left)
+    if (mascot.dataset.gone) return;   // taken by the UFO
     // painted: the frames carry their own flash and smoke; the boom lands on the flash frame (a click mid-shot is ignored)
     if (mascot.classList.contains('paint')) {
+      if (!FIRE_ANIM) { gunshotSound(); if (++shots % 3 === 0) setTimeout(() => toastyPop('toasty'), 400); return; }
       if (firing) return;
       fireFrames(); setTimeout(gunshotSound, FIRE_FLASH);
       if (++shots % 3 === 0) setTimeout(() => toastyPop('toasty'), FIRE_FLASH + 400);
