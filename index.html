@@ -943,24 +943,27 @@
   const icon = document.getElementById('music-icon');
   const label = document.getElementById('music-label');
   function idle() { icon.innerHTML = '&#9654;'; label.textContent = 'Country Roads'; btn.setAttribute('aria-label', 'Play Take Me Home, Country Roads'); notes(false); }
-  // while a song plays, music notes float up out of its button (Country Roads gold, Tomahawk Chop red)
+  // while a song plays, music notes float up out of its button or logo (Country Roads gold, Tomahawk Chop / Indian Outlaw red).
+  // Bigger elements (the Flying WV) get bigger notes that rise farther.
   const noteTimers = new Map();
-  function notes(on, b = btn) {
+  function notes(on, b = btn, red = b.classList.contains('sv')) {
     clearInterval(noteTimers.get(b)); noteTimers.delete(b);
     if (!on || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     noteTimers.set(b, setInterval(() => {
       const r = b.getBoundingClientRect();
       if (!r.width || document.hidden) return;   // button off screen layout (hidden) or tab in the background
       const n = document.createElement('span');
-      n.className = 'note-fly' + (b.classList.contains('sv') ? ' sv' : ''); n.setAttribute('aria-hidden', 'true');
+      n.className = 'note-fly' + (red ? ' sv' : ''); n.setAttribute('aria-hidden', 'true');
+      const k = Math.min(2, Math.max(1, r.width / 250));
       n.textContent = '\u266A\u266B\u2669\u266C'[Math.floor(Math.random() * 4)];
       const x = r.left + r.width * (0.15 + Math.random() * 0.7), drift = (Math.random() - 0.5) * 90, tilt = (Math.random() - 0.5) * 50;
-      Object.assign(n.style, { left: x + 'px', top: r.top + 'px', fontSize: 16 + Math.random() * 12 + 'px' });
+      const y = r.top + (b.tagName === 'IMG' ? r.height * (0.2 + Math.random() * 0.4) : 0);   // logos: out of the image itself (the Flying WV sits at the very top)
+      Object.assign(n.style, { left: x + 'px', top: y + 'px', fontSize: (16 + Math.random() * 12) * k + 'px' });
       document.body.append(n);
       n.animate([
         { transform: 'translate(-50%, 0) scale(.6)', opacity: 0 },
-        { transform: `translate(calc(-50% + ${drift * 0.3}px), -25px) rotate(${tilt * 0.4}deg) scale(1)`, opacity: 1, offset: 0.15 },
-        { transform: `translate(calc(-50% + ${drift}px), -110px) rotate(${tilt}deg) scale(1.1)`, opacity: 0 },
+        { transform: `translate(calc(-50% + ${drift * 0.3 * k}px), ${-25 * k}px) rotate(${tilt * 0.4}deg) scale(1)`, opacity: 1, offset: 0.15 },
+        { transform: `translate(calc(-50% + ${drift * k}px), ${-110 * k}px) rotate(${tilt}deg) scale(1.1)`, opacity: 0 },
       ], { duration: 2200 + Math.random() * 800, easing: 'ease-out' }).onfinish = () => n.remove();
     }, 380));
   }
@@ -969,7 +972,7 @@
   function fallBack() {
     if (useRecording || !btn.disabled) return;
     useRecording = true;
-    roads.addEventListener('play', () => { icon.innerHTML = '&#10074;&#10074;'; label.textContent = 'Pause'; btn.setAttribute('aria-label', 'Pause music'); notes(true); });
+    roads.addEventListener('play', () => { icon.innerHTML = '&#10074;&#10074;'; label.textContent = 'Pause'; btn.setAttribute('aria-label', 'Pause music'); if (roadsFrom === btn) notes(true); });
     roads.addEventListener('pause', idle);
     btn.disabled = false; idle();
   }
@@ -981,7 +984,7 @@
   player.addEventListener('start', () => { icon.innerHTML = '&#10074;&#10074;'; label.textContent = 'Pause'; btn.setAttribute('aria-label', 'Pause music'); notes(true); });
   player.addEventListener('stop', idle);
   btn.addEventListener('click', () => {
-    if (useRecording) { toggle(roads); return; }
+    if (useRecording) { if (roads.paused) roadsFrom = btn; toggle(roads); return; }
     if (player.playing) { player.stop(); return; }
     quiet(player);
     // Wake the MIDI's audio engine right here in the click. player.start() loads the instrument sounds
@@ -1020,8 +1023,17 @@
     quiet(a);
     a.play().catch(() => {});
   }
-  document.querySelector('.logo-wrap img').addEventListener('click', () => toggle(roads));
-  document.querySelector('.sville .team-logo').addEventListener('click', () => toggle(outlaw));
+  // Notes float up out of whichever one started it (the Country Roads button also plays this recording when the MIDI fails to load)
+  const wvLogo = document.querySelector('.logo-wrap img'), svLogo = document.querySelector('.sville .team-logo');
+  let roadsFrom = wvLogo;
+  wvLogo.addEventListener('click', () => { if (roads.paused) roadsFrom = wvLogo; toggle(roads); });
+  svLogo.addEventListener('click', () => toggle(outlaw));
+  roads.addEventListener('play', () => { if (roadsFrom === wvLogo) notes(true, wvLogo); });
+  outlaw.addEventListener('play', () => notes(true, svLogo, true));
+  for (const ev of ['pause', 'ended']) {
+    roads.addEventListener(ev, () => notes(false, wvLogo));
+    outlaw.addEventListener(ev, () => notes(false, svLogo));
+  }
 
   // One song at a time: stop everything except the one being started
   function quiet(keep) {
