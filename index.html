@@ -579,7 +579,7 @@
     <svg class="indian off" viewBox="0 0 160 220" xmlns="http://www.w3.org/2000/svg">
       <ellipse cx="80" cy="212" rx="52" ry="6" fill="#000" opacity=".35"/>
       <g class="stomp">
-      <image class="painted" x="-4" y="-6" width="168" height="226" preserveAspectRatio="xMidYMax meet"/>
+      <image class="painted" x="0" y="0" width="161" height="235" preserveAspectRatio="xMidYMax meet"/>
       <g class="bob" stroke-linejoin="round" stroke-linecap="round">
         <!-- war bonnet trailers hanging down both sides -->
         <g transform="translate(47.0 84.0) rotate(200.0)"><g class="sway trail" style="animation-delay:-0.00s"><path d="M0 0 Q-6.5 -11.7 -4.5 -21.3 Q0 -29.0 4.5 -21.3 Q6.5 -11.7 0 0 Z" fill="#c8102e" stroke="#141414" stroke-width="1.3"/><path d="M-4.7 -22.6 Q0 -29.0 4.7 -22.6 Q0 -21.3 -4.7 -22.6 Z" fill="#ffffff" stroke="#141414" stroke-width="1"/><path d="M0 -2 L0 -23.4" stroke="#141414" stroke-width="1"/><path d="M0 -7.8 l-3 -4 M0 -11.7 l3 -4 M0 -15.6 l-3 -4" stroke="#7a0a1c" stroke-width=".9"/></g></g>
@@ -1402,7 +1402,9 @@
       if (wide.matches && !art.getAttribute('href')) { art.setAttribute('href', MT_ART); artSv.setAttribute('href', 'img/indian-chief.webp'); if (FIRE_ANIM) loadFire(); }
       figWvu.classList.toggle('paint', wide.matches); figSv.classList.toggle('paint', wide.matches);
       figWvu.setAttribute('viewBox', wide.matches ? '0 4 161 218' : '0 0 160 220');
-      figSv.setAttribute('viewBox', wide.matches ? '-4 -6 168 226' : '0 0 160 220');
+      // the chief is drawn at the Mountaineer's scale (same units per picture pixel: both pictures have the men the same size),
+      // so his box is taller by his headdress and the two stand the same height and build
+      figSv.setAttribute('viewBox', wide.matches ? '0 0 161 235' : '0 0 160 220');
       if (wide.matches) { boxSv.prepend(figWvu); boxWvu.hidden = true; pick(); }
       else { boxWvu.append(figWvu); boxWvu.hidden = false; figWvu.classList.remove('off'); figSv.classList.remove('off'); }
     };
