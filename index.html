@@ -122,6 +122,7 @@
   /* music notes that float up out of the Country Roads button while it plays (see notes()) */
   .note-fly { position: fixed; z-index: 4; pointer-events: none; color: var(--gold); font-weight: 700; line-height: 1;
               text-shadow: 0 0 8px rgba(255, 204, 0, .6), 0 1px 0 rgba(0, 0, 0, .6); will-change: transform, opacity; }
+  .note-fly.sv { color: #ee2021; text-shadow: 0 0 8px rgba(238, 32, 33, .6), 0 1px 0 rgba(0, 0, 0, .6); }
   /* Tomahawk Chop button, in Sissonville red and black: floats in place of Country Roads while the Sissonville cards are on screen */
   .music.sv { border-color: #ee2021; background: rgba(20, 18, 16, .88); color: #ee2021; }
   .music.sv:hover, .music.sv:focus-visible { background: #ee2021; color: #141210; }
@@ -942,16 +943,16 @@
   const icon = document.getElementById('music-icon');
   const label = document.getElementById('music-label');
   function idle() { icon.innerHTML = '&#9654;'; label.textContent = 'Country Roads'; btn.setAttribute('aria-label', 'Play Take Me Home, Country Roads'); notes(false); }
-  // while Country Roads plays, gold music notes float up out of the button
-  let noteTimer = null;
-  function notes(on) {
-    clearInterval(noteTimer); noteTimer = null;
+  // while a song plays, music notes float up out of its button (Country Roads gold, Tomahawk Chop red)
+  const noteTimers = new Map();
+  function notes(on, b = btn) {
+    clearInterval(noteTimers.get(b)); noteTimers.delete(b);
     if (!on || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    noteTimer = setInterval(() => {
-      const r = btn.getBoundingClientRect();
+    noteTimers.set(b, setInterval(() => {
+      const r = b.getBoundingClientRect();
       if (!r.width || document.hidden) return;   // button off screen layout (hidden) or tab in the background
       const n = document.createElement('span');
-      n.className = 'note-fly'; n.setAttribute('aria-hidden', 'true');
+      n.className = 'note-fly' + (b.classList.contains('sv') ? ' sv' : ''); n.setAttribute('aria-hidden', 'true');
       n.textContent = '\u266A\u266B\u2669\u266C'[Math.floor(Math.random() * 4)];
       const x = r.left + r.width * (0.15 + Math.random() * 0.7), drift = (Math.random() - 0.5) * 90, tilt = (Math.random() - 0.5) * 50;
       Object.assign(n.style, { left: x + 'px', top: r.top + 'px', fontSize: 16 + Math.random() * 12 + 'px' });
@@ -961,7 +962,7 @@
         { transform: `translate(calc(-50% + ${drift * 0.3}px), -25px) rotate(${tilt * 0.4}deg) scale(1)`, opacity: 1, offset: 0.15 },
         { transform: `translate(calc(-50% + ${drift}px), -110px) rotate(${tilt}deg) scale(1.1)`, opacity: 0 },
       ], { duration: 2200 + Math.random() * 800, easing: 'ease-out' }).onfinish = () => n.remove();
-    }, 380);
+    }, 380));
   }
   let useRecording = false;   // true when the MIDI player library failed to load: the button plays country-roads.mp3
   player.addEventListener('load', () => { if (useRecording) return; btn.disabled = false; idle(); });
@@ -997,8 +998,8 @@
   chop.preload = 'metadata';
   chop.volume = 0.5;   // a little under full so it sits closer to the Country Roads MIDI
   const chopBtn = document.getElementById('chop-btn'), chopIcon = chopBtn.querySelector('.icon'), chopLabel = chopBtn.lastElementChild;
-  const chopIdle = () => { chopIcon.innerHTML = '&#9654;'; chopLabel.textContent = 'Tomahawk Chop'; chopBtn.setAttribute('aria-label', 'Play Tomahawk Chop'); };
-  chop.addEventListener('play', () => { chopIcon.innerHTML = '&#10074;&#10074;'; chopLabel.textContent = 'Pause'; chopBtn.setAttribute('aria-label', 'Pause music'); });
+  const chopIdle = () => { chopIcon.innerHTML = '&#9654;'; chopLabel.textContent = 'Tomahawk Chop'; chopBtn.setAttribute('aria-label', 'Play Tomahawk Chop'); notes(false, chopBtn); };
+  chop.addEventListener('play', () => { chopIcon.innerHTML = '&#10074;&#10074;'; chopLabel.textContent = 'Pause'; chopBtn.setAttribute('aria-label', 'Pause music'); notes(true, chopBtn); });
   chop.addEventListener('pause', chopIdle);
   chop.addEventListener('ended', chopIdle);
   chopBtn.addEventListener('click', () => {
