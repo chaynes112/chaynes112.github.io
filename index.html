@@ -268,7 +268,7 @@
   .mascot svg.paint > ellipse, .mascot svg.paint .bob > :not(.ready):not(.smoke),
   .mascot svg.paint .recoil > :not(g), .mascot svg.paint .recoil > g > :not(.flash) { display: none; }
   .mascot svg.paint .bob, .mascot svg.paint .ready { animation: none; }
-  /* the painted Indian (on his rock) hops as one piece when clicked; the cartoon's figure and shadow are hidden */
+  /* the painted Indian (the chief, no rock) stands still for now; the cartoon's figure and shadow are hidden */
   .mascot svg.indian.paint > ellipse, .mascot svg.indian.paint .bob { display: none; }
   /* Country Roads button centered in the strip between the cards and the right edge; up to 1699px the strip is only
      180-210px wide, so the button's side padding is trimmed there so it fits without touching the cards */
@@ -579,7 +579,7 @@
     <svg class="indian off" viewBox="0 0 160 220" xmlns="http://www.w3.org/2000/svg">
       <ellipse cx="80" cy="212" rx="52" ry="6" fill="#000" opacity=".35"/>
       <g class="stomp">
-      <image class="painted" x="6.7" y="0" width="146.7" height="220" preserveAspectRatio="none"/>
+      <image class="painted" x="-4" y="-6" width="168" height="226" preserveAspectRatio="xMidYMax meet"/>
       <g class="bob" stroke-linejoin="round" stroke-linecap="round">
         <!-- war bonnet trailers hanging down both sides -->
         <g transform="translate(47.0 84.0) rotate(200.0)"><g class="sway trail" style="animation-delay:-0.00s"><path d="M0 0 Q-6.5 -11.7 -4.5 -21.3 Q0 -29.0 4.5 -21.3 Q6.5 -11.7 0 0 Z" fill="#c8102e" stroke="#141414" stroke-width="1.3"/><path d="M-4.7 -22.6 Q0 -29.0 4.7 -22.6 Q0 -21.3 -4.7 -22.6 Z" fill="#ffffff" stroke="#141414" stroke-width="1"/><path d="M0 -2 L0 -23.4" stroke="#141414" stroke-width="1"/><path d="M0 -7.8 l-3 -4 M0 -11.7 l3 -4 M0 -15.6 l-3 -4" stroke="#7a0a1c" stroke-width=".9"/></g></g>
@@ -938,27 +938,24 @@
   const icon = document.getElementById('music-icon');
   const label = document.getElementById('music-label');
   function idle() { icon.innerHTML = '&#9654;'; label.textContent = 'Country Roads'; btn.setAttribute('aria-label', 'Play Take Me Home, Country Roads'); notes(false); }
-  // while a song plays, music notes float up out of its button or logo (Country Roads gold, Tomahawk Chop / Indian Outlaw red).
-  // Bigger elements (the Flying WV) get bigger notes that rise farther.
+  // while a song plays, music notes float up out of its button (Country Roads gold, Tomahawk Chop red)
   const noteTimers = new Map();
-  function notes(on, b = btn, red = b.classList.contains('sv')) {
+  function notes(on, b = btn) {
     clearInterval(noteTimers.get(b)); noteTimers.delete(b);
     if (!on || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     noteTimers.set(b, setInterval(() => {
       const r = b.getBoundingClientRect();
       if (!r.width || document.hidden) return;   // button off screen layout (hidden) or tab in the background
       const n = document.createElement('span');
-      n.className = 'note-fly' + (red ? ' sv' : ''); n.setAttribute('aria-hidden', 'true');
-      const k = Math.min(2, Math.max(1, r.width / 250));
+      n.className = 'note-fly' + (b.classList.contains('sv') ? ' sv' : ''); n.setAttribute('aria-hidden', 'true');
       n.textContent = '\u266A\u266B\u2669\u266C'[Math.floor(Math.random() * 4)];
       const x = r.left + r.width * (0.15 + Math.random() * 0.7), drift = (Math.random() - 0.5) * 90, tilt = (Math.random() - 0.5) * 50;
-      const y = r.top + (b.tagName === 'IMG' ? r.height * (0.2 + Math.random() * 0.4) : 0);   // logos: out of the image itself (the Flying WV sits at the very top)
-      Object.assign(n.style, { left: x + 'px', top: y + 'px', fontSize: (16 + Math.random() * 12) * k + 'px' });
+      Object.assign(n.style, { left: x + 'px', top: r.top + 'px', fontSize: 16 + Math.random() * 12 + 'px' });
       document.body.append(n);
       n.animate([
         { transform: 'translate(-50%, 0) scale(.6)', opacity: 0 },
-        { transform: `translate(calc(-50% + ${drift * 0.3 * k}px), ${-25 * k}px) rotate(${tilt * 0.4}deg) scale(1)`, opacity: 1, offset: 0.15 },
-        { transform: `translate(calc(-50% + ${drift * k}px), ${-110 * k}px) rotate(${tilt}deg) scale(1.1)`, opacity: 0 },
+        { transform: `translate(calc(-50% + ${drift * 0.3}px), -25px) rotate(${tilt * 0.4}deg) scale(1)`, opacity: 1, offset: 0.15 },
+        { transform: `translate(calc(-50% + ${drift}px), -110px) rotate(${tilt}deg) scale(1.1)`, opacity: 0 },
       ], { duration: 2200 + Math.random() * 800, easing: 'ease-out' }).onfinish = () => n.remove();
     }, 380));
   }
@@ -967,7 +964,7 @@
   function fallBack() {
     if (useRecording || !btn.disabled) return;
     useRecording = true;
-    roads.addEventListener('play', () => { icon.innerHTML = '&#10074;&#10074;'; label.textContent = 'Pause'; btn.setAttribute('aria-label', 'Pause music'); if (roadsFrom === btn) notes(true); });
+    roads.addEventListener('play', () => { icon.innerHTML = '&#10074;&#10074;'; label.textContent = 'Pause'; btn.setAttribute('aria-label', 'Pause music'); notes(true); });
     roads.addEventListener('pause', idle);
     btn.disabled = false; idle();
   }
@@ -979,7 +976,7 @@
   player.addEventListener('start', () => { icon.innerHTML = '&#10074;&#10074;'; label.textContent = 'Pause'; btn.setAttribute('aria-label', 'Pause music'); notes(true); });
   player.addEventListener('stop', idle);
   btn.addEventListener('click', () => {
-    if (useRecording) { if (roads.paused) roadsFrom = btn; toggle(roads); return; }
+    if (useRecording) { toggle(roads); return; }
     if (player.playing) { player.stop(); return; }
     quiet(player);
     // Wake the MIDI's audio engine right here in the click. player.start() loads the instrument sounds
@@ -1018,17 +1015,8 @@
     quiet(a);
     a.play().catch(() => {});
   }
-  // Notes float up out of whichever one started it (the Country Roads button also plays this recording when the MIDI fails to load)
-  const wvLogo = document.querySelector('.logo-wrap img'), svLogo = document.querySelector('.sville .team-logo');
-  let roadsFrom = wvLogo;
-  wvLogo.addEventListener('click', () => { if (roads.paused) roadsFrom = wvLogo; toggle(roads); });
-  svLogo.addEventListener('click', () => toggle(outlaw));
-  roads.addEventListener('play', () => { if (roadsFrom === wvLogo) notes(true, wvLogo); });
-  outlaw.addEventListener('play', () => notes(true, svLogo, true));
-  for (const ev of ['pause', 'ended']) {
-    roads.addEventListener(ev, () => notes(false, wvLogo));
-    outlaw.addEventListener(ev, () => notes(false, svLogo));
-  }
+  document.querySelector('.logo-wrap img').addEventListener('click', () => toggle(roads));
+  document.querySelector('.sville .team-logo').addEventListener('click', () => toggle(outlaw));
 
   // One song at a time: stop everything except the one being started
   function quiet(keep) {
@@ -1411,7 +1399,7 @@
     const place = () => {
       // wide: the painted Mountaineer (loaded only here), framed by his own view box; narrow: the cartoon
       const art = figWvu.querySelector('.painted'), artSv = figSv.querySelector('.painted');
-      if (wide.matches && !art.getAttribute('href')) { art.setAttribute('href', MT_ART); artSv.setAttribute('href', 'img/indian.webp'); if (FIRE_ANIM) loadFire(); }
+      if (wide.matches && !art.getAttribute('href')) { art.setAttribute('href', MT_ART); artSv.setAttribute('href', 'img/indian-chief.webp'); if (FIRE_ANIM) loadFire(); }
       figWvu.classList.toggle('paint', wide.matches); figSv.classList.toggle('paint', wide.matches);
       figWvu.setAttribute('viewBox', wide.matches ? '0 4 161 218' : '0 0 160 220');
       figSv.setAttribute('viewBox', wide.matches ? '-4 -6 168 226' : '0 0 160 220');
@@ -1551,6 +1539,12 @@
     ], { duration: ms, delay, easing: 'ease-out', fill: 'backwards' }).onfinish = () => c.remove();
   }
   indian.addEventListener('click', () => {
+    // the painted chief (wide screens, img/indian-chief.webp): no hop or dust for now (that art has no rock), just the drum
+    if (indian.classList.contains('paint')) {
+      drumSound(0);
+      if (++stamps % 3 === 0) setTimeout(() => toastyPop('frosty'), 400);
+      return;
+    }
     // up off the ground, then down hard with a little squash; the drum hits as he lands (0.22 s in)
     drumSound(0.22);
     indian.querySelector('.stomp').animate([
@@ -1560,10 +1554,9 @@
       { transform: 'none' },
     ], { duration: 500, easing: 'ease-out' });
     // dust kicked up from the lance butt and both feet as he lands
-    // (the painted Indian on wide screens: lance butt and boots on his rock)
-    const pt = indian.classList.contains('paint'), [lx, ly, fy, feet] = pt ? [102, 198, 201, [45, 106]] : [121, 206, 209, [66, 94]];
+    const [lx, ly, fy, feet] = [121, 206, 209, [66, 94]];
     for (let i = 0; i < 7; i++) dust(lx, ly, 3 + Math.random() * 2, -10 + Math.random() * 28, -6 - Math.random() * 12, 2 + Math.random(), 700 + Math.random() * 400, 220 + i * 15);
-    for (const x of feet) for (let i = 0; i < 4; i++) dust(x, fy, 3 + Math.random() * 1.5, (x < (pt ? 75 : 80) ? -1 : 1) * (6 + Math.random() * 14), -3 - Math.random() * 7, 1.8 + Math.random(), 600 + Math.random() * 300, 220 + i * 20);
+    for (const x of feet) for (let i = 0; i < 4; i++) dust(x, fy, 3 + Math.random() * 1.5, (x < 80 ? -1 : 1) * (6 + Math.random() * 14), -3 - Math.random() * 7, 1.8 + Math.random(), 600 + Math.random() * 300, 220 + i * 20);
     if (++stamps % 3 === 0) setTimeout(() => toastyPop('frosty'), 650);
   });
 </script>
