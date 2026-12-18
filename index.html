@@ -119,6 +119,9 @@
   .music:disabled { opacity: .6; cursor: wait; }
   .music .icon { font-size: 1.2rem; line-height: 1; }
   .music[hidden] { display: none; }
+  /* music notes that float up out of the Country Roads button while it plays (see notes()) */
+  .note-fly { position: fixed; z-index: 4; pointer-events: none; color: var(--gold); font-weight: 700; line-height: 1;
+              text-shadow: 0 0 8px rgba(255, 204, 0, .6), 0 1px 0 rgba(0, 0, 0, .6); will-change: transform, opacity; }
   /* Tomahawk Chop button, in Sissonville red and black: floats in place of Country Roads while the Sissonville cards are on screen */
   .music.sv { border-color: #ee2021; background: rgba(20, 18, 16, .88); color: #ee2021; }
   .music.sv:hover, .music.sv:focus-visible { background: #ee2021; color: #141210; }
@@ -938,13 +941,34 @@
   const btn = document.getElementById('music');
   const icon = document.getElementById('music-icon');
   const label = document.getElementById('music-label');
-  function idle() { icon.innerHTML = '&#9654;'; label.textContent = 'Country Roads'; btn.setAttribute('aria-label', 'Play Take Me Home, Country Roads'); }
+  function idle() { icon.innerHTML = '&#9654;'; label.textContent = 'Country Roads'; btn.setAttribute('aria-label', 'Play Take Me Home, Country Roads'); notes(false); }
+  // while Country Roads plays, gold music notes float up out of the button
+  let noteTimer = null;
+  function notes(on) {
+    clearInterval(noteTimer); noteTimer = null;
+    if (!on || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    noteTimer = setInterval(() => {
+      const r = btn.getBoundingClientRect();
+      if (!r.width || document.hidden) return;   // button off screen layout (hidden) or tab in the background
+      const n = document.createElement('span');
+      n.className = 'note-fly'; n.setAttribute('aria-hidden', 'true');
+      n.textContent = '\u266A\u266B\u2669\u266C'[Math.floor(Math.random() * 4)];
+      const x = r.left + r.width * (0.15 + Math.random() * 0.7), drift = (Math.random() - 0.5) * 90, tilt = (Math.random() - 0.5) * 50;
+      Object.assign(n.style, { left: x + 'px', top: r.top + 'px', fontSize: 16 + Math.random() * 12 + 'px' });
+      document.body.append(n);
+      n.animate([
+        { transform: 'translate(-50%, 0) scale(.6)', opacity: 0 },
+        { transform: `translate(calc(-50% + ${drift * 0.3}px), -25px) rotate(${tilt * 0.4}deg) scale(1)`, opacity: 1, offset: 0.15 },
+        { transform: `translate(calc(-50% + ${drift}px), -110px) rotate(${tilt}deg) scale(1.1)`, opacity: 0 },
+      ], { duration: 2200 + Math.random() * 800, easing: 'ease-out' }).onfinish = () => n.remove();
+    }, 380);
+  }
   let useRecording = false;   // true when the MIDI player library failed to load: the button plays country-roads.mp3
   player.addEventListener('load', () => { if (useRecording) return; btn.disabled = false; idle(); });
   function fallBack() {
     if (useRecording || !btn.disabled) return;
     useRecording = true;
-    roads.addEventListener('play', () => { icon.innerHTML = '&#10074;&#10074;'; label.textContent = 'Pause'; btn.setAttribute('aria-label', 'Pause music'); });
+    roads.addEventListener('play', () => { icon.innerHTML = '&#10074;&#10074;'; label.textContent = 'Pause'; btn.setAttribute('aria-label', 'Pause music'); notes(true); });
     roads.addEventListener('pause', idle);
     btn.disabled = false; idle();
   }
@@ -953,7 +977,7 @@
   document.addEventListener('DOMContentLoaded', () => {
     if (!customElements.get('midi-player')) fallBack(); else setTimeout(fallBack, 10000);
   });
-  player.addEventListener('start', () => { icon.innerHTML = '&#10074;&#10074;'; label.textContent = 'Pause'; btn.setAttribute('aria-label', 'Pause music'); });
+  player.addEventListener('start', () => { icon.innerHTML = '&#10074;&#10074;'; label.textContent = 'Pause'; btn.setAttribute('aria-label', 'Pause music'); notes(true); });
   player.addEventListener('stop', idle);
   btn.addEventListener('click', () => {
     if (useRecording) { toggle(roads); return; }
