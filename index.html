@@ -67,6 +67,17 @@
                                url("img/bg-sville-mobile.jpg"); }
   }
   #stars { position: fixed; inset: 0; z-index: 0; width: 100vw; height: 100vh; }
+  /* the eye button (top left): hides everything but the background pictures, and back.
+     Faded, not removed, so the page keeps its height: scrolling still swaps in the Sissonville background. */
+  #bare { position: fixed; z-index: 6; left: .75rem; top: calc(.75rem + env(safe-area-inset-top, 0px)); width: 34px; height: 34px;
+          padding: 7px; border: 1px solid rgba(255, 255, 255, .25); border-radius: 50%; background: rgba(0, 10, 28, .45);
+          color: #fff; cursor: pointer; opacity: .45; transition: opacity .2s; }
+  #bare:hover, #bare:focus-visible { opacity: 1; }
+  #bare svg { display: block; width: 100%; height: 100%; }
+  #bare .shut, .bare #bare .open { display: none; }
+  .bare #bare .shut { display: block; }
+  body > *:not(#bg-sv, #bare) { transition: opacity .4s ease; }
+  .bare body > *:not(#bg-sv, #bare) { opacity: 0 !important; pointer-events: none !important; }
   main {
     position: relative; z-index: 2;
     min-height: 100%;
@@ -340,6 +351,17 @@
 <body>
 <div id="bg-sv" aria-hidden="true"></div>
 <canvas id="stars"></canvas>
+<button id="bare" type="button" aria-pressed="false" aria-label="Hide everything but the background" title="Hide everything but the background">
+  <svg class="open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>
+  <svg class="shut" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.9 17.9A10.1 10.1 0 0 1 12 19c-7 0-11-7-11-7a18.5 18.5 0 0 1 5.1-5.9M9.9 5.2A9.1 9.1 0 0 1 12 5c7 0 11 7 11 7a18.5 18.5 0 0 1-2.2 3.2M14.1 14.1a3 3 0 1 1-4.2-4.2"/><path d="M1 1l22 22"/></svg>
+</button>
+<script>
+  document.getElementById('bare').addEventListener('click', e => {
+    const on = document.documentElement.classList.toggle('bare'), b = e.currentTarget;
+    b.setAttribute('aria-pressed', on);
+    b.title = on ? 'Show everything' : 'Hide everything but the background'; b.setAttribute('aria-label', b.title);
+  });
+</script>
 <button id="egg" type="button" tabindex="-1" aria-hidden="true"></button>
 <div id="toasty" hidden aria-hidden="true"><img alt="Toasty!" src="toasty.gif?v=3"></div>
 <div id="beam" hidden aria-hidden="true"></div>
