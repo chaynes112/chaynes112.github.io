@@ -39,33 +39,32 @@
     font-family: "Inter", system-ui, sans-serif;
     overflow-x: hidden;
   }
-  /* night scene behind everything: mountains, fog and the lit stadium, darkening toward the bottom so the cards read;
-     a fixed layer rather than background-attachment: fixed, which phones ignore */
-  body::before { content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
-                 background: linear-gradient(180deg, rgba(0, 10, 28, .1) 0%, rgba(0, 10, 28, .3) 40%, rgba(0, 12, 30, .78) 100%),
-                             var(--deep) url("img/bg-desktop.jpg") center top / cover no-repeat; }
-  @media (max-aspect-ratio: 4/5) {
-    body::before { background-image: linear-gradient(180deg, rgba(0, 10, 28, .1) 0%, rgba(0, 10, 28, .3) 40%, rgba(0, 12, 30, .78) 100%),
-                                     url("img/bg-mobile.jpg"); }
-  }
-  /* basketball season (Dec 1 - Apr 15, set on <html> by the script at the end of <head>): the Hope Coliseum scene instead */
-  html.hoops body::before { background-image: linear-gradient(180deg, rgba(0, 10, 28, .15) 0%, rgba(0, 10, 28, .4) 40%, rgba(0, 12, 30, .82) 100%),
-                                              url("img/bg-coliseum.jpg?v=2");
-                            background-position: center 35%; }
-  @media (max-aspect-ratio: 4/5) {
-    html.hoops body::before { background-image: linear-gradient(180deg, rgba(0, 10, 28, .15) 0%, rgba(0, 10, 28, .4) 40%, rgba(0, 12, 30, .82) 100%),
-                                                url("img/bg-coliseum-mobile.jpg?v=2"); }
-  }
-  /* the Sissonville High School scene: fades in over the WVU one once the Sissonville cards reach mid-screen (see pickBg) */
-  #bg-sv { position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0;
-           background: linear-gradient(180deg, rgba(0, 10, 28, .15) 0%, rgba(0, 10, 28, .4) 40%, rgba(0, 12, 30, .82) 100%),
-                       var(--deep) url("img/bg-sville.jpg") center 40% / cover no-repeat; }
-  #bg-sv.fade { transition: opacity .8s ease; }
+  /* the background, in layers (fixed layers rather than background-attachment: fixed, which phones ignore):
+       the night sky (body::before), always showing
+       the WVU building (#bg-wvu) and the Sissonville High School building (#bg-sv), transparent above their rooflines;
+         they crossfade once the Sissonville cards reach mid-screen (see pickBg)
+       the shade (#bg-shade), darkening toward the bottom so the cards read
+     The three pictures share one canvas (1672x941) and one size and position, so they line up; phones get the same center strip of each. */
+  body::before, #bg-wvu, #bg-sv { content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+                                  background-position: center 40%; background-size: cover; background-repeat: no-repeat; }
+  body::before { background-color: var(--deep); background-image: url("img/bg-night.jpg"); }
+  #bg-wvu { background-image: url("img/bg-wvu-layer.webp"); }
+  #bg-sv { background-image: url("img/bg-sv-layer.webp"); opacity: 0; }
+  #bg-wvu.fade, #bg-sv.fade { transition: opacity .8s ease; }
+  #bg-wvu.off { opacity: 0; }
   #bg-sv.on { opacity: 1; }
   @media (max-aspect-ratio: 4/5) {
-    #bg-sv { background-image: linear-gradient(180deg, rgba(0, 10, 28, .15) 0%, rgba(0, 10, 28, .4) 40%, rgba(0, 12, 30, .82) 100%),
-                               url("img/bg-sville-mobile.jpg"); }
+    body::before { background-image: url("img/bg-night-mobile.jpg"); }
+    #bg-wvu { background-image: url("img/bg-wvu-layer-mobile.webp"); }
+    #bg-sv { background-image: url("img/bg-sv-layer-mobile.webp"); }
   }
+  /* outside basketball season (Apr 16 - Nov 30; .hoops is set on <html> by the script at the end of <head>): the WVU layer is
+     the full football stadium scene instead */
+  html:not(.hoops) #bg-wvu { background-color: var(--deep); background-image: url("img/bg-desktop.jpg"); background-position: center top; }
+  @media (max-aspect-ratio: 4/5) {
+    html:not(.hoops) #bg-wvu { background-image: url("img/bg-mobile.jpg"); }
+  }
+  #bg-shade { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: linear-gradient(180deg, rgba(0, 10, 28, .15) 0%, rgba(0, 10, 28, .4) 40%, rgba(0, 12, 30, .82) 100%); }
   #stars { position: fixed; inset: 0; z-index: 0; width: 100vw; height: 100vh; }
   /* the eye button (top left): hides everything but the background pictures, and back.
      Faded, not removed, so the page keeps its height: scrolling still swaps in the Sissonville background. */
@@ -76,8 +75,8 @@
   #bare svg { display: block; width: 100%; height: 100%; }
   #bare .shut, .bare #bare .open { display: none; }
   .bare #bare .shut { display: block; }
-  body > *:not(#bg-sv, #bare) { transition: opacity .4s ease; }
-  .bare body > *:not(#bg-sv, #bare) { opacity: 0 !important; pointer-events: none !important; }
+  body > *:not(#bg-wvu, #bg-sv, #bg-shade, #bare) { transition: opacity .4s ease; }
+  .bare body > *:not(#bg-wvu, #bg-sv, #bg-shade, #bare) { opacity: 0 !important; pointer-events: none !important; }
   main {
     position: relative; z-index: 2;
     min-height: 100%;
@@ -349,7 +348,9 @@
 </script>
 </head>
 <body>
+<div id="bg-wvu" aria-hidden="true"></div>
 <div id="bg-sv" aria-hidden="true"></div>
+<div id="bg-shade" aria-hidden="true"></div>
 <canvas id="stars"></canvas>
 <button id="bare" type="button" aria-pressed="false" aria-label="Hide everything but the background" title="Hide everything but the background">
   <svg class="open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>
@@ -1483,15 +1484,15 @@
     addEventListener('scroll', pick, { passive: true });
     addEventListener('resize', pick);
     place();
-    // the background, on every screen size: the Sissonville High School scene once the Sissonville cards reach mid-screen,
-    // else WVU's (fades between them; no fade for the first pick, so a reload down there doesn't fade in)
-    const bgSv = document.getElementById('bg-sv');
-    const pickBg = () => bgSv.classList.toggle('on', svSection.getBoundingClientRect().top < innerHeight * 0.5);
+    // the background building, on every screen size: Sissonville High School once the Sissonville cards reach mid-screen,
+    // else WVU's (crossfades over the night sky; no fade for the first pick, so a reload down there doesn't fade in)
+    const bgSv = document.getElementById('bg-sv'), bgWvu = document.getElementById('bg-wvu');
+    const pickBg = () => { const sv = svSection.getBoundingClientRect().top < innerHeight * 0.5; bgSv.classList.toggle('on', sv); bgWvu.classList.toggle('off', sv); };
     addEventListener('scroll', pickBg, { passive: true });
     addEventListener('resize', pickBg);
     addEventListener('spotrestored', pickBg);
     pickBg();
-    requestAnimationFrame(() => requestAnimationFrame(() => bgSv.classList.add('fade')));
+    requestAnimationFrame(() => requestAnimationFrame(() => { bgSv.classList.add('fade'); bgWvu.classList.add('fade'); }));
   }
   let shots = 0;   // no reload wait: every click fires
 
