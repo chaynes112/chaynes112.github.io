@@ -9,8 +9,8 @@
 <link rel="icon" type="image/png" href="wvu-logo.png">
 <link rel="apple-touch-icon" href="wvu-logo.png">
 <link rel="canonical" href="https://chuckhaynes.com/">
-<link rel="preload" as="image" href="img/mt-coonskin.webp?v=2" media="(min-width: 1640px)">
-<link rel="preload" as="image" href="img/indian-chief.webp?v=2" media="(min-width: 1640px)">
+<link rel="preload" as="image" href="img/mt-coonskin.webp?v=3" media="(min-width: 1640px)">
+<link rel="preload" as="image" href="img/indian-chief.webp?v=3" media="(min-width: 1640px)">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="chuckhaynes.com">
 <meta property="og:title" content="Let's Go Mountaineers!">
@@ -395,7 +395,7 @@
 
   <div class="mascot mascot-sville" aria-hidden="true">
     <svg viewBox="0 0 160 220" xmlns="http://www.w3.org/2000/svg">
-      <image class="painted" x="0" y="0" width="161" height="224.4" preserveAspectRatio="xMidYMax meet"/>
+      <image class="painted" x="0" y="0" width="161" height="221.2" preserveAspectRatio="xMidYMax meet"/>
       <ellipse cx="80" cy="212" rx="52" ry="6" fill="#000" opacity=".35"/>
       <g class="bob" stroke-linejoin="round" stroke-linecap="round">
         <!-- fringed buckskin leggings and moccasins, wide stance -->
@@ -592,7 +592,7 @@
     <svg class="indian off" viewBox="0 0 160 220" xmlns="http://www.w3.org/2000/svg">
       <ellipse cx="80" cy="212" rx="52" ry="6" fill="#000" opacity=".35"/>
       <g class="stomp">
-      <image class="painted" x="0" y="0" width="161" height="235" preserveAspectRatio="xMidYMax meet"/>
+      <image class="painted" x="0" y="0" width="161" height="235.6" preserveAspectRatio="xMidYMax meet"/>
       <g class="bob" stroke-linejoin="round" stroke-linecap="round">
         <!-- war bonnet trailers hanging down both sides -->
         <g transform="translate(47.0 84.0) rotate(200.0)"><g class="sway trail" style="animation-delay:-0.00s"><path d="M0 0 Q-6.5 -11.7 -4.5 -21.3 Q0 -29.0 4.5 -21.3 Q6.5 -11.7 0 0 Z" fill="#c8102e" stroke="#141414" stroke-width="1.3"/><path d="M-4.7 -22.6 Q0 -29.0 4.7 -22.6 Q0 -21.3 -4.7 -22.6 Z" fill="#ffffff" stroke="#141414" stroke-width="1"/><path d="M0 -2 L0 -23.4" stroke="#141414" stroke-width="1"/><path d="M0 -7.8 l-3 -4 M0 -11.7 l3 -4 M0 -15.6 l-3 -4" stroke="#7a0a1c" stroke-width=".9"/></g></g>
@@ -842,15 +842,15 @@
     // Wide screens: switch to the painted mascots right here. The main script only runs once the MIDI library (from jsDelivr,
     // further down) has downloaded, which can take a few seconds on a refresh, and until then the cartoons would show.
     // place() in the main script calls this again on resize (off on narrow screens: the cartoons).
-    // Both pictures are drawn at one scale (0.14524 units per picture pixel) so the two men match in height and build;
-    // the Indian's box is taller by his headdress.
+    // The pictures are scaled so the two men match in height and build (eye to sole: Mountaineer 1401 picture px at
+    // 0.14524 units/px, Indian 1354 px at 0.15028); the Indian's box is taller by his headdress.
     window.paintMascots = on => {
       const mt = document.querySelector('.mascot svg:not(.indian)'), ind = document.querySelector('.mascot svg.indian');
       const a = mt.querySelector('.painted'), b = ind.querySelector('.painted');
-      if (on && !a.getAttribute('href')) { a.setAttribute('href', 'img/mt-coonskin.webp?v=2'); b.setAttribute('href', 'img/indian-chief.webp?v=2'); }
+      if (on && !a.getAttribute('href')) { a.setAttribute('href', 'img/mt-coonskin.webp?v=3'); b.setAttribute('href', 'img/indian-chief.webp?v=3'); }
       mt.classList.toggle('paint', on); ind.classList.toggle('paint', on);
-      mt.setAttribute('viewBox', on ? '0 0 161 224.4' : '0 0 160 220');
-      ind.setAttribute('viewBox', on ? '0 0 161 235' : '0 0 160 220');
+      mt.setAttribute('viewBox', on ? '0 0 161 221.2' : '0 0 160 220');
+      ind.setAttribute('viewBox', on ? '0 0 161 235.6' : '0 0 160 220');
     };
     if (matchMedia('(min-width: 1640px)').matches) paintMascots(true);
   </script>
@@ -1398,7 +1398,7 @@
   // frame 0 is also his resting picture. Fetched only on wide screens, all up front so the flipping never waits on the network.
   // OFF for now: those frames are of the old Mountaineer (on his rock); the coonskin-cap one (img/mt-coonskin.webp) has none yet,
   // so a click just booms. Set FIRE_ANIM true (and point the frames at new art) to bring it back.
-  const FIRE_ANIM = false, MT_ART = FIRE_ANIM ? 'img/mt-fire-0.webp' : 'img/mt-coonskin.webp?v=2';
+  const FIRE_ANIM = false, MT_ART = FIRE_ANIM ? 'img/mt-fire-0.webp' : 'img/mt-coonskin.webp?v=3';
   const FIRE_MS = [250, 100, 100, 120, 700, 80, 350, 120, 200], FIRE_FLASH = 1270;   // the flash is frame 5
   let fireImgs = null, firing = false;
   function loadFire() { if (!fireImgs) fireImgs = FIRE_MS.map((_, i) => { const im = new Image(); im.src = `img/mt-fire-${i}.webp`; return im; }); }
