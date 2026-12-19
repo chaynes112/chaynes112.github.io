@@ -66,6 +66,14 @@
   }
   #bg-shade { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: linear-gradient(180deg, rgba(0, 10, 28, .15) 0%, rgba(0, 10, 28, .4) 40%, rgba(0, 12, 30, .82) 100%); }
   #stars { position: fixed; inset: 0; z-index: 0; width: 100vw; height: 100vh; }
+  /* stars only in the night sky above the tree line: a mask cut from the night picture, sized and placed like the background layers */
+  #stars { -webkit-mask: url("img/stars-mask.png") center 40% / cover no-repeat; mask: url("img/stars-mask.png") center 40% / cover no-repeat; }
+  /* Sissonville view (#bg-sv.on, see pickBg): also not over the SHS flagpole and flag, which rise above the trees */
+  #bg-sv.on ~ #stars { -webkit-mask-image: url("img/stars-mask-sv.png"); mask-image: url("img/stars-mask-sv.png"); }
+  @media (max-aspect-ratio: 4/5) {
+    #stars { -webkit-mask-image: url("img/stars-mask-mobile.png"); mask-image: url("img/stars-mask-mobile.png"); }
+    #bg-sv.on ~ #stars { -webkit-mask-image: url("img/stars-mask-sv-mobile.png"); mask-image: url("img/stars-mask-sv-mobile.png"); }
+  }
   /* the eye button (top left): hides everything but the background pictures, and back.
      Faded, not removed, so the page keeps its height: scrolling still swaps in the Sissonville background. */
   #bare { position: fixed; z-index: 6; left: .75rem; top: calc(.75rem + env(safe-area-inset-top, 0px)); width: 34px; height: 34px;
