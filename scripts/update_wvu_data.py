@@ -865,6 +865,87 @@ def blank(v):
 
 OFFSEASON_DAYS = 30   # a new season's opener further off than this: the card keeps the last season's Season Ended summary
 
+# Class (WVSSAC: AAAA, AAA, AA, A; soccer etc. AAAA, AAA, AA/A) and MaxPreps computer rankings for the game cards:
+# rank in the team's class, in the state, and in the Charleston-Huntington TV market (MaxPreps' "DMA" lists, which
+# take in nearby Kentucky and Ohio schools too). These come from MaxPreps' web pages (the data inside them); a team
+# needs 5 games before MaxPreps ranks it. Class ranks are the state list narrowed to that class (the same order
+# MaxPreps' own class lists show).
+MPW = 'https://www.maxpreps.com/wv/'
+SVILLE_MP_PATHS = {'Football': 'football', 'Girls Soccer': 'soccer/girls', 'Boys Soccer': 'soccer', 'Volleyball': 'volleyball',
+                   'Boys Basketball': 'basketball', 'Girls Basketball': 'basketball/girls', 'Baseball': 'baseball', 'Softball': 'softball'}
+SVILLE_DMA = ('charleston-huntington', 'ba44947a-3ccd-427f-9bcc-126ecf02894a')
+
+
+def mp_page(url):
+    req = urllib.request.Request(url, headers={'User-Agent': 'chuckhaynes.com schedule'})
+    with urllib.request.urlopen(req, timeout=45) as r:
+        return r.read().decode('utf-8').replace('\\"', '"').replace('\\u0026', '&')
+
+
+def mp_rank_list(url, season):
+    """A MaxPreps rankings list, every page ({n} in url): {schoolId: rank}, plus the first page; None if the list
+    isn't this season's."""
+    ranks, first = {}, None
+    for n in range(1, 20):
+        s = mp_page(url.format(n=n))
+        first = first or s
+        m = re.search(r'"rankingsListData":\{.*?"sportSeasonId":"([^"]+)".*?"totalCount":(\d+).*?"rankings":\[(.*?)\]\}', s)
+        if not m or m.group(1) != season:
+            return None, first
+        rows = re.findall(r'\{"rank":(\d+),"schoolId":"([^"]+)"', m.group(3))
+        ranks.update((sid, int(r)) for r, sid in rows)
+        if not rows or len(ranks) >= int(m.group(2)):
+            break
+    return ranks, first
+
+
+def sville_rank_rows(label, season, games):
+    path = SVILLE_MP_PATHS[label]
+    state_url = f'{MPW}{path}/rankings/{{n}}/'
+    state, _ = mp_rank_list(state_url, season)
+    if state is None:
+        return
+    area_url = f'{MPW}dma/{SVILLE_DMA[0]}/{path}/rankings/{{n}}/?dmaid={SVILLE_DMA[1]}'
+    area, _ = mp_rank_list(area_url, season)
+    area = area or {}
+    # each class's schools: the class page's standings table. The sport's home page links every class (the rankings
+    # page only links the classes that have a ranked team yet); the newest season's links.
+    classes, class_urls = {}, {}
+    links = set(re.findall(r'/wv/' + re.escape(path) + r'/(\d\d-\d\d)/class/(class-[a-z-]+)/\?statedivisionid=([0-9a-f-]{36})', mp_page(f'{MPW}{path}/')))
+    year = max((y for y, _, _ in links), default=None)
+    for y, slug, did in sorted(links):
+        if y != year:
+            continue
+        cls = slug[len('class-'):].upper().replace('-', '/')
+        url = f'{MPW}{path}/{y}/class/{slug}/?statedivisionid={did}'
+        for sid in re.findall(r'"schoolId":"([^"]+)",[^{}]*?"context":"stateDivision"', mp_page(url)):
+            classes[sid] = cls
+        class_urls[cls] = url.replace('/?statedivisionid', '/rankings/1/?statedivisionid')
+    if SVILLE_ID not in classes:
+        return
+    class_rank = {}
+    for cls in set(classes.values()):
+        order = sorted((r, sid) for sid, r in state.items() if classes.get(sid) == cls)
+        class_rank.update((sid, i + 1) for i, (_, sid) in enumerate(order))
+    link = lambda r, url: {'text': f'#{r}', 'href': url}
+    state_link, area_link = state_url.format(n=1), area_url.format(n=1)
+
+    def side(sid, wv):
+        cls = classes.get(sid)
+        if not wv:   # out of state: no WV class or state rank
+            return [None, None, None, link(area[sid], area_link) if sid in area else None]
+        nr = 'N/A'   # MaxPreps doesn't rank a team until it has played 5 games
+        return [cls,
+                link(class_rank[sid], class_urls[cls]) if sid in class_rank else nr if cls else None,
+                link(state[sid], state_link) if sid in state else nr,
+                link(area[sid], area_link) if sid in area else nr if sid not in state else None]
+    us = side(SVILLE_ID, True)
+    for g in games:
+        tid = g.get('_tid')
+        wv = (g.get('_st') or 'WV') == 'WV'
+        them = side(tid, wv)
+        g['pairs'] = [[k, a, b] for k, a, b in zip(['Class', 'Class rank', 'State rank', 'Area rank'], us, them)]
+
 
 def sville_sport(label, any_season, season=None):
     seasons = mp(f'gatewayweb/react/schedule-seasons/v1?teamId={SVILLE_ID}&sportSeasonId={any_season}')
@@ -907,6 +988,7 @@ def sville_sport(label, any_season, season=None):
                       'logo': logo or re.sub(r'width=\d+&height=\d+', 'width=256&height=256', them.get('mascotUrl') or '') or None},
              'rows': [['Venue', venue]] if venue else [],
              'mp': {'c': c['contestId'], 's': season}}
+        g['_tid'], g['_st'] = them['teamId'], them.get('state')   # for the class and rank rows (taken out again below)
         if not logo and g['them']['logo']:
             g['them']['knockout'] = True
         if where:
@@ -932,6 +1014,15 @@ def sville_sport(label, any_season, season=None):
             if opp_records[them['teamId']]:
                 g['them']['record'] = opp_records[them['teamId']]
         games.append(g)
+    # Class and MaxPreps computer ranks, only while the season is on (a game within OFFSEASON_DAYS)
+    if any(datetime.fromisoformat(g['date'].replace('Z', '+00:00')) <= NOW + timedelta(days=OFFSEASON_DAYS) for g in games):
+        try:
+            sville_rank_rows(label, season, games)
+        except Exception as e:
+            log('MaxPreps ranks failed for', label, repr(e))
+    for g in games:
+        g.pop('_tid', None)
+        g.pop('_st', None)
     out = {'record': record, 'games': games}
     upcoming = [z for z in contests if z not in done and datetime.fromisoformat(z[0][0].replace('Z', '+00:00')) >= NOW - timedelta(hours=24)]
     if not upcoming and done:
