@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-19T02:40:39Z",
+ "updated": "2026-12-19T08:36:23Z",
  "manual": {
   "Rifle": [
    {
@@ -855,6 +855,34 @@
      }
     },
     {
+     "date": "2026-12-20T00:30:00Z",
+     "prefix": "at",
+     "us": {
+      "name": "Sissonville",
+      "nick": "Indians",
+      "logo": "sissonville-logo.png",
+      "record": "1-2"
+     },
+     "them": {
+      "name": "Cabell Midland",
+      "nick": "Knights",
+      "logo": "https://image.maxpreps.io/school-mascot/b/5/5/b55ac616-005d-4993-a63d-f0424ecbbc50.gif?version=636734778600000000&width=256&height=256",
+      "knockout": true,
+      "record": "3-1"
+     },
+     "rows": [
+      [
+       "Venue",
+       "Cabell Midland Christmas Classic"
+      ]
+     ],
+     "mp": {
+      "c": "0e11be6c-988f-4335-b99b-d3c370dd51de",
+      "s": "a5dadf08-21fb-4889-bd84-1d0c6816e29a"
+     },
+     "where": "Ona, WV"
+    },
+    {
      "date": "2026-12-23T00:00:00Z",
      "prefix": "at",
      "us": {
@@ -894,8 +922,7 @@
       "name": "Charleston Catholic",
       "nick": "Irish",
       "logo": "https://image.maxpreps.io/school-mascot/2/5/b/25b7f4b2-c040-4ead-9e16-ecf12c9276c3.gif?version=636706087800000000&width=256&height=256",
-      "knockout": true,
-      "record": "0-1"
+      "knockout": true
      },
      "rows": [
       [
@@ -1108,8 +1135,7 @@
       "name": "Charleston Catholic",
       "nick": "Irish",
       "logo": "https://image.maxpreps.io/school-mascot/2/5/b/25b7f4b2-c040-4ead-9e16-ecf12c9276c3.gif?version=636706087800000000&width=256&height=256",
-      "knockout": true,
-      "record": "0-1"
+      "knockout": true
      },
      "rows": [
       [
