@@ -9,8 +9,8 @@
 <link rel="icon" type="image/png" href="wvu-logo.png">
 <link rel="apple-touch-icon" href="wvu-logo.png">
 <link rel="canonical" href="https://chuckhaynes.com/">
-<link rel="preload" as="image" href="img/mt-coonskin.webp?v=3" media="(min-width: 1640px)">
-<link rel="preload" as="image" href="img/indian-chief.webp?v=3" media="(min-width: 1640px)">
+<link rel="preload" as="image" href="img/mt-coonskin.webp?v=4" media="(min-width: 1640px)">
+<link rel="preload" as="image" href="img/indian-chief.webp?v=4" media="(min-width: 1640px)">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="chuckhaynes.com">
 <meta property="og:title" content="Let's Go Mountaineers!">
@@ -44,19 +44,19 @@
        the WVU building (#bg-wvu) and the Sissonville High School building (#bg-sv), transparent above their rooflines;
          they crossfade once the Sissonville cards reach mid-screen (see pickBg)
        the shade (#bg-shade), darkening toward the bottom so the cards read
-     The three pictures share one canvas (1672x941) and one size and position, so they line up; phones get the same center strip of each. */
+     The three pictures share one canvas (1672x941) and one size and position (anchored at the top, so the moon is never cut off), so they line up; phones get the same center strip of each. */
   body::before, #bg-wvu, #bg-sv { content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
-                                  background-position: center 40%; background-size: cover; background-repeat: no-repeat; }
+                                  background-position: center top; background-size: cover; background-repeat: no-repeat; }
   body::before { background-color: var(--deep); background-image: url("img/bg-night.jpg"); }
   #bg-wvu { background-image: url("img/bg-wvu-layer.webp"); }
-  #bg-sv { background-image: url("img/bg-sv-layer.webp"); opacity: 0; }
+  #bg-sv { background-image: url("img/bg-sv-layer.webp?v=2"); opacity: 0; }
   #bg-wvu.fade, #bg-sv.fade { transition: opacity .8s ease; }
   #bg-wvu.off { opacity: 0; }
   #bg-sv.on { opacity: 1; }
   @media (max-aspect-ratio: 4/5) {
     body::before { background-image: url("img/bg-night-mobile.jpg"); }
     #bg-wvu { background-image: url("img/bg-wvu-layer-mobile.webp"); }
-    #bg-sv { background-image: url("img/bg-sv-layer-mobile.webp"); }
+    #bg-sv { background-image: url("img/bg-sv-layer-mobile.webp?v=2"); }
   }
   /* outside basketball season (Apr 16 - Nov 30; .hoops is set on <html> by the script at the end of <head>): the WVU layer is
      the full football stadium scene instead */
@@ -66,13 +66,11 @@
   }
   #bg-shade { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: linear-gradient(180deg, rgba(0, 10, 28, .15) 0%, rgba(0, 10, 28, .4) 40%, rgba(0, 12, 30, .82) 100%); }
   #stars { position: fixed; inset: 0; z-index: 0; width: 100vw; height: 100vh; }
-  /* stars only in the night sky above the tree line: a mask cut from the night picture, sized and placed like the background layers */
-  #stars { -webkit-mask: url("img/stars-mask.png") center 40% / cover no-repeat; mask: url("img/stars-mask.png") center 40% / cover no-repeat; }
-  /* Sissonville view (#bg-sv.on, see pickBg): also not over the SHS flagpole and flag, which rise above the trees */
-  #bg-sv.on ~ #stars { -webkit-mask-image: url("img/stars-mask-sv.png"); mask-image: url("img/stars-mask-sv.png"); }
+  /* stars only in the night sky above the tree line, never over the moon or the SHS flagpole and flag (in either view, so nothing
+     changes as the buildings crossfade): a mask cut from the night picture, sized and placed like the background layers */
+  #stars { -webkit-mask: url("img/stars-mask.png?v=2") center top / cover no-repeat; mask: url("img/stars-mask.png?v=2") center top / cover no-repeat; }
   @media (max-aspect-ratio: 4/5) {
-    #stars { -webkit-mask-image: url("img/stars-mask-mobile.png"); mask-image: url("img/stars-mask-mobile.png"); }
-    #bg-sv.on ~ #stars { -webkit-mask-image: url("img/stars-mask-sv-mobile.png"); mask-image: url("img/stars-mask-sv-mobile.png"); }
+    #stars { -webkit-mask-image: url("img/stars-mask-mobile.png?v=2"); mask-image: url("img/stars-mask-mobile.png?v=2"); }
   }
   /* the eye button (top left): hides everything but the background pictures, and back.
      Faded, not removed, so the page keeps its height: scrolling still swaps in the Sissonville background. */
@@ -878,7 +876,7 @@
     window.paintMascots = on => {
       const mt = document.querySelector('.mascot svg:not(.indian)'), ind = document.querySelector('.mascot svg.indian');
       const a = mt.querySelector('.painted'), b = ind.querySelector('.painted');
-      if (on && !a.getAttribute('href')) { a.setAttribute('href', 'img/mt-coonskin.webp?v=3'); b.setAttribute('href', 'img/indian-chief.webp?v=3'); }
+      if (on && !a.getAttribute('href')) { a.setAttribute('href', 'img/mt-coonskin.webp?v=4'); b.setAttribute('href', 'img/indian-chief.webp?v=4'); }
       mt.classList.toggle('paint', on); ind.classList.toggle('paint', on);
       mt.setAttribute('viewBox', on ? '0 0 161 221.2' : '0 0 160 220');
       ind.setAttribute('viewBox', on ? '0 0 161 235.6' : '0 0 160 220');
@@ -1429,7 +1427,7 @@
   // frame 0 is also his resting picture. Fetched only on wide screens, all up front so the flipping never waits on the network.
   // OFF for now: those frames are of the old Mountaineer (on his rock); the coonskin-cap one (img/mt-coonskin.webp) has none yet,
   // so a click just booms. Set FIRE_ANIM true (and point the frames at new art) to bring it back.
-  const FIRE_ANIM = false, MT_ART = FIRE_ANIM ? 'img/mt-fire-0.webp' : 'img/mt-coonskin.webp?v=3';
+  const FIRE_ANIM = false, MT_ART = FIRE_ANIM ? 'img/mt-fire-0.webp' : 'img/mt-coonskin.webp?v=4';
   const FIRE_MS = [250, 100, 100, 120, 700, 80, 350, 120, 200], FIRE_FLASH = 1270;   // the flash is frame 5
   let fireImgs = null, firing = false;
   function loadFire() { if (!fireImgs) fireImgs = FIRE_MS.map((_, i) => { const im = new Image(); im.src = `img/mt-fire-${i}.webp`; return im; }); }
