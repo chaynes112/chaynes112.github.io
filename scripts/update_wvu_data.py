@@ -929,7 +929,7 @@ def sville_rank_rows(label, season, games):
         cls = classes.get(sid)
         if not wv:   # out of state: no WV class or state rank
             return [None, None, None]
-        nr = 'N/A'   # MaxPreps doesn't rank a team until it has played 5 games
+        nr = '*N/A'   # MaxPreps doesn't rank a team until it has played 5 games (footnote on the card)
         return [cls,
                 link(class_rank[sid], class_urls[cls]) if sid in class_rank else nr if cls else None,
                 link(state[sid], state_link) if sid in state else nr]
@@ -939,6 +939,8 @@ def sville_rank_rows(label, season, games):
         wv = (g.get('_st') or 'WV') == 'WV'
         them = side(tid, wv)
         g['pairs'] = [[k, a, b] for k, a, b in zip(['Class', 'Class rank', 'State rank'], us, them)]
+        if any(v == '*N/A' for p in g['pairs'] for v in p[1:]):
+            g['footnote'] = '*Ranks require a minimum of 5 games played'
 
 
 def sville_sport(label, any_season, season=None):

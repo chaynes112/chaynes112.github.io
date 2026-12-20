@@ -274,7 +274,8 @@
   .games.sville .game:has(.live) { --glow: 255, 204, 0; }
   .games.sville .game:has(.final) { --glow: 91, 192, 235; }
   .games.sville .game:has(.final):has(.teams > .team:last-child .team-score.lost) { --glow: 34, 221, 34; }
-  .games.sville .game:has(.final):has(.teams > .team:first-child .team-score.lost) { --glow: 238, 32, 33; }
+  /* a loss: blue, since red is already the Sissonville card color (a tie keeps the light blue above) */
+  .games.sville .game:has(.final):has(.teams > .team:first-child .team-score.lost) { --glow: 40, 120, 255; }
   .games .team-logo-wrap { position: relative; width: 120px; margin: 0 auto .9rem; }
   .games .team-logo { display: block; width: 100%; height: auto; filter: drop-shadow(0 4px 10px rgba(0,0,0,.45)); }
   /* Cartoon Mountaineer with the WVU cards, Sissonville Indian with the Sissonville cards: on narrow screens each stands
@@ -2412,6 +2413,8 @@
     else when.textContent = (g.dateTBA ? ['Date/Time TBA', g.where] : [day, time, g.where]).filter(Boolean).map(keep).join(' · ');
     card.append(when,
                 details(g.us.short || g.us.name, g.oppHead || (g.noOpp ? '' : g.them.short || g.them.name), withPoll(standardRows(g, college))));
+    // footnote: a line under the table (Sissonville: '*Ranks require a minimum of 5 games played' under *N/A ranks)
+    if (g.footnote) card.append(el('p', 'footnote', g.footnote));
     return card;
   }
   // upcoming games soonest first, then ended seasons with the most recent last game first
