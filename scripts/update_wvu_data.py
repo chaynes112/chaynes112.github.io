@@ -866,14 +866,12 @@ def blank(v):
 OFFSEASON_DAYS = 30   # a new season's opener further off than this: the card keeps the last season's Season Ended summary
 
 # Class (WVSSAC: AAAA, AAA, AA, A; soccer etc. AAAA, AAA, AA/A) and MaxPreps computer rankings for the game cards:
-# rank in the team's class, in the state, and in the Charleston-Huntington TV market (MaxPreps' "DMA" lists, which
-# take in nearby Kentucky and Ohio schools too). These come from MaxPreps' web pages (the data inside them); a team
+# rank in the team's class and in the state. These come from MaxPreps' web pages (the data inside them); a team
 # needs 5 games before MaxPreps ranks it. Class ranks are the state list narrowed to that class (the same order
 # MaxPreps' own class lists show).
 MPW = 'https://www.maxpreps.com/wv/'
 SVILLE_MP_PATHS = {'Football': 'football', 'Girls Soccer': 'soccer/girls', 'Boys Soccer': 'soccer', 'Volleyball': 'volleyball',
                    'Boys Basketball': 'basketball', 'Girls Basketball': 'basketball/girls', 'Baseball': 'baseball', 'Softball': 'softball'}
-SVILLE_DMA = ('charleston-huntington', 'ba44947a-3ccd-427f-9bcc-126ecf02894a')
 
 
 def mp_page(url):
@@ -905,9 +903,6 @@ def sville_rank_rows(label, season, games):
     state, _ = mp_rank_list(state_url, season)
     if state is None:
         return
-    area_url = f'{MPW}dma/{SVILLE_DMA[0]}/{path}/rankings/{{n}}/?dmaid={SVILLE_DMA[1]}'
-    area, _ = mp_rank_list(area_url, season)
-    area = area or {}
     # each class's schools: the class page's standings table. The sport's home page links every class (the rankings
     # page only links the classes that have a ranked team yet); the newest season's links.
     classes, class_urls = {}, {}
@@ -928,23 +923,22 @@ def sville_rank_rows(label, season, games):
         order = sorted((r, sid) for sid, r in state.items() if classes.get(sid) == cls)
         class_rank.update((sid, i + 1) for i, (_, sid) in enumerate(order))
     link = lambda r, url: {'text': f'#{r}', 'href': url}
-    state_link, area_link = state_url.format(n=1), area_url.format(n=1)
+    state_link = state_url.format(n=1)
 
     def side(sid, wv):
         cls = classes.get(sid)
         if not wv:   # out of state: no WV class or state rank
-            return [None, None, None, link(area[sid], area_link) if sid in area else None]
+            return [None, None, None]
         nr = 'N/A'   # MaxPreps doesn't rank a team until it has played 5 games
         return [cls,
                 link(class_rank[sid], class_urls[cls]) if sid in class_rank else nr if cls else None,
-                link(state[sid], state_link) if sid in state else nr,
-                link(area[sid], area_link) if sid in area else nr if sid not in state else None]
+                link(state[sid], state_link) if sid in state else nr]
     us = side(SVILLE_ID, True)
     for g in games:
         tid = g.get('_tid')
         wv = (g.get('_st') or 'WV') == 'WV'
         them = side(tid, wv)
-        g['pairs'] = [[k, a, b] for k, a, b in zip(['Class', 'Class rank', 'State rank', 'Area rank'], us, them)]
+        g['pairs'] = [[k, a, b] for k, a, b in zip(['Class', 'Class rank', 'State rank'], us, them)]
 
 
 def sville_sport(label, any_season, season=None):
