@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-19T23:59:28Z",
+ "updated": "2026-12-20T00:33:52Z",
  "manual": {
   "Rifle": [
    {
@@ -871,11 +871,6 @@
        "State rank",
        "N/A",
        "N/A"
-      ],
-      [
-       "Area rank",
-       "N/A",
-       "N/A"
       ]
      ]
     },
@@ -921,11 +916,6 @@
        "State rank",
        "N/A",
        "N/A"
-      ],
-      [
-       "Area rank",
-       "N/A",
-       "N/A"
       ]
      ]
     },
@@ -968,11 +958,6 @@
       ],
       [
        "State rank",
-       "N/A",
-       "N/A"
-      ],
-      [
-       "Area rank",
        "N/A",
        "N/A"
       ]
@@ -1020,11 +1005,6 @@
        "State rank",
        "N/A",
        "N/A"
-      ],
-      [
-       "Area rank",
-       "N/A",
-       "N/A"
       ]
      ]
     },
@@ -1068,11 +1048,6 @@
        "State rank",
        "N/A",
        "N/A"
-      ],
-      [
-       "Area rank",
-       "N/A",
-       "N/A"
       ]
      ]
     },
@@ -1114,11 +1089,6 @@
       ],
       [
        "State rank",
-       "N/A",
-       "N/A"
-      ],
-      [
-       "Area rank",
        "N/A",
        "N/A"
       ]
@@ -1165,11 +1135,6 @@
        "State rank",
        "N/A",
        "N/A"
-      ],
-      [
-       "Area rank",
-       "N/A",
-       "N/A"
       ]
      ]
     },
@@ -1214,11 +1179,6 @@
        "State rank",
        "N/A",
        "N/A"
-      ],
-      [
-       "Area rank",
-       "N/A",
-       "N/A"
       ]
      ]
     },
@@ -1260,11 +1220,6 @@
       ],
       [
        "State rank",
-       "N/A",
-       "N/A"
-      ],
-      [
-       "Area rank",
        "N/A",
        "N/A"
       ]
@@ -1311,11 +1266,6 @@
        "State rank",
        "N/A",
        "N/A"
-      ],
-      [
-       "Area rank",
-       "N/A",
-       "N/A"
       ]
      ]
     },
@@ -1358,11 +1308,6 @@
       ],
       [
        "State rank",
-       "N/A",
-       "N/A"
-      ],
-      [
-       "Area rank",
        "N/A",
        "N/A"
       ]
@@ -1410,11 +1355,6 @@
        "State rank",
        "N/A",
        "N/A"
-      ],
-      [
-       "Area rank",
-       "N/A",
-       "N/A"
       ]
      ]
     },
@@ -1457,11 +1397,6 @@
       ],
       [
        "State rank",
-       "N/A",
-       "N/A"
-      ],
-      [
-       "Area rank",
        "N/A",
        "N/A"
       ]
@@ -1508,11 +1443,6 @@
        "State rank",
        "N/A",
        "N/A"
-      ],
-      [
-       "Area rank",
-       "N/A",
-       "N/A"
       ]
      ]
     },
@@ -1556,11 +1486,6 @@
        "State rank",
        "N/A",
        "N/A"
-      ],
-      [
-       "Area rank",
-       "N/A",
-       "N/A"
       ]
      ]
     },
@@ -1602,11 +1527,6 @@
       ],
       [
        "State rank",
-       "N/A",
-       "N/A"
-      ],
-      [
-       "Area rank",
        "N/A",
        "N/A"
       ]
@@ -1653,11 +1573,6 @@
        "State rank",
        "N/A",
        "N/A"
-      ],
-      [
-       "Area rank",
-       "N/A",
-       "N/A"
       ]
      ]
     },
@@ -1702,11 +1617,6 @@
        "State rank",
        "N/A",
        "N/A"
-      ],
-      [
-       "Area rank",
-       "N/A",
-       "N/A"
       ]
      ]
     },
@@ -1749,11 +1659,6 @@
       ],
       [
        "State rank",
-       "N/A",
-       "N/A"
-      ],
-      [
-       "Area rank",
        "N/A",
        "N/A"
       ]
@@ -1818,17 +1723,6 @@
         "text": "#23",
         "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
        }
-      ],
-      [
-       "Area rank",
-       {
-        "text": "#52",
-        "href": "https://www.maxpreps.com/wv/dma/charleston-huntington/basketball/girls/rankings/1/?dmaid=ba44947a-3ccd-427f-9bcc-126ecf02894a"
-       },
-       {
-        "text": "#37",
-        "href": "https://www.maxpreps.com/wv/dma/charleston-huntington/basketball/girls/rankings/1/?dmaid=ba44947a-3ccd-427f-9bcc-126ecf02894a"
-       }
       ]
      ]
     },
@@ -1880,14 +1774,6 @@
         "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
        },
        "N/A"
-      ],
-      [
-       "Area rank",
-       {
-        "text": "#52",
-        "href": "https://www.maxpreps.com/wv/dma/charleston-huntington/basketball/girls/rankings/1/?dmaid=ba44947a-3ccd-427f-9bcc-126ecf02894a"
-       },
-       "N/A"
       ]
      ]
     },
@@ -1905,7 +1791,7 @@
       "nick": "Big Blacks",
       "logo": "https://image.maxpreps.io/school-mascot/c/4/0/c40d0678-567b-45ea-a103-80892b68f42e.gif?version=634276533000000000&width=256&height=256",
       "knockout": true,
-      "record": "0-4"
+      "record": "0-5"
      },
      "rows": [
       [
@@ -1937,14 +1823,6 @@
        {
         "text": "#34",
         "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
-       },
-       "N/A"
-      ],
-      [
-       "Area rank",
-       {
-        "text": "#52",
-        "href": "https://www.maxpreps.com/wv/dma/charleston-huntington/basketball/girls/rankings/1/?dmaid=ba44947a-3ccd-427f-9bcc-126ecf02894a"
        },
        "N/A"
       ]
@@ -1994,14 +1872,6 @@
        {
         "text": "#34",
         "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
-       },
-       "N/A"
-      ],
-      [
-       "Area rank",
-       {
-        "text": "#52",
-        "href": "https://www.maxpreps.com/wv/dma/charleston-huntington/basketball/girls/rankings/1/?dmaid=ba44947a-3ccd-427f-9bcc-126ecf02894a"
        },
        "N/A"
       ]
@@ -2060,14 +1930,6 @@
         "text": "#31",
         "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
        }
-      ],
-      [
-       "Area rank",
-       {
-        "text": "#52",
-        "href": "https://www.maxpreps.com/wv/dma/charleston-huntington/basketball/girls/rankings/1/?dmaid=ba44947a-3ccd-427f-9bcc-126ecf02894a"
-       },
-       null
       ]
      ]
     },
@@ -2116,14 +1978,6 @@
        {
         "text": "#34",
         "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
-       },
-       "N/A"
-      ],
-      [
-       "Area rank",
-       {
-        "text": "#52",
-        "href": "https://www.maxpreps.com/wv/dma/charleston-huntington/basketball/girls/rankings/1/?dmaid=ba44947a-3ccd-427f-9bcc-126ecf02894a"
        },
        "N/A"
       ]
@@ -2182,17 +2036,6 @@
         "text": "#36",
         "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
        }
-      ],
-      [
-       "Area rank",
-       {
-        "text": "#52",
-        "href": "https://www.maxpreps.com/wv/dma/charleston-huntington/basketball/girls/rankings/1/?dmaid=ba44947a-3ccd-427f-9bcc-126ecf02894a"
-       },
-       {
-        "text": "#54",
-        "href": "https://www.maxpreps.com/wv/dma/charleston-huntington/basketball/girls/rankings/1/?dmaid=ba44947a-3ccd-427f-9bcc-126ecf02894a"
-       }
       ]
      ]
     },
@@ -2241,14 +2084,6 @@
        {
         "text": "#34",
         "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
-       },
-       "N/A"
-      ],
-      [
-       "Area rank",
-       {
-        "text": "#52",
-        "href": "https://www.maxpreps.com/wv/dma/charleston-huntington/basketball/girls/rankings/1/?dmaid=ba44947a-3ccd-427f-9bcc-126ecf02894a"
        },
        "N/A"
       ]
@@ -2306,17 +2141,6 @@
         "text": "#14",
         "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
        }
-      ],
-      [
-       "Area rank",
-       {
-        "text": "#52",
-        "href": "https://www.maxpreps.com/wv/dma/charleston-huntington/basketball/girls/rankings/1/?dmaid=ba44947a-3ccd-427f-9bcc-126ecf02894a"
-       },
-       {
-        "text": "#22",
-        "href": "https://www.maxpreps.com/wv/dma/charleston-huntington/basketball/girls/rankings/1/?dmaid=ba44947a-3ccd-427f-9bcc-126ecf02894a"
-       }
       ]
      ]
     },
@@ -2364,14 +2188,6 @@
        {
         "text": "#34",
         "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
-       },
-       "N/A"
-      ],
-      [
-       "Area rank",
-       {
-        "text": "#52",
-        "href": "https://www.maxpreps.com/wv/dma/charleston-huntington/basketball/girls/rankings/1/?dmaid=ba44947a-3ccd-427f-9bcc-126ecf02894a"
        },
        "N/A"
       ]
@@ -2422,14 +2238,6 @@
        {
         "text": "#34",
         "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
-       },
-       "N/A"
-      ],
-      [
-       "Area rank",
-       {
-        "text": "#52",
-        "href": "https://www.maxpreps.com/wv/dma/charleston-huntington/basketball/girls/rankings/1/?dmaid=ba44947a-3ccd-427f-9bcc-126ecf02894a"
        },
        "N/A"
       ]
@@ -2489,17 +2297,6 @@
         "text": "#23",
         "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
        }
-      ],
-      [
-       "Area rank",
-       {
-        "text": "#52",
-        "href": "https://www.maxpreps.com/wv/dma/charleston-huntington/basketball/girls/rankings/1/?dmaid=ba44947a-3ccd-427f-9bcc-126ecf02894a"
-       },
-       {
-        "text": "#37",
-        "href": "https://www.maxpreps.com/wv/dma/charleston-huntington/basketball/girls/rankings/1/?dmaid=ba44947a-3ccd-427f-9bcc-126ecf02894a"
-       }
       ]
      ]
     },
@@ -2547,14 +2344,6 @@
        {
         "text": "#34",
         "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
-       },
-       "N/A"
-      ],
-      [
-       "Area rank",
-       {
-        "text": "#52",
-        "href": "https://www.maxpreps.com/wv/dma/charleston-huntington/basketball/girls/rankings/1/?dmaid=ba44947a-3ccd-427f-9bcc-126ecf02894a"
        },
        "N/A"
       ]
@@ -2606,14 +2395,6 @@
         "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
        },
        "N/A"
-      ],
-      [
-       "Area rank",
-       {
-        "text": "#52",
-        "href": "https://www.maxpreps.com/wv/dma/charleston-huntington/basketball/girls/rankings/1/?dmaid=ba44947a-3ccd-427f-9bcc-126ecf02894a"
-       },
-       "N/A"
       ]
      ]
     },
@@ -2662,14 +2443,6 @@
        {
         "text": "#34",
         "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
-       },
-       "N/A"
-      ],
-      [
-       "Area rank",
-       {
-        "text": "#52",
-        "href": "https://www.maxpreps.com/wv/dma/charleston-huntington/basketball/girls/rankings/1/?dmaid=ba44947a-3ccd-427f-9bcc-126ecf02894a"
        },
        "N/A"
       ]
@@ -2727,17 +2500,6 @@
        {
         "text": "#36",
         "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
-       }
-      ],
-      [
-       "Area rank",
-       {
-        "text": "#52",
-        "href": "https://www.maxpreps.com/wv/dma/charleston-huntington/basketball/girls/rankings/1/?dmaid=ba44947a-3ccd-427f-9bcc-126ecf02894a"
-       },
-       {
-        "text": "#54",
-        "href": "https://www.maxpreps.com/wv/dma/charleston-huntington/basketball/girls/rankings/1/?dmaid=ba44947a-3ccd-427f-9bcc-126ecf02894a"
        }
       ]
      ]
