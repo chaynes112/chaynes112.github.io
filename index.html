@@ -1283,8 +1283,8 @@
   // iPhone: play Web Audio even with the silent switch on (like the songs do)
   try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* not supported */ }
 
-  // Doppler whoosh, synthesized (no sound file): rushing air plus a whine that climbs as the saucer comes in and drops as it
-  // flies away, panned right to left so it follows the saucer across the screen
+  // Deep rumble flyby, synthesized (no sound file): a heavy low rumble that swells as the saucer gets close and fades as it
+  // goes, with an engine drone that drops in pitch as it passes, panned right to left so it follows the saucer across the screen
   function ufoSound(ms = UFO_MS) {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
@@ -1293,29 +1293,27 @@
     const t = audio.currentTime, dur = ms / 1000;
     const out = audio.createGain();
     out.gain.setValueAtTime(0.0001, t);
-    out.gain.exponentialRampToValueAtTime(0.95, t + 0.5);
-    out.gain.setValueAtTime(0.95, t + dur - 0.3);   // short fade at the end, so "3D!" comes right on its tail
+    out.gain.exponentialRampToValueAtTime(0.6, t + 0.5);
+    out.gain.setValueAtTime(0.6, t + dur - 0.3);   // short fade at the end, so "3D!" comes right on its tail
     out.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     const pan = audio.createStereoPanner ? audio.createStereoPanner() : null;
     if (pan) { pan.pan.setValueAtTime(0.8, t); pan.pan.linearRampToValueAtTime(-0.9, t + dur); out.connect(pan).connect(audio.destination); }
     else out.connect(audio.destination);
-    // the air: white noise through a band that sweeps up to the middle of the trip and back down, loudest in the middle
+    // the rumble: white noise through a low filter that opens up to the middle of the trip and closes again, loudest in the middle
     const buf = audio.createBuffer(1, Math.ceil(audio.sampleRate * (dur + 0.1)), audio.sampleRate), d = buf.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     const air = audio.createBufferSource(); air.buffer = buf;
-    const bp = audio.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 2.5;
-    bp.frequency.setValueAtTime(300, t); bp.frequency.exponentialRampToValueAtTime(2600, t + dur * 0.48); bp.frequency.exponentialRampToValueAtTime(260, t + dur);
+    const lp = audio.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 1;
+    lp.frequency.setValueAtTime(120, t); lp.frequency.exponentialRampToValueAtTime(600, t + dur * 0.5); lp.frequency.exponentialRampToValueAtTime(110, t + dur);
     const ag = audio.createGain();
-    ag.gain.setValueAtTime(0.25, t); ag.gain.linearRampToValueAtTime(0.9, t + dur * 0.48); ag.gain.linearRampToValueAtTime(0.25, t + dur);
-    air.connect(bp).connect(ag).connect(out);
-    // the whine: climbs on the way in, drops as it passes (the Doppler shift), then trails off
-    const w = audio.createOscillator(), wg = audio.createGain();
-    w.type = 'triangle';
-    w.frequency.setValueAtTime(650, t); w.frequency.exponentialRampToValueAtTime(980, t + dur * 0.46);
-    w.frequency.exponentialRampToValueAtTime(420, t + dur * 0.62); w.frequency.exponentialRampToValueAtTime(380, t + dur);
-    wg.gain.setValueAtTime(0.05, t); wg.gain.linearRampToValueAtTime(0.22, t + dur * 0.48); wg.gain.linearRampToValueAtTime(0.06, t + dur);
-    w.connect(wg).connect(out);
-    [air, w].forEach(o => { o.start(t); o.stop(t + dur + 0.05); });
+    ag.gain.setValueAtTime(0.3, t); ag.gain.linearRampToValueAtTime(1, t + dur * 0.5); ag.gain.linearRampToValueAtTime(0.3, t + dur);
+    air.connect(lp).connect(ag).connect(out);
+    // the engine: a low buzzing drone that drops as it passes (the Doppler shift)
+    const e = audio.createOscillator(), el = audio.createBiquadFilter(), eg = audio.createGain();
+    e.type = 'sawtooth'; el.type = 'lowpass'; el.frequency.value = 180; eg.gain.value = 0.35;
+    e.frequency.setValueAtTime(58, t); e.frequency.setValueAtTime(58, t + dur * 0.42); e.frequency.exponentialRampToValueAtTime(46, t + dur * 0.62);
+    e.connect(el).connect(eg).connect(out);
+    [air, e].forEach(o => { o.start(t); o.stop(t + dur + 0.05); });
   }
 
   // Tractor beam, synthesized: a low buzzing hum that opens up while the beam is on, and a shimmering tone that climbs as the
