@@ -66,6 +66,9 @@
   }
   #bg-shade { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: linear-gradient(180deg, rgba(0, 10, 28, .15) 0%, rgba(0, 10, 28, .4) 40%, rgba(0, 12, 30, .82) 100%); }
   #stars { position: fixed; inset: 0; z-index: 0; width: 100vw; height: 100vh; }
+  /* the shooting star: on its own canvas just above the night sky and under the building pictures, so the buildings and the
+     SHS flag and flagpole are always in front of it (outside basketball season, over the stadium picture, it uses #stars instead) */
+  #meteor { position: fixed; inset: 0; z-index: 0; width: 100vw; height: 100vh; pointer-events: none; }
   /* stars only in the night sky above the tree line, never over the moon or the SHS flagpole and flag (in either view, so nothing
      changes as the buildings crossfade): a mask cut from the night picture, sized and placed like the background layers */
   #stars { -webkit-mask: url("img/stars-mask.png?v=2") center top / cover no-repeat; mask: url("img/stars-mask.png?v=2") center top / cover no-repeat; }
@@ -338,10 +341,9 @@
   @media (pointer: coarse) { #egg { left: calc(90vw - 26px); top: calc(12vh - 26px); width: 52px; height: 52px; } }
   #ufo { position: fixed; z-index: 1; left: 0; top: 0; width: 130px; pointer-events: none; will-change: transform;
          filter: drop-shadow(0 0 12px rgba(120, 255, 200, .55)); }
-  #ufo svg { display: block; width: 100%; height: auto; }
-  #ufo .light { animation: ufo-blink .6s steps(2, jump-none) infinite; }
-  #ufo .light:nth-of-type(2n) { animation-delay: .3s; }
-  @keyframes ufo-blink { from { opacity: 1; } to { opacity: .25; } }
+  /* the saucer picture in the same 130x64 box the flight paths are worked out for, its underside at y 48 (where the beam starts) */
+  #ufo { height: 64px; }
+  #ufo img { position: absolute; left: 0; top: 18px; width: 130px; height: auto; }
   /* the tractor beam on every third UFO trip: a cone of green light from under the saucer down past the mascot's feet */
   #beam { position: fixed; z-index: 1; pointer-events: none; transform-origin: top center;
           clip-path: polygon(calc(50% - 22px) 0, calc(50% + 22px) 0, 100% 100%, 0 100%);
@@ -362,6 +364,7 @@
 </script>
 </head>
 <body>
+<canvas id="meteor" aria-hidden="true"></canvas>
 <div id="bg-wvu" aria-hidden="true"></div>
 <div id="bg-sv" aria-hidden="true"></div>
 <div id="bg-shade" aria-hidden="true"></div>
@@ -381,24 +384,7 @@
 <button id="egg" type="button" tabindex="-1" aria-hidden="true"></button>
 <div id="toasty" hidden aria-hidden="true"><img alt="Toasty!" src="toasty.gif?v=3"></div>
 <div id="beam" hidden aria-hidden="true"></div>
-<div id="ufo" hidden aria-hidden="true">
-  <svg viewBox="0 0 130 64" xmlns="http://www.w3.org/2000/svg">
-    <ellipse cx="65" cy="58" rx="30" ry="4" fill="#7dffc8" opacity=".35"/>
-    <path d="M45 30 Q45 8 65 8 Q85 8 85 30 Z" fill="#a9ecff" opacity=".85"/>
-    <ellipse cx="65" cy="22" rx="7" ry="8" fill="#6fdc6f"/>
-    <ellipse cx="62" cy="21" rx="2" ry="3" fill="#111"/>
-    <ellipse cx="68" cy="21" rx="2" ry="3" fill="#111"/>
-    <path d="M52 13 Q57 10 61 12" stroke="#fff" stroke-width="2" fill="none" opacity=".8" stroke-linecap="round"/>
-    <ellipse cx="65" cy="36" rx="62" ry="13" fill="#9aa4b1"/>
-    <ellipse cx="65" cy="33" rx="62" ry="8" fill="#c3ccd6"/>
-    <ellipse cx="65" cy="40" rx="50" ry="6" fill="#5f6873"/>
-    <circle class="light" cx="22" cy="38" r="3.5" fill="#EAAA00"/>
-    <circle class="light" cx="43" cy="41" r="3.5" fill="#7dffc8"/>
-    <circle class="light" cx="65" cy="42" r="3.5" fill="#EAAA00"/>
-    <circle class="light" cx="87" cy="41" r="3.5" fill="#7dffc8"/>
-    <circle class="light" cx="108" cy="38" r="3.5" fill="#EAAA00"/>
-  </svg>
-</div>
+<div id="ufo" hidden aria-hidden="true"><img src="img/ufo.webp" alt="" width="130" height="30"></div>
 
 <main>
   <div class="logo-wrap">
@@ -1095,59 +1081,91 @@
 <script>
   // Twinkling starfield behind the mountains
   const c = document.getElementById('stars'), x = c.getContext('2d');
+  const mc = document.getElementById('meteor'), mx = mc.getContext('2d');
   let stars = [];
   function size() {
     c.width = innerWidth * devicePixelRatio; c.height = innerHeight * devicePixelRatio;
+    mc.width = c.width; mc.height = c.height;
     stars = Array.from({ length: Math.round(innerWidth * innerHeight / 3500) }, () => ({
       x: Math.random() * c.width, y: Math.random() * c.height * 0.75,
       r: (Math.random() * 1.2 + 0.3) * devicePixelRatio, p: Math.random() * Math.PI * 2,
       gold: Math.random() < 0.15
     }));
   }
-  // Shooting star: every 30-60 seconds one streaks down and to the left across the upper sky.
-  // The stars mask hides everything below the tree line (and the moon and flagpole), so each shooting star's
-  // whole path is checked against the same mask picture first and only a path that stays in open sky is used.
+  // Shooting star: every 30-60 seconds one streaks down and to the left. It can cross the sky, the tree-covered hills and
+  // the SHS flag and flagpole (which are drawn in front of it), but never a building: each path is checked first against the
+  // building picture showing at the time (#bg-sv once scrolled to Sissonville, else #bg-wvu) and must stay off the moon.
+  // Outside basketball season the WVU picture is the full stadium scene, so there it stays in the open sky of the stars mask.
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const phone = matchMedia('(max-aspect-ratio: 4/5)').matches;
   let meteor = null, nextMeteor = 5000, sky = null;
-  (() => {
+  const layers = {};   // alpha of each building picture, read once it has loaded
+  const alphaOf = (src, done) => {
     const img = new Image();
     img.onload = () => {
       const o = document.createElement('canvas'); o.width = img.width; o.height = img.height;
       const ox = o.getContext('2d'); ox.drawImage(img, 0, 0);
-      sky = { w: img.width, h: img.height, a: ox.getImageData(0, 0, img.width, img.height).data };
+      done({ w: img.width, h: img.height, a: ox.getImageData(0, 0, img.width, img.height).data });
     };
-    img.src = matchMedia('(max-aspect-ratio: 4/5)').matches ? 'img/stars-mask-mobile.png?v=2' : 'img/stars-mask.png?v=2';
-  })();
-  // Is this spot (CSS pixels) open sky? Same placement as the mask: cover, centered, top-aligned.
+    img.src = src;
+  };
+  alphaOf(phone ? 'img/stars-mask-mobile.png?v=2' : 'img/stars-mask.png?v=2', d => sky = d);
+  alphaOf(phone ? 'img/bg-wvu-layer-mobile.webp' : 'img/bg-wvu-layer.webp', d => layers.wvu = d);
+  alphaOf(phone ? 'img/bg-sv-layer-mobile.webp?v=3' : 'img/bg-sv-layer.webp?v=3', d => layers.sv = d);
+  // a spot (CSS pixels) on a picture placed like the background: cover, centered, top-aligned -> [ix, iy] or null if off it
+  function spot(pic, X, Y) {
+    const sc = Math.max(innerWidth / pic.w, innerHeight / pic.h), ix = Math.floor((X - (innerWidth - pic.w * sc) / 2) / sc), iy = Math.floor(Y / sc);
+    return ix < 0 || ix >= pic.w || iy < 0 || iy >= pic.h ? null : [ix, iy];
+  }
+  // Is this spot open sky (stars mask)? Above the picture's top edge counts as sky.
   function inSky(X, Y) {
-    const sc = Math.max(innerWidth / sky.w, innerHeight / sky.h), ix = Math.floor((X - (innerWidth - sky.w * sc) / 2) / sc), iy = Math.floor(Y / sc);
-    if (ix < 0 || ix >= sky.w || iy < 0 || iy >= sky.h) return X >= 0 && X < innerWidth && Y < 0;
-    return sky.a[(iy * sky.w + ix) * 4 + 3] > 200;
+    const q = spot(sky, X, Y);
+    if (!q) return X >= 0 && X < innerWidth && Y < 0;
+    return sky.a[(q[1] * sky.w + q[0]) * 4 + 3] > 200;
+  }
+  // Is this spot sky or trees (or the SHS flag and flagpole), not a building, and off the moon?
+  // Flag and flagpole box and the moon on the full 1672x941 picture; the phone pictures are its center strip.
+  const FLAG = [845, 85, 905, 276], MOON_AT = [377.5, 73, 58];
+  function inOpen(pic, X, Y) {
+    const q = spot(pic, X, Y);
+    if (!q) return false;
+    const fx = q[0] + (1672 - pic.w) / 2, fy = q[1];
+    if (Math.hypot(fx - MOON_AT[0], fy - MOON_AT[1]) < MOON_AT[2]) return false;
+    if (pic === layers.sv && fx >= FLAG[0] && fx <= FLAG[2] && fy >= FLAG[1] && fy <= FLAG[3]) return true;
+    return pic.a[(q[1] * pic.w + q[0]) * 4 + 3] < 40;
   }
   function pickMeteor() {
     const W = innerWidth, H = innerHeight;
-    for (let i = 0; i < 80; i++) {
-      const ang = (14 + Math.random() * 14) * Math.PI / 180, cs = Math.cos(ang), sn = Math.sin(ang);
+    const svOn = document.getElementById('bg-sv').classList.contains('on');
+    const pic = svOn ? layers.sv : document.documentElement.classList.contains('hoops') ? layers.wvu : null;
+    if (pic === undefined) return null;   // that picture hasn't loaded yet
+    const low = !!pic;                    // over the trees too, behind the buildings
+    for (let i = 0; i < (low ? 200 : 80); i++) {
+      const ang = (14 + Math.random() * (low ? 18 : 14)) * Math.PI / 180, cs = Math.cos(ang), sn = Math.sin(ang);
       const D = Math.min(W * 0.3, 560) * (0.7 + Math.random() * 0.3);
-      const x0 = W * (0.3 + Math.random() * 0.65), y0 = H * Math.random() * 0.2;
+      const x0 = W * (0.3 + Math.random() * 0.65), y0 = H * Math.random() * (low ? 0.45 : 0.2);
       let ok = true;
       // the head's whole run plus the tail sticking out behind the start, with a little room under the streak
       for (let d = -0.4 * D; d <= D && ok; d += 6) {
         const X = x0 - d * cs, Y = y0 + d * sn;
-        ok = inSky(X, Y + 4);
+        ok = low ? inOpen(pic, X, Y + 4) && inOpen(pic, X, Y - 4) : inSky(X, Y + 4);
       }
-      if (ok) return { x0: x0 * devicePixelRatio, y0: y0 * devicePixelRatio, D: D * devicePixelRatio, cs, sn };
+      if (ok) return { x0: x0 * devicePixelRatio, y0: y0 * devicePixelRatio, D: D * devicePixelRatio, cs, sn, g: low ? mx : x };
     }
     return null;
   }
+  let meteorDirty = false;
   function drawMeteor(t) {
     if (!meteor && t >= nextMeteor && !calm && sky) {
       meteor = pickMeteor();
       if (meteor) { meteor.start = t; meteor.life = 1100; } else nextMeteor = t + 2000;   // no open sky path this time: try again shortly
     }
+    if (meteorDirty) { mx.clearRect(0, 0, mc.width, mc.height); meteorDirty = false; }
     if (!meteor) return;
     const k = (t - meteor.start) / meteor.life;
     if (k >= 1) { meteor = null; nextMeteor = t + 30000 + Math.random() * 30000; return; }
+    const x = meteor.g;   // the meteor canvas (low paths) or the stars canvas
+    if (x === mx) meteorDirty = true;
     const dist = k * meteor.D, len = Math.min(240 * devicePixelRatio, meteor.D * 0.6) * Math.min(1, k * 4);
     const hx = meteor.x0 - dist * meteor.cs, hy = meteor.y0 + dist * meteor.sn;
     const tx = hx + len * meteor.cs, ty = hy - len * meteor.sn;
