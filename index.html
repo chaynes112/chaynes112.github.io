@@ -346,7 +346,8 @@
           filter: drop-shadow(0 0 10px rgba(120, 255, 200, .8)); }
   /* Moon fly-by (click the moon): the picture covers just the strip around the moon, placed by script to line up with the
      night background; in front of the stars, behind everything else */
-  #flyby { position: fixed; z-index: 1; left: 0; top: 0; pointer-events: none; display: block; }
+  #flyby { position: fixed; z-index: 1; left: 0; top: 0; pointer-events: none; }
+  #flyby[hidden] { display: none; }   /* no empty-picture outline between fly-bys (Firefox draws one) */
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
   /* refresh: the cards stay hidden (still taking up their space) until they've loaded and the page is back at its spot */
   html.restoring main > :not(.mascot) { visibility: hidden; }
