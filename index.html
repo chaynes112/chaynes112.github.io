@@ -272,9 +272,9 @@
   .games.sville .game { --glow: 238, 32, 33; background: linear-gradient(160deg, rgba(48, 12, 12, .86), rgba(14, 8, 8, .92)); }
   .games.sville .game .sport, .games.sville .game .cmp-head { color: #ee2021; }
   .games.sville .game:has(.live) { --glow: 255, 204, 0; }
-  .games.sville .game:has(.final) { --glow: 91, 192, 235; }
+  .games.sville .game:has(.final) { --glow: 160, 160, 160; }   /* a final with no loser (a tie): gray */
   .games.sville .game:has(.final):has(.teams > .team:last-child .team-score.lost) { --glow: 34, 221, 34; }
-  /* a loss: blue, since red is already the Sissonville card color (a tie keeps the light blue above) */
+  /* a loss: blue, since red is already the Sissonville card color (a tie is gray, above) */
   .games.sville .game:has(.final):has(.teams > .team:first-child .team-score.lost) { --glow: 40, 120, 255; }
   .games .team-logo-wrap { position: relative; width: 120px; margin: 0 auto .9rem; }
   .games .team-logo { display: block; width: 100%; height: auto; filter: drop-shadow(0 4px 10px rgba(0,0,0,.45)); }
