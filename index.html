@@ -82,7 +82,7 @@
   #bare .shut, .bare #bare .open { display: none; }
   .bare #bare .shut { display: block; }
   body > *:not(#bg-wvu, #bg-sv, #bg-shade, #bare) { transition: opacity .4s ease; }
-  .bare body > *:not(#bg-wvu, #bg-sv, #bg-shade, #bare) { opacity: 0 !important; pointer-events: none !important; }
+  .bare body > *:not(#bg-wvu, #bg-sv, #bg-shade, #bare, #flyby) { opacity: 0 !important; pointer-events: none !important; }
   main {
     position: relative; z-index: 2;
     min-height: 100%;
@@ -344,6 +344,9 @@
           clip-path: polygon(calc(50% - 22px) 0, calc(50% + 22px) 0, 100% 100%, 0 100%);
           background: linear-gradient(rgba(125, 255, 200, .6), rgba(125, 255, 200, .18));
           filter: drop-shadow(0 0 10px rgba(120, 255, 200, .8)); }
+  /* Moon fly-by (click the moon): the picture covers just the strip around the moon, placed by script to line up with the
+     night background; in front of the stars, behind everything else */
+  #flyby { position: fixed; z-index: 1; left: 0; top: 0; pointer-events: none; display: block; }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
   /* refresh: the cards stay hidden (still taking up their space) until they've loaded and the page is back at its spot */
   html.restoring main > :not(.mascot) { visibility: hidden; }
@@ -359,6 +362,7 @@
 <div id="bg-sv" aria-hidden="true"></div>
 <div id="bg-shade" aria-hidden="true"></div>
 <canvas id="stars"></canvas>
+<img id="flyby" alt="" aria-hidden="true" hidden>
 <button id="bare" type="button" aria-pressed="false" aria-label="Hide everything but the background" title="Hide everything but the background">
   <svg class="open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>
   <svg class="shut" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.9 17.9A10.1 10.1 0 0 1 12 19c-7 0-11-7-11-7a18.5 18.5 0 0 1 5.1-5.9M9.9 5.2A9.1 9.1 0 0 1 12 5c7 0 11 7 11 7a18.5 18.5 0 0 1-2.2 3.2M14.1 14.1a3 3 0 1 1-4.2-4.2"/><path d="M1 1l22 22"/></svg>
@@ -1182,6 +1186,52 @@
     requestAnimationFrame(draw);
   }
   addEventListener('resize', size); size(); requestAnimationFrame(draw);
+
+  // Easter egg: click the moon and a rider flies past it -- E.T., E.T., then Santa, and around again. The pictures are
+  // trimmed to the strip around the moon (night picture x 207-549, y 20-130 on its 1672x941 canvas) and fade in and out at
+  // the ends, so they appear just before the moon and are gone just after it. Placed like the background (cover, centered,
+  // top-aligned). Wide screens only: the phone background doesn't show the moon. A click while one is flying is ignored.
+  (() => {
+    const img = document.getElementById('flyby');
+    const RIDES = [['img/moon-et.webp', 3250], ['img/moon-et.webp', 3250], ['img/moon-santa.webp', 5250]];
+    const BOX = [207, 20, 342, 110], MOON = [377.5, 73, 46];   // strip x, y, width, height; moon center and radius
+    const narrow = matchMedia('(max-aspect-ratio: 4/5)');
+    const blobs = {};   // each picture downloaded once; a fresh blob URL restarts the animation
+    const fetchPic = src => blobs[src] || (blobs[src] = fetch(src).then(r => { if (!r.ok) throw Error(r.status); return r.blob(); }));
+    let turn = 0, flying = false;
+    const place = () => {
+      const sc = Math.max(innerWidth / 1672, innerHeight / 941), ox = (innerWidth - 1672 * sc) / 2;
+      return { sc, ox };
+    };
+    function size() {
+      const { sc, ox } = place();
+      Object.assign(img.style, { left: ox + BOX[0] * sc + 'px', top: BOX[1] * sc + 'px', width: BOX[2] * sc + 'px', height: BOX[3] * sc + 'px' });
+    }
+    addEventListener('resize', size);
+    async function fly() {
+      flying = true;
+      const [src, ms] = RIDES[turn % RIDES.length];
+      try {
+        const url = URL.createObjectURL(await fetchPic(src));
+        turn++;
+        size();
+        await new Promise((ok, bad) => { img.onload = ok; img.onerror = bad; img.src = url; });
+        img.hidden = false;
+        // the next one starts downloading now, so it's ready by the next click
+        fetchPic(RIDES[turn % RIDES.length][0]).catch(() => {});
+        await new Promise(r => setTimeout(r, ms + 150));
+        img.hidden = true; img.removeAttribute('src'); URL.revokeObjectURL(url);
+      } catch (e) { img.hidden = true; delete blobs[src]; }
+      flying = false;
+    }
+    // a click on the moon: not on a link, button, card, mascot or picture that happens to be over it
+    document.addEventListener('click', e => {
+      if (flying || narrow.matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      if (e.target.closest('a, button, input, select, textarea, label, .game, .mascot, img, svg, audio, midi-player')) return;
+      const { sc, ox } = place(), dx = e.clientX - (ox + MOON[0] * sc), dy = e.clientY - MOON[1] * sc;
+      if (Math.hypot(dx, dy) <= MOON[2] * sc * 1.1) fly();
+    });
+  })();
 
   // Easter egg: the UFO pops out of the star, swoops left across the sky and leaves the screen
   const ufo = document.getElementById('ufo');
