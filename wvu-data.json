@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-20T00:33:52Z",
+ "updated": "2026-12-20T00:43:40Z",
  "manual": {
   "Rifle": [
    {
@@ -864,15 +864,16 @@
       ],
       [
        "Class rank",
-       "N/A",
-       "N/A"
+       "*N/A",
+       "*N/A"
       ],
       [
        "State rank",
-       "N/A",
-       "N/A"
+       "*N/A",
+       "*N/A"
       ]
-     ]
+     ],
+     "footnote": "*Ranks require a minimum of 5 games played"
     },
     {
      "date": "2026-12-20T00:30:00Z",
@@ -909,15 +910,16 @@
       ],
       [
        "Class rank",
-       "N/A",
-       "N/A"
+       "*N/A",
+       "*N/A"
       ],
       [
        "State rank",
-       "N/A",
-       "N/A"
+       "*N/A",
+       "*N/A"
       ]
-     ]
+     ],
+     "footnote": "*Ranks require a minimum of 5 games played"
     },
     {
      "date": "2026-12-23T00:00:00Z",
@@ -953,15 +955,16 @@
       ],
       [
        "Class rank",
-       "N/A",
+       "*N/A",
        null
       ],
       [
        "State rank",
-       "N/A",
-       "N/A"
+       "*N/A",
+       "*N/A"
       ]
-     ]
+     ],
+     "footnote": "*Ranks require a minimum of 5 games played"
     },
     {
      "date": "2027-01-06T00:00:00Z",
@@ -998,15 +1001,16 @@
       ],
       [
        "Class rank",
-       "N/A",
-       "N/A"
+       "*N/A",
+       "*N/A"
       ],
       [
        "State rank",
-       "N/A",
-       "N/A"
+       "*N/A",
+       "*N/A"
       ]
-     ]
+     ],
+     "footnote": "*Ranks require a minimum of 5 games played"
     },
     {
      "date": "2027-01-09T00:00:00Z",
@@ -1041,15 +1045,16 @@
       ],
       [
        "Class rank",
-       "N/A",
-       "N/A"
+       "*N/A",
+       "*N/A"
       ],
       [
        "State rank",
-       "N/A",
-       "N/A"
+       "*N/A",
+       "*N/A"
       ]
-     ]
+     ],
+     "footnote": "*Ranks require a minimum of 5 games played"
     },
     {
      "date": "2027-01-13T00:00:00Z",
@@ -1084,15 +1089,16 @@
       ],
       [
        "Class rank",
-       "N/A",
-       "N/A"
+       "*N/A",
+       "*N/A"
       ],
       [
        "State rank",
-       "N/A",
-       "N/A"
+       "*N/A",
+       "*N/A"
       ]
-     ]
+     ],
+     "footnote": "*Ranks require a minimum of 5 games played"
     },
     {
      "date": "2027-01-17T00:00:00Z",
@@ -1128,15 +1134,16 @@
       ],
       [
        "Class rank",
-       "N/A",
-       "N/A"
+       "*N/A",
+       "*N/A"
       ],
       [
        "State rank",
-       "N/A",
-       "N/A"
+       "*N/A",
+       "*N/A"
       ]
-     ]
+     ],
+     "footnote": "*Ranks require a minimum of 5 games played"
     },
     {
      "date": "2027-01-20T00:00:00Z",
@@ -1172,15 +1179,16 @@
       ],
       [
        "Class rank",
-       "N/A",
-       "N/A"
+       "*N/A",
+       "*N/A"
       ],
       [
        "State rank",
-       "N/A",
-       "N/A"
+       "*N/A",
+       "*N/A"
       ]
-     ]
+     ],
+     "footnote": "*Ranks require a minimum of 5 games played"
     },
     {
      "date": "2027-01-24T00:00:00Z",
@@ -1215,15 +1223,16 @@
       ],
       [
        "Class rank",
-       "N/A",
-       "N/A"
+       "*N/A",
+       "*N/A"
       ],
       [
        "State rank",
-       "N/A",
-       "N/A"
+       "*N/A",
+       "*N/A"
       ]
-     ]
+     ],
+     "footnote": "*Ranks require a minimum of 5 games played"
     },
     {
      "date": "2027-01-27T00:00:00Z",
@@ -1259,15 +1268,16 @@
       ],
       [
        "Class rank",
-       "N/A",
+       "*N/A",
        null
       ],
       [
        "State rank",
-       "N/A",
-       "N/A"
+       "*N/A",
+       "*N/A"
       ]
-     ]
+     ],
+     "footnote": "*Ranks require a minimum of 5 games played"
     },
     {
      "date": "2027-01-30T00:00:00Z",
@@ -1303,15 +1313,16 @@
       ],
       [
        "Class rank",
-       "N/A",
-       "N/A"
+       "*N/A",
+       "*N/A"
       ],
       [
        "State rank",
-       "N/A",
-       "N/A"
+       "*N/A",
+       "*N/A"
       ]
-     ]
+     ],
+     "footnote": "*Ranks require a minimum of 5 games played"
     },
     {
      "date": "2027-02-03T00:00:00Z",
@@ -1348,15 +1359,16 @@
       ],
       [
        "Class rank",
-       "N/A",
-       "N/A"
+       "*N/A",
+       "*N/A"
       ],
       [
        "State rank",
-       "N/A",
-       "N/A"
+       "*N/A",
+       "*N/A"
       ]
-     ]
+     ],
+     "footnote": "*Ranks require a minimum of 5 games played"
     },
     {
      "date": "2027-02-05T00:30:00Z",
@@ -1392,15 +1404,16 @@
       ],
       [
        "Class rank",
-       "N/A",
-       "N/A"
+       "*N/A",
+       "*N/A"
       ],
       [
        "State rank",
-       "N/A",
-       "N/A"
+       "*N/A",
+       "*N/A"
       ]
-     ]
+     ],
+     "footnote": "*Ranks require a minimum of 5 games played"
     },
     {
      "date": "2027-02-10T00:00:00Z",
@@ -1436,15 +1449,16 @@
       ],
       [
        "Class rank",
-       "N/A",
-       "N/A"
+       "*N/A",
+       "*N/A"
       ],
       [
        "State rank",
-       "N/A",
-       "N/A"
+       "*N/A",
+       "*N/A"
       ]
-     ]
+     ],
+     "footnote": "*Ranks require a minimum of 5 games played"
     },
     {
      "date": "2027-02-12T00:00:00Z",
@@ -1479,15 +1493,16 @@
       ],
       [
        "Class rank",
-       "N/A",
-       "N/A"
+       "*N/A",
+       "*N/A"
       ],
       [
        "State rank",
-       "N/A",
-       "N/A"
+       "*N/A",
+       "*N/A"
       ]
-     ]
+     ],
+     "footnote": "*Ranks require a minimum of 5 games played"
     },
     {
      "date": "2027-02-17T00:00:00Z",
@@ -1522,15 +1537,16 @@
       ],
       [
        "Class rank",
-       "N/A",
-       "N/A"
+       "*N/A",
+       "*N/A"
       ],
       [
        "State rank",
-       "N/A",
-       "N/A"
+       "*N/A",
+       "*N/A"
       ]
-     ]
+     ],
+     "footnote": "*Ranks require a minimum of 5 games played"
     },
     {
      "date": "2027-02-20T00:30:00Z",
@@ -1566,15 +1582,16 @@
       ],
       [
        "Class rank",
-       "N/A",
-       "N/A"
+       "*N/A",
+       "*N/A"
       ],
       [
        "State rank",
-       "N/A",
-       "N/A"
+       "*N/A",
+       "*N/A"
       ]
-     ]
+     ],
+     "footnote": "*Ranks require a minimum of 5 games played"
     },
     {
      "date": "2027-02-24T00:00:00Z",
@@ -1610,15 +1627,16 @@
       ],
       [
        "Class rank",
-       "N/A",
-       "N/A"
+       "*N/A",
+       "*N/A"
       ],
       [
        "State rank",
-       "N/A",
-       "N/A"
+       "*N/A",
+       "*N/A"
       ]
-     ]
+     ],
+     "footnote": "*Ranks require a minimum of 5 games played"
     },
     {
      "date": "2027-02-27T00:00:00Z",
@@ -1654,15 +1672,16 @@
       ],
       [
        "Class rank",
-       "N/A",
-       "N/A"
+       "*N/A",
+       "*N/A"
       ],
       [
        "State rank",
-       "N/A",
-       "N/A"
+       "*N/A",
+       "*N/A"
       ]
-     ]
+     ],
+     "footnote": "*Ranks require a minimum of 5 games played"
     }
    ]
   },
@@ -1765,7 +1784,7 @@
         "text": "#8",
         "href": "https://www.maxpreps.com/wv/basketball/girls/26-27/class/class-aa/rankings/1/?statedivisionid=d1c65f64-660e-4228-988d-2f62fd0f0ada"
        },
-       "N/A"
+       "*N/A"
       ],
       [
        "State rank",
@@ -1773,9 +1792,10 @@
         "text": "#34",
         "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
        },
-       "N/A"
+       "*N/A"
       ]
-     ]
+     ],
+     "footnote": "*Ranks require a minimum of 5 games played"
     },
     {
      "date": "2026-12-30T00:00:00Z",
@@ -1816,7 +1836,7 @@
         "text": "#8",
         "href": "https://www.maxpreps.com/wv/basketball/girls/26-27/class/class-aa/rankings/1/?statedivisionid=d1c65f64-660e-4228-988d-2f62fd0f0ada"
        },
-       "N/A"
+       "*N/A"
       ],
       [
        "State rank",
@@ -1824,9 +1844,10 @@
         "text": "#34",
         "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
        },
-       "N/A"
+       "*N/A"
       ]
-     ]
+     ],
+     "footnote": "*Ranks require a minimum of 5 games played"
     },
     {
      "date": "2027-01-02T19:00:00Z",
@@ -1865,7 +1886,7 @@
         "text": "#8",
         "href": "https://www.maxpreps.com/wv/basketball/girls/26-27/class/class-aa/rankings/1/?statedivisionid=d1c65f64-660e-4228-988d-2f62fd0f0ada"
        },
-       "N/A"
+       "*N/A"
       ],
       [
        "State rank",
@@ -1873,9 +1894,10 @@
         "text": "#34",
         "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
        },
-       "N/A"
+       "*N/A"
       ]
-     ]
+     ],
+     "footnote": "*Ranks require a minimum of 5 games played"
     },
     {
      "date": "2027-01-05T23:00:00Z",
@@ -1971,7 +1993,7 @@
         "text": "#8",
         "href": "https://www.maxpreps.com/wv/basketball/girls/26-27/class/class-aa/rankings/1/?statedivisionid=d1c65f64-660e-4228-988d-2f62fd0f0ada"
        },
-       "N/A"
+       "*N/A"
       ],
       [
        "State rank",
@@ -1979,9 +2001,10 @@
         "text": "#34",
         "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
        },
-       "N/A"
+       "*N/A"
       ]
-     ]
+     ],
+     "footnote": "*Ranks require a minimum of 5 games played"
     },
     {
      "date": "2027-01-13T00:00:00Z",
@@ -2077,7 +2100,7 @@
         "text": "#8",
         "href": "https://www.maxpreps.com/wv/basketball/girls/26-27/class/class-aa/rankings/1/?statedivisionid=d1c65f64-660e-4228-988d-2f62fd0f0ada"
        },
-       "N/A"
+       "*N/A"
       ],
       [
        "State rank",
@@ -2085,9 +2108,10 @@
         "text": "#34",
         "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
        },
-       "N/A"
+       "*N/A"
       ]
-     ]
+     ],
+     "footnote": "*Ranks require a minimum of 5 games played"
     },
     {
      "date": "2027-01-21T00:00:00Z",
@@ -2181,7 +2205,7 @@
         "text": "#8",
         "href": "https://www.maxpreps.com/wv/basketball/girls/26-27/class/class-aa/rankings/1/?statedivisionid=d1c65f64-660e-4228-988d-2f62fd0f0ada"
        },
-       "N/A"
+       "*N/A"
       ],
       [
        "State rank",
@@ -2189,9 +2213,10 @@
         "text": "#34",
         "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
        },
-       "N/A"
+       "*N/A"
       ]
-     ]
+     ],
+     "footnote": "*Ranks require a minimum of 5 games played"
     },
     {
      "date": "2027-01-26T00:00:00Z",
@@ -2231,7 +2256,7 @@
         "text": "#8",
         "href": "https://www.maxpreps.com/wv/basketball/girls/26-27/class/class-aa/rankings/1/?statedivisionid=d1c65f64-660e-4228-988d-2f62fd0f0ada"
        },
-       "N/A"
+       "*N/A"
       ],
       [
        "State rank",
@@ -2239,9 +2264,10 @@
         "text": "#34",
         "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
        },
-       "N/A"
+       "*N/A"
       ]
-     ]
+     ],
+     "footnote": "*Ranks require a minimum of 5 games played"
     },
     {
      "date": "2027-01-29T00:00:00Z",
@@ -2337,7 +2363,7 @@
         "text": "#8",
         "href": "https://www.maxpreps.com/wv/basketball/girls/26-27/class/class-aa/rankings/1/?statedivisionid=d1c65f64-660e-4228-988d-2f62fd0f0ada"
        },
-       "N/A"
+       "*N/A"
       ],
       [
        "State rank",
@@ -2345,9 +2371,10 @@
         "text": "#34",
         "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
        },
-       "N/A"
+       "*N/A"
       ]
-     ]
+     ],
+     "footnote": "*Ranks require a minimum of 5 games played"
     },
     {
      "date": "2027-02-06T00:00:00Z",
@@ -2386,7 +2413,7 @@
         "text": "#8",
         "href": "https://www.maxpreps.com/wv/basketball/girls/26-27/class/class-aa/rankings/1/?statedivisionid=d1c65f64-660e-4228-988d-2f62fd0f0ada"
        },
-       "N/A"
+       "*N/A"
       ],
       [
        "State rank",
@@ -2394,9 +2421,10 @@
         "text": "#34",
         "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
        },
-       "N/A"
+       "*N/A"
       ]
-     ]
+     ],
+     "footnote": "*Ranks require a minimum of 5 games played"
     },
     {
      "date": "2027-02-11T00:00:00Z",
@@ -2436,7 +2464,7 @@
         "text": "#8",
         "href": "https://www.maxpreps.com/wv/basketball/girls/26-27/class/class-aa/rankings/1/?statedivisionid=d1c65f64-660e-4228-988d-2f62fd0f0ada"
        },
-       "N/A"
+       "*N/A"
       ],
       [
        "State rank",
@@ -2444,9 +2472,10 @@
         "text": "#34",
         "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
        },
-       "N/A"
+       "*N/A"
       ]
-     ]
+     ],
+     "footnote": "*Ranks require a minimum of 5 games played"
     },
     {
      "date": "2027-02-13T19:00:00Z",
