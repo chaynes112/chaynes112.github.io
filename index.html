@@ -1197,7 +1197,7 @@
   // top-aligned). Wide screens only: the phone background doesn't show the moon. A click while one is flying is ignored.
   (() => {
     const img = document.getElementById('flyby');
-    const RIDES = [['img/moon-et.webp', 3250], ['img/moon-et.webp', 3250], ['img/moon-santa.webp', 5250]];
+    const RIDES = [['img/moon-et.webp?v=2', 2667], ['img/moon-et.webp?v=2', 2667], ['img/moon-santa.webp?v=2', 4750]];
     const BOX = [207, 20, 342, 110], MOON = [377.5, 73, 46];   // strip x, y, width, height; moon center and radius
     const narrow = matchMedia('(max-aspect-ratio: 4/5)');
     const blobs = {};   // each picture downloaded once; a fresh blob URL restarts the animation
