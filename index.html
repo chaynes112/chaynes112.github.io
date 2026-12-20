@@ -341,9 +341,14 @@
   @media (pointer: coarse) { #egg { left: calc(90vw - 26px); top: calc(12vh - 26px); width: 52px; height: 52px; } }
   #ufo { position: fixed; z-index: 1; left: 0; top: 0; width: 130px; pointer-events: none; will-change: transform;
          filter: drop-shadow(0 0 12px rgba(120, 255, 200, .55)); }
-  /* the saucer picture in the same 130x64 box the flight paths are worked out for, its underside at y 48 (where the beam starts) */
+  /* the saucer picture, 195 px wide, centered on the 130x64 box the flight paths are worked out for, its underside at y 48
+     (where the beam starts). The picture has its lights dimmed; two sets of lit lights on top blink in turn. */
   #ufo { height: 64px; }
-  #ufo img { position: absolute; left: 0; top: 18px; width: 130px; height: auto; }
+  #ufo .saucer { position: absolute; left: -32.5px; top: 3.3px; width: 195px; }
+  #ufo .saucer img { display: block; width: 100%; height: auto; }
+  #ufo .saucer .lights { position: absolute; left: 0; top: 0; animation: ufo-blink .6s steps(2, jump-none) infinite; }
+  #ufo .saucer .lights.b { animation-delay: -.3s; }   /* half a beat ahead, so the two sets alternate from the start */
+  @keyframes ufo-blink { from { opacity: 1; } to { opacity: .1; } }
   /* the tractor beam on every third UFO trip: a cone of green light from under the saucer down past the mascot's feet */
   #beam { position: fixed; z-index: 1; pointer-events: none; transform-origin: top center;
           clip-path: polygon(calc(50% - 22px) 0, calc(50% + 22px) 0, 100% 100%, 0 100%);
@@ -384,7 +389,7 @@
 <button id="egg" type="button" tabindex="-1" aria-hidden="true"></button>
 <div id="toasty" hidden aria-hidden="true"><img alt="Toasty!" src="toasty.gif?v=3"></div>
 <div id="beam" hidden aria-hidden="true"></div>
-<div id="ufo" hidden aria-hidden="true"><img src="img/ufo.webp" alt="" width="130" height="30"></div>
+<div id="ufo" hidden aria-hidden="true"><div class="saucer"><img src="img/ufo.webp?v=2" alt="" width="195" height="45"><img class="lights a" src="img/ufo-lights-a.webp" alt="" width="195" height="45"><img class="lights b" src="img/ufo-lights-b.webp" alt="" width="195" height="45"></div></div>
 
 <main>
   <div class="logo-wrap">
