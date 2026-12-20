@@ -248,6 +248,8 @@
   /* a finished game (FINAL), until the card moves on to the next game: green border for a win, red for a loss
      (our team is the first block; the loser's score is dimmed); light blue when there's no single score to compare (rifle meets, ties) */
   .game:has(.final) { --glow: 91, 192, 235; }
+  /* a tie (both scores shown, neither one the loser): gray, same as a Sissonville tie */
+  .game:has(.final):has(.teams > .team:last-child .team-score):not(:has(.team-score.lost)) { --glow: 160, 160, 160; }
   .game:has(.final):has(.teams > .team:last-child .team-score.lost) { --glow: 34, 221, 34; }
   /* a WVU loss: the whole card looks like an upcoming Sissonville card (red edge on near-black red glass) */
   .game:has(.final):has(.teams > .team:first-child .team-score.lost) { --glow: 238, 32, 33; background: linear-gradient(160deg, rgba(48, 12, 12, .86), rgba(14, 8, 8, .92)); }
