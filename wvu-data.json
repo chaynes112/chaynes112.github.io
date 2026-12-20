@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-19T22:32:48Z",
+ "updated": "2026-12-19T23:59:28Z",
  "manual": {
   "Rifle": [
    {
@@ -855,7 +855,29 @@
      "final": {
       "us": 79,
       "them": 75
-     }
+     },
+     "pairs": [
+      [
+       "Class",
+       "AA",
+       "AAA"
+      ],
+      [
+       "Class rank",
+       "N/A",
+       "N/A"
+      ],
+      [
+       "State rank",
+       "N/A",
+       "N/A"
+      ],
+      [
+       "Area rank",
+       "N/A",
+       "N/A"
+      ]
+     ]
     },
     {
      "date": "2026-12-20T00:30:00Z",
@@ -883,7 +905,29 @@
       "c": "0e11be6c-988f-4335-b99b-d3c370dd51de",
       "s": "a5dadf08-21fb-4889-bd84-1d0c6816e29a"
      },
-     "where": "Ona, WV"
+     "where": "Ona, WV",
+     "pairs": [
+      [
+       "Class",
+       "AA",
+       "AAAA"
+      ],
+      [
+       "Class rank",
+       "N/A",
+       "N/A"
+      ],
+      [
+       "State rank",
+       "N/A",
+       "N/A"
+      ],
+      [
+       "Area rank",
+       "N/A",
+       "N/A"
+      ]
+     ]
     },
     {
      "date": "2026-12-23T00:00:00Z",
@@ -910,7 +954,29 @@
       "c": "8d046ba8-a5b5-41d1-9117-eac21d0a0ee9",
       "s": "a5dadf08-21fb-4889-bd84-1d0c6816e29a"
      },
-     "where": "Hurricane, WV"
+     "where": "Hurricane, WV",
+     "pairs": [
+      [
+       "Class",
+       "AA",
+       null
+      ],
+      [
+       "Class rank",
+       "N/A",
+       null
+      ],
+      [
+       "State rank",
+       "N/A",
+       "N/A"
+      ],
+      [
+       "Area rank",
+       "N/A",
+       "N/A"
+      ]
+     ]
     },
     {
      "date": "2027-01-06T00:00:00Z",
@@ -938,7 +1004,29 @@
       "c": "f1572f5d-3de5-47be-b678-1f9cba81737d",
       "s": "a5dadf08-21fb-4889-bd84-1d0c6816e29a"
      },
-     "where": "Charleston, WV"
+     "where": "Charleston, WV",
+     "pairs": [
+      [
+       "Class",
+       "AA",
+       "AA"
+      ],
+      [
+       "Class rank",
+       "N/A",
+       "N/A"
+      ],
+      [
+       "State rank",
+       "N/A",
+       "N/A"
+      ],
+      [
+       "Area rank",
+       "N/A",
+       "N/A"
+      ]
+     ]
     },
     {
      "date": "2027-01-09T00:00:00Z",
@@ -964,7 +1052,29 @@
       "c": "cf981385-9fb4-4886-8518-fd24ca5805bd",
       "s": "a5dadf08-21fb-4889-bd84-1d0c6816e29a"
      },
-     "where": "Charleston, WV"
+     "where": "Charleston, WV",
+     "pairs": [
+      [
+       "Class",
+       "AA",
+       "AA"
+      ],
+      [
+       "Class rank",
+       "N/A",
+       "N/A"
+      ],
+      [
+       "State rank",
+       "N/A",
+       "N/A"
+      ],
+      [
+       "Area rank",
+       "N/A",
+       "N/A"
+      ]
+     ]
     },
     {
      "date": "2027-01-13T00:00:00Z",
@@ -990,7 +1100,29 @@
       "c": "e10070e5-29f2-4762-a0e2-aa30b1a37cd0",
       "s": "a5dadf08-21fb-4889-bd84-1d0c6816e29a"
      },
-     "where": "Charleston, WV"
+     "where": "Charleston, WV",
+     "pairs": [
+      [
+       "Class",
+       "AA",
+       "AAA"
+      ],
+      [
+       "Class rank",
+       "N/A",
+       "N/A"
+      ],
+      [
+       "State rank",
+       "N/A",
+       "N/A"
+      ],
+      [
+       "Area rank",
+       "N/A",
+       "N/A"
+      ]
+     ]
     },
     {
      "date": "2027-01-17T00:00:00Z",
@@ -1017,7 +1149,29 @@
       "c": "7b5ac6f5-b709-4846-9772-97a9d5448a26",
       "s": "a5dadf08-21fb-4889-bd84-1d0c6816e29a"
      },
-     "where": "Poca, WV"
+     "where": "Poca, WV",
+     "pairs": [
+      [
+       "Class",
+       "AA",
+       "AA"
+      ],
+      [
+       "Class rank",
+       "N/A",
+       "N/A"
+      ],
+      [
+       "State rank",
+       "N/A",
+       "N/A"
+      ],
+      [
+       "Area rank",
+       "N/A",
+       "N/A"
+      ]
+     ]
     },
     {
      "date": "2027-01-20T00:00:00Z",
@@ -1044,7 +1198,29 @@
       "c": "b50a359d-ac24-4775-9578-fafe06581755",
       "s": "a5dadf08-21fb-4889-bd84-1d0c6816e29a"
      },
-     "where": "Charleston, WV"
+     "where": "Charleston, WV",
+     "pairs": [
+      [
+       "Class",
+       "AA",
+       "AA"
+      ],
+      [
+       "Class rank",
+       "N/A",
+       "N/A"
+      ],
+      [
+       "State rank",
+       "N/A",
+       "N/A"
+      ],
+      [
+       "Area rank",
+       "N/A",
+       "N/A"
+      ]
+     ]
     },
     {
      "date": "2027-01-24T00:00:00Z",
@@ -1070,7 +1246,29 @@
       "c": "12fa59df-f63d-4cab-8332-f18db2b97bf9",
       "s": "a5dadf08-21fb-4889-bd84-1d0c6816e29a"
      },
-     "where": "Wayne, WV"
+     "where": "Wayne, WV",
+     "pairs": [
+      [
+       "Class",
+       "AA",
+       "AA"
+      ],
+      [
+       "Class rank",
+       "N/A",
+       "N/A"
+      ],
+      [
+       "State rank",
+       "N/A",
+       "N/A"
+      ],
+      [
+       "Area rank",
+       "N/A",
+       "N/A"
+      ]
+     ]
     },
     {
      "date": "2027-01-27T00:00:00Z",
@@ -1097,7 +1295,29 @@
       "c": "d337f25d-ba3d-4108-8fa0-b7963785b0bd",
       "s": "a5dadf08-21fb-4889-bd84-1d0c6816e29a"
      },
-     "where": "Charleston, WV"
+     "where": "Charleston, WV",
+     "pairs": [
+      [
+       "Class",
+       "AA",
+       null
+      ],
+      [
+       "Class rank",
+       "N/A",
+       null
+      ],
+      [
+       "State rank",
+       "N/A",
+       "N/A"
+      ],
+      [
+       "Area rank",
+       "N/A",
+       "N/A"
+      ]
+     ]
     },
     {
      "date": "2027-01-30T00:00:00Z",
@@ -1124,7 +1344,29 @@
       "c": "6cc81497-64d5-44ab-824a-5e2b1ff35aa7",
       "s": "a5dadf08-21fb-4889-bd84-1d0c6816e29a"
      },
-     "where": "Point Pleasant, WV"
+     "where": "Point Pleasant, WV",
+     "pairs": [
+      [
+       "Class",
+       "AA",
+       "AAA"
+      ],
+      [
+       "Class rank",
+       "N/A",
+       "N/A"
+      ],
+      [
+       "State rank",
+       "N/A",
+       "N/A"
+      ],
+      [
+       "Area rank",
+       "N/A",
+       "N/A"
+      ]
+     ]
     },
     {
      "date": "2027-02-03T00:00:00Z",
@@ -1152,7 +1394,29 @@
       "c": "d0f78498-7a2a-4f38-9253-e907ef16fc64",
       "s": "a5dadf08-21fb-4889-bd84-1d0c6816e29a"
      },
-     "where": "Charleston, WV"
+     "where": "Charleston, WV",
+     "pairs": [
+      [
+       "Class",
+       "AA",
+       "AA"
+      ],
+      [
+       "Class rank",
+       "N/A",
+       "N/A"
+      ],
+      [
+       "State rank",
+       "N/A",
+       "N/A"
+      ],
+      [
+       "Area rank",
+       "N/A",
+       "N/A"
+      ]
+     ]
     },
     {
      "date": "2027-02-05T00:30:00Z",
@@ -1179,7 +1443,29 @@
       "c": "1aa5dc90-8f98-4ec0-b6b0-ed64d6e6629b",
       "s": "a5dadf08-21fb-4889-bd84-1d0c6816e29a"
      },
-     "where": "Clay, WV"
+     "where": "Clay, WV",
+     "pairs": [
+      [
+       "Class",
+       "AA",
+       "AA"
+      ],
+      [
+       "Class rank",
+       "N/A",
+       "N/A"
+      ],
+      [
+       "State rank",
+       "N/A",
+       "N/A"
+      ],
+      [
+       "Area rank",
+       "N/A",
+       "N/A"
+      ]
+     ]
     },
     {
      "date": "2027-02-10T00:00:00Z",
@@ -1206,7 +1492,29 @@
       "c": "1ff2251d-4cb2-47bb-846a-428acc9e10ab",
       "s": "a5dadf08-21fb-4889-bd84-1d0c6816e29a"
      },
-     "where": "Charleston, WV"
+     "where": "Charleston, WV",
+     "pairs": [
+      [
+       "Class",
+       "AA",
+       "AA"
+      ],
+      [
+       "Class rank",
+       "N/A",
+       "N/A"
+      ],
+      [
+       "State rank",
+       "N/A",
+       "N/A"
+      ],
+      [
+       "Area rank",
+       "N/A",
+       "N/A"
+      ]
+     ]
     },
     {
      "date": "2027-02-12T00:00:00Z",
@@ -1232,7 +1540,29 @@
       "c": "d6549369-64ff-433d-afa4-5f0a75b6b48b",
       "s": "a5dadf08-21fb-4889-bd84-1d0c6816e29a"
      },
-     "where": "Spencer, WV"
+     "where": "Spencer, WV",
+     "pairs": [
+      [
+       "Class",
+       "AA",
+       "AA"
+      ],
+      [
+       "Class rank",
+       "N/A",
+       "N/A"
+      ],
+      [
+       "State rank",
+       "N/A",
+       "N/A"
+      ],
+      [
+       "Area rank",
+       "N/A",
+       "N/A"
+      ]
+     ]
     },
     {
      "date": "2027-02-17T00:00:00Z",
@@ -1258,7 +1588,29 @@
       "c": "7c6bf6a3-b3fe-49c2-bbea-85c1ab310d14",
       "s": "a5dadf08-21fb-4889-bd84-1d0c6816e29a"
      },
-     "where": "Charleston, WV"
+     "where": "Charleston, WV",
+     "pairs": [
+      [
+       "Class",
+       "AA",
+       "AA"
+      ],
+      [
+       "Class rank",
+       "N/A",
+       "N/A"
+      ],
+      [
+       "State rank",
+       "N/A",
+       "N/A"
+      ],
+      [
+       "Area rank",
+       "N/A",
+       "N/A"
+      ]
+     ]
     },
     {
      "date": "2027-02-20T00:30:00Z",
@@ -1285,7 +1637,29 @@
       "c": "8f233369-9bd6-478d-9e02-3900bb7dc3f4",
       "s": "a5dadf08-21fb-4889-bd84-1d0c6816e29a"
      },
-     "where": "Madison, WV"
+     "where": "Madison, WV",
+     "pairs": [
+      [
+       "Class",
+       "AA",
+       "AA"
+      ],
+      [
+       "Class rank",
+       "N/A",
+       "N/A"
+      ],
+      [
+       "State rank",
+       "N/A",
+       "N/A"
+      ],
+      [
+       "Area rank",
+       "N/A",
+       "N/A"
+      ]
+     ]
     },
     {
      "date": "2027-02-24T00:00:00Z",
@@ -1312,7 +1686,29 @@
       "c": "9e32ab5a-32cb-406c-b4c2-6716dd99d28a",
       "s": "a5dadf08-21fb-4889-bd84-1d0c6816e29a"
      },
-     "where": "Charleston, WV"
+     "where": "Charleston, WV",
+     "pairs": [
+      [
+       "Class",
+       "AA",
+       "AAA"
+      ],
+      [
+       "Class rank",
+       "N/A",
+       "N/A"
+      ],
+      [
+       "State rank",
+       "N/A",
+       "N/A"
+      ],
+      [
+       "Area rank",
+       "N/A",
+       "N/A"
+      ]
+     ]
     },
     {
      "date": "2027-02-27T00:00:00Z",
@@ -1339,7 +1735,29 @@
       "c": "56332fb7-76aa-4af9-a2f8-f3228eb95556",
       "s": "a5dadf08-21fb-4889-bd84-1d0c6816e29a"
      },
-     "where": "Belle, WV"
+     "where": "Belle, WV",
+     "pairs": [
+      [
+       "Class",
+       "AA",
+       "AAAA"
+      ],
+      [
+       "Class rank",
+       "N/A",
+       "N/A"
+      ],
+      [
+       "State rank",
+       "N/A",
+       "N/A"
+      ],
+      [
+       "Area rank",
+       "N/A",
+       "N/A"
+      ]
+     ]
     }
    ]
   },
@@ -1372,7 +1790,47 @@
       "c": "e016a4da-154e-446b-bf78-9c8c92eb4b83",
       "s": "e3e91f97-0b3e-4627-9b25-52d957e3aad5"
      },
-     "where": "Charleston, WV"
+     "where": "Charleston, WV",
+     "pairs": [
+      [
+       "Class",
+       "AA",
+       "AA"
+      ],
+      [
+       "Class rank",
+       {
+        "text": "#8",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/26-27/class/class-aa/rankings/1/?statedivisionid=d1c65f64-660e-4228-988d-2f62fd0f0ada"
+       },
+       {
+        "text": "#4",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/26-27/class/class-aa/rankings/1/?statedivisionid=d1c65f64-660e-4228-988d-2f62fd0f0ada"
+       }
+      ],
+      [
+       "State rank",
+       {
+        "text": "#34",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
+       },
+       {
+        "text": "#23",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
+       }
+      ],
+      [
+       "Area rank",
+       {
+        "text": "#52",
+        "href": "https://www.maxpreps.com/wv/dma/charleston-huntington/basketball/girls/rankings/1/?dmaid=ba44947a-3ccd-427f-9bcc-126ecf02894a"
+       },
+       {
+        "text": "#37",
+        "href": "https://www.maxpreps.com/wv/dma/charleston-huntington/basketball/girls/rankings/1/?dmaid=ba44947a-3ccd-427f-9bcc-126ecf02894a"
+       }
+      ]
+     ]
     },
     {
      "date": "2026-12-21T23:00:00Z",
@@ -1400,7 +1858,38 @@
       "c": "bf216a4c-ba19-40f0-8c99-1d3cb2ce27e2",
       "s": "e3e91f97-0b3e-4627-9b25-52d957e3aad5"
      },
-     "where": "Mt. Zion, WV"
+     "where": "Mt. Zion, WV",
+     "pairs": [
+      [
+       "Class",
+       "AA",
+       "A"
+      ],
+      [
+       "Class rank",
+       {
+        "text": "#8",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/26-27/class/class-aa/rankings/1/?statedivisionid=d1c65f64-660e-4228-988d-2f62fd0f0ada"
+       },
+       "N/A"
+      ],
+      [
+       "State rank",
+       {
+        "text": "#34",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
+       },
+       "N/A"
+      ],
+      [
+       "Area rank",
+       {
+        "text": "#52",
+        "href": "https://www.maxpreps.com/wv/dma/charleston-huntington/basketball/girls/rankings/1/?dmaid=ba44947a-3ccd-427f-9bcc-126ecf02894a"
+       },
+       "N/A"
+      ]
+     ]
     },
     {
      "date": "2026-12-30T00:00:00Z",
@@ -1428,7 +1917,38 @@
       "c": "55e9b82f-a762-4e57-b46e-9c0d39d28d35",
       "s": "e3e91f97-0b3e-4627-9b25-52d957e3aad5"
      },
-     "where": "Point Pleasant, WV"
+     "where": "Point Pleasant, WV",
+     "pairs": [
+      [
+       "Class",
+       "AA",
+       "AAA"
+      ],
+      [
+       "Class rank",
+       {
+        "text": "#8",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/26-27/class/class-aa/rankings/1/?statedivisionid=d1c65f64-660e-4228-988d-2f62fd0f0ada"
+       },
+       "N/A"
+      ],
+      [
+       "State rank",
+       {
+        "text": "#34",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
+       },
+       "N/A"
+      ],
+      [
+       "Area rank",
+       {
+        "text": "#52",
+        "href": "https://www.maxpreps.com/wv/dma/charleston-huntington/basketball/girls/rankings/1/?dmaid=ba44947a-3ccd-427f-9bcc-126ecf02894a"
+       },
+       "N/A"
+      ]
+     ]
     },
     {
      "date": "2027-01-02T19:00:00Z",
@@ -1454,7 +1974,38 @@
       "c": "f8c7c5dc-a20e-4989-be8f-05f1aa65652d",
       "s": "e3e91f97-0b3e-4627-9b25-52d957e3aad5"
      },
-     "where": "Charleston, WV"
+     "where": "Charleston, WV",
+     "pairs": [
+      [
+       "Class",
+       "AA",
+       "AAA"
+      ],
+      [
+       "Class rank",
+       {
+        "text": "#8",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/26-27/class/class-aa/rankings/1/?statedivisionid=d1c65f64-660e-4228-988d-2f62fd0f0ada"
+       },
+       "N/A"
+      ],
+      [
+       "State rank",
+       {
+        "text": "#34",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
+       },
+       "N/A"
+      ],
+      [
+       "Area rank",
+       {
+        "text": "#52",
+        "href": "https://www.maxpreps.com/wv/dma/charleston-huntington/basketball/girls/rankings/1/?dmaid=ba44947a-3ccd-427f-9bcc-126ecf02894a"
+       },
+       "N/A"
+      ]
+     ]
     },
     {
      "date": "2027-01-05T23:00:00Z",
@@ -1481,7 +2032,44 @@
       "c": "9719703a-06a2-428f-99b5-5c8f5c261eaf",
       "s": "e3e91f97-0b3e-4627-9b25-52d957e3aad5"
      },
-     "where": "Shady Spring, WV"
+     "where": "Shady Spring, WV",
+     "pairs": [
+      [
+       "Class",
+       "AA",
+       "AAA"
+      ],
+      [
+       "Class rank",
+       {
+        "text": "#8",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/26-27/class/class-aa/rankings/1/?statedivisionid=d1c65f64-660e-4228-988d-2f62fd0f0ada"
+       },
+       {
+        "text": "#10",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/26-27/class/class-aaa/rankings/1/?statedivisionid=4627f2ed-2ea4-4c2f-b154-a2b41dd78c67"
+       }
+      ],
+      [
+       "State rank",
+       {
+        "text": "#34",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
+       },
+       {
+        "text": "#31",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
+       }
+      ],
+      [
+       "Area rank",
+       {
+        "text": "#52",
+        "href": "https://www.maxpreps.com/wv/dma/charleston-huntington/basketball/girls/rankings/1/?dmaid=ba44947a-3ccd-427f-9bcc-126ecf02894a"
+       },
+       null
+      ]
+     ]
     },
     {
      "date": "2027-01-08T00:00:00Z",
@@ -1508,7 +2096,38 @@
       "c": "61aa3c31-83ab-4c69-97b3-a10820c5f32c",
       "s": "e3e91f97-0b3e-4627-9b25-52d957e3aad5"
      },
-     "where": "Charleston, WV"
+     "where": "Charleston, WV",
+     "pairs": [
+      [
+       "Class",
+       "AA",
+       "AA"
+      ],
+      [
+       "Class rank",
+       {
+        "text": "#8",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/26-27/class/class-aa/rankings/1/?statedivisionid=d1c65f64-660e-4228-988d-2f62fd0f0ada"
+       },
+       "N/A"
+      ],
+      [
+       "State rank",
+       {
+        "text": "#34",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
+       },
+       "N/A"
+      ],
+      [
+       "Area rank",
+       {
+        "text": "#52",
+        "href": "https://www.maxpreps.com/wv/dma/charleston-huntington/basketball/girls/rankings/1/?dmaid=ba44947a-3ccd-427f-9bcc-126ecf02894a"
+       },
+       "N/A"
+      ]
+     ]
     },
     {
      "date": "2027-01-13T00:00:00Z",
@@ -1535,7 +2154,47 @@
       "c": "12835983-cc23-4785-8235-82b02c1e3248",
       "s": "e3e91f97-0b3e-4627-9b25-52d957e3aad5"
      },
-     "where": "Hamlin, WV"
+     "where": "Hamlin, WV",
+     "pairs": [
+      [
+       "Class",
+       "AA",
+       "AAA"
+      ],
+      [
+       "Class rank",
+       {
+        "text": "#8",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/26-27/class/class-aa/rankings/1/?statedivisionid=d1c65f64-660e-4228-988d-2f62fd0f0ada"
+       },
+       {
+        "text": "#11",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/26-27/class/class-aaa/rankings/1/?statedivisionid=4627f2ed-2ea4-4c2f-b154-a2b41dd78c67"
+       }
+      ],
+      [
+       "State rank",
+       {
+        "text": "#34",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
+       },
+       {
+        "text": "#36",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
+       }
+      ],
+      [
+       "Area rank",
+       {
+        "text": "#52",
+        "href": "https://www.maxpreps.com/wv/dma/charleston-huntington/basketball/girls/rankings/1/?dmaid=ba44947a-3ccd-427f-9bcc-126ecf02894a"
+       },
+       {
+        "text": "#54",
+        "href": "https://www.maxpreps.com/wv/dma/charleston-huntington/basketball/girls/rankings/1/?dmaid=ba44947a-3ccd-427f-9bcc-126ecf02894a"
+       }
+      ]
+     ]
     },
     {
      "date": "2027-01-15T00:00:00Z",
@@ -1562,7 +2221,38 @@
       "c": "baa4aa1b-7557-42dc-ae1f-19e230fd760c",
       "s": "e3e91f97-0b3e-4627-9b25-52d957e3aad5"
      },
-     "where": "Madison, WV"
+     "where": "Madison, WV",
+     "pairs": [
+      [
+       "Class",
+       "AA",
+       "AA"
+      ],
+      [
+       "Class rank",
+       {
+        "text": "#8",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/26-27/class/class-aa/rankings/1/?statedivisionid=d1c65f64-660e-4228-988d-2f62fd0f0ada"
+       },
+       "N/A"
+      ],
+      [
+       "State rank",
+       {
+        "text": "#34",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
+       },
+       "N/A"
+      ],
+      [
+       "Area rank",
+       {
+        "text": "#52",
+        "href": "https://www.maxpreps.com/wv/dma/charleston-huntington/basketball/girls/rankings/1/?dmaid=ba44947a-3ccd-427f-9bcc-126ecf02894a"
+       },
+       "N/A"
+      ]
+     ]
     },
     {
      "date": "2027-01-21T00:00:00Z",
@@ -1588,7 +2278,47 @@
       "c": "4e822313-c260-4e97-9a9b-474da4e4ba35",
       "s": "e3e91f97-0b3e-4627-9b25-52d957e3aad5"
      },
-     "where": "Charleston, WV"
+     "where": "Charleston, WV",
+     "pairs": [
+      [
+       "Class",
+       "AA",
+       "AAA"
+      ],
+      [
+       "Class rank",
+       {
+        "text": "#8",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/26-27/class/class-aa/rankings/1/?statedivisionid=d1c65f64-660e-4228-988d-2f62fd0f0ada"
+       },
+       {
+        "text": "#2",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/26-27/class/class-aaa/rankings/1/?statedivisionid=4627f2ed-2ea4-4c2f-b154-a2b41dd78c67"
+       }
+      ],
+      [
+       "State rank",
+       {
+        "text": "#34",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
+       },
+       {
+        "text": "#14",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
+       }
+      ],
+      [
+       "Area rank",
+       {
+        "text": "#52",
+        "href": "https://www.maxpreps.com/wv/dma/charleston-huntington/basketball/girls/rankings/1/?dmaid=ba44947a-3ccd-427f-9bcc-126ecf02894a"
+       },
+       {
+        "text": "#22",
+        "href": "https://www.maxpreps.com/wv/dma/charleston-huntington/basketball/girls/rankings/1/?dmaid=ba44947a-3ccd-427f-9bcc-126ecf02894a"
+       }
+      ]
+     ]
     },
     {
      "date": "2027-01-23T22:00:00Z",
@@ -1614,7 +2344,38 @@
       "c": "c9abf495-4072-4523-9165-18fadffdd573",
       "s": "e3e91f97-0b3e-4627-9b25-52d957e3aad5"
      },
-     "where": "Wayne, WV"
+     "where": "Wayne, WV",
+     "pairs": [
+      [
+       "Class",
+       "AA",
+       "AA"
+      ],
+      [
+       "Class rank",
+       {
+        "text": "#8",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/26-27/class/class-aa/rankings/1/?statedivisionid=d1c65f64-660e-4228-988d-2f62fd0f0ada"
+       },
+       "N/A"
+      ],
+      [
+       "State rank",
+       {
+        "text": "#34",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
+       },
+       "N/A"
+      ],
+      [
+       "Area rank",
+       {
+        "text": "#52",
+        "href": "https://www.maxpreps.com/wv/dma/charleston-huntington/basketball/girls/rankings/1/?dmaid=ba44947a-3ccd-427f-9bcc-126ecf02894a"
+       },
+       "N/A"
+      ]
+     ]
     },
     {
      "date": "2027-01-26T00:00:00Z",
@@ -1641,7 +2402,38 @@
       "c": "6b3db100-26e1-4876-9fa7-27e82950cf21",
       "s": "e3e91f97-0b3e-4627-9b25-52d957e3aad5"
      },
-     "where": "Poca, WV"
+     "where": "Poca, WV",
+     "pairs": [
+      [
+       "Class",
+       "AA",
+       "AA"
+      ],
+      [
+       "Class rank",
+       {
+        "text": "#8",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/26-27/class/class-aa/rankings/1/?statedivisionid=d1c65f64-660e-4228-988d-2f62fd0f0ada"
+       },
+       "N/A"
+      ],
+      [
+       "State rank",
+       {
+        "text": "#34",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
+       },
+       "N/A"
+      ],
+      [
+       "Area rank",
+       {
+        "text": "#52",
+        "href": "https://www.maxpreps.com/wv/dma/charleston-huntington/basketball/girls/rankings/1/?dmaid=ba44947a-3ccd-427f-9bcc-126ecf02894a"
+       },
+       "N/A"
+      ]
+     ]
     },
     {
      "date": "2027-01-29T00:00:00Z",
@@ -1669,7 +2461,47 @@
       "c": "44dbadd0-b894-413f-9afd-f4f1058fb564",
       "s": "e3e91f97-0b3e-4627-9b25-52d957e3aad5"
      },
-     "where": "Clay, WV"
+     "where": "Clay, WV",
+     "pairs": [
+      [
+       "Class",
+       "AA",
+       "AA"
+      ],
+      [
+       "Class rank",
+       {
+        "text": "#8",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/26-27/class/class-aa/rankings/1/?statedivisionid=d1c65f64-660e-4228-988d-2f62fd0f0ada"
+       },
+       {
+        "text": "#4",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/26-27/class/class-aa/rankings/1/?statedivisionid=d1c65f64-660e-4228-988d-2f62fd0f0ada"
+       }
+      ],
+      [
+       "State rank",
+       {
+        "text": "#34",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
+       },
+       {
+        "text": "#23",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
+       }
+      ],
+      [
+       "Area rank",
+       {
+        "text": "#52",
+        "href": "https://www.maxpreps.com/wv/dma/charleston-huntington/basketball/girls/rankings/1/?dmaid=ba44947a-3ccd-427f-9bcc-126ecf02894a"
+       },
+       {
+        "text": "#37",
+        "href": "https://www.maxpreps.com/wv/dma/charleston-huntington/basketball/girls/rankings/1/?dmaid=ba44947a-3ccd-427f-9bcc-126ecf02894a"
+       }
+      ]
+     ]
     },
     {
      "date": "2027-02-03T00:00:00Z",
@@ -1695,7 +2527,38 @@
       "c": "d1b928de-8973-4817-bb85-f86cc4a36462",
       "s": "e3e91f97-0b3e-4627-9b25-52d957e3aad5"
      },
-     "where": "Elkview, WV"
+     "where": "Elkview, WV",
+     "pairs": [
+      [
+       "Class",
+       "AA",
+       "AAA"
+      ],
+      [
+       "Class rank",
+       {
+        "text": "#8",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/26-27/class/class-aa/rankings/1/?statedivisionid=d1c65f64-660e-4228-988d-2f62fd0f0ada"
+       },
+       "N/A"
+      ],
+      [
+       "State rank",
+       {
+        "text": "#34",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
+       },
+       "N/A"
+      ],
+      [
+       "Area rank",
+       {
+        "text": "#52",
+        "href": "https://www.maxpreps.com/wv/dma/charleston-huntington/basketball/girls/rankings/1/?dmaid=ba44947a-3ccd-427f-9bcc-126ecf02894a"
+       },
+       "N/A"
+      ]
+     ]
     },
     {
      "date": "2027-02-06T00:00:00Z",
@@ -1721,7 +2584,38 @@
       "c": "cbcd9004-d193-4e59-877f-e57ca9e14116",
       "s": "e3e91f97-0b3e-4627-9b25-52d957e3aad5"
      },
-     "where": "Charleston, WV"
+     "where": "Charleston, WV",
+     "pairs": [
+      [
+       "Class",
+       "AA",
+       "AA"
+      ],
+      [
+       "Class rank",
+       {
+        "text": "#8",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/26-27/class/class-aa/rankings/1/?statedivisionid=d1c65f64-660e-4228-988d-2f62fd0f0ada"
+       },
+       "N/A"
+      ],
+      [
+       "State rank",
+       {
+        "text": "#34",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
+       },
+       "N/A"
+      ],
+      [
+       "Area rank",
+       {
+        "text": "#52",
+        "href": "https://www.maxpreps.com/wv/dma/charleston-huntington/basketball/girls/rankings/1/?dmaid=ba44947a-3ccd-427f-9bcc-126ecf02894a"
+       },
+       "N/A"
+      ]
+     ]
     },
     {
      "date": "2027-02-11T00:00:00Z",
@@ -1748,7 +2642,38 @@
       "c": "b6889452-abfc-459f-99f1-6be174938840",
       "s": "e3e91f97-0b3e-4627-9b25-52d957e3aad5"
      },
-     "where": "Charleston, WV"
+     "where": "Charleston, WV",
+     "pairs": [
+      [
+       "Class",
+       "AA",
+       "AA"
+      ],
+      [
+       "Class rank",
+       {
+        "text": "#8",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/26-27/class/class-aa/rankings/1/?statedivisionid=d1c65f64-660e-4228-988d-2f62fd0f0ada"
+       },
+       "N/A"
+      ],
+      [
+       "State rank",
+       {
+        "text": "#34",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
+       },
+       "N/A"
+      ],
+      [
+       "Area rank",
+       {
+        "text": "#52",
+        "href": "https://www.maxpreps.com/wv/dma/charleston-huntington/basketball/girls/rankings/1/?dmaid=ba44947a-3ccd-427f-9bcc-126ecf02894a"
+       },
+       "N/A"
+      ]
+     ]
     },
     {
      "date": "2027-02-13T19:00:00Z",
@@ -1775,7 +2700,47 @@
       "c": "63c692d2-2867-4982-8b6f-37c93cfb0db4",
       "s": "e3e91f97-0b3e-4627-9b25-52d957e3aad5"
      },
-     "where": "Charleston, WV"
+     "where": "Charleston, WV",
+     "pairs": [
+      [
+       "Class",
+       "AA",
+       "AAA"
+      ],
+      [
+       "Class rank",
+       {
+        "text": "#8",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/26-27/class/class-aa/rankings/1/?statedivisionid=d1c65f64-660e-4228-988d-2f62fd0f0ada"
+       },
+       {
+        "text": "#11",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/26-27/class/class-aaa/rankings/1/?statedivisionid=4627f2ed-2ea4-4c2f-b154-a2b41dd78c67"
+       }
+      ],
+      [
+       "State rank",
+       {
+        "text": "#34",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
+       },
+       {
+        "text": "#36",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
+       }
+      ],
+      [
+       "Area rank",
+       {
+        "text": "#52",
+        "href": "https://www.maxpreps.com/wv/dma/charleston-huntington/basketball/girls/rankings/1/?dmaid=ba44947a-3ccd-427f-9bcc-126ecf02894a"
+       },
+       {
+        "text": "#54",
+        "href": "https://www.maxpreps.com/wv/dma/charleston-huntington/basketball/girls/rankings/1/?dmaid=ba44947a-3ccd-427f-9bcc-126ecf02894a"
+       }
+      ]
+     ]
     }
    ]
   },
