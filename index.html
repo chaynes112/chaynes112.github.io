@@ -286,8 +286,11 @@
   .games .team-logo { display: block; width: 100%; height: auto; filter: drop-shadow(0 4px 10px rgba(0,0,0,.45)); }
   /* Cartoon Mountaineer with the WVU cards, Sissonville Indian with the Sissonville cards: on narrow screens each stands
      under its own section; on wide ones one at a time stands on the mountains -- whichever section is on screen */
-  .mascot { display: flex; width: 120px; margin: 2rem auto 0; pointer-events: none; }
+  .mascot { position: relative; display: flex; width: 120px; margin: 2rem auto 0; pointer-events: none; }
   .mascot[hidden], .mascot svg.off { display: none; }
+  /* the weapon a mascot drops when the UFO's beam takes him (see dropWeapon), lying on the ground where he stood */
+  .mascot svg.dropped { position: absolute; pointer-events: none; }
+  .mascot svg.off + svg.dropped { display: none; }
   .mascot svg { display: block; flex: 1 1 0; min-width: 0; height: auto; overflow: visible; }
   /* wide screens: centered in the empty strip between the left edge of the screen and the 1280px game cards,
      shrinking to fit when that strip is narrower than 290px */
@@ -500,7 +503,7 @@
           <path d="M110 116 Q124 120 125 108" stroke="#7b4a22" stroke-width="4" fill="none"/>
           <path d="M58 128 l-7 2 M60 136 l-6 4 M65 143 l-4 5 M116 120 l0 6 M121 119 l2 6 M126 115 l4 5" stroke="#141414" stroke-width="3.4"/>
           <path d="M58 128 l-7 2 M60 136 l-6 4 M65 143 l-4 5 M116 120 l0 6 M121 119 l2 6 M126 115 l4 5" stroke="#d29a5c" stroke-width="1.6"/>
-          <g transform="translate(50 182) rotate(-50)">
+          <g class="gun" transform="translate(50 182) rotate(-50)">
             <path d="M0 -7 L10 -9 L44 -4 L58 -3 L58 4 L44 4 Q28 6 10 10 L0 9 Z" fill="#7a4520" stroke="#141414" stroke-width="1.4"/>
             <path d="M8 -6 L42 -2" stroke="#a7653a" stroke-width="1.4"/>
             <rect x="-2" y="-9" width="3" height="19" rx="1" fill="#c9a25f" stroke="#141414" stroke-width=".8"/>
@@ -800,8 +803,10 @@
         <circle cx="130.6" cy="51.6" r="1.1" fill="#c8102e" stroke="#141414" stroke-width=".6"/>
         <circle cx="125" cy="63" r="1.2" fill="#ffffff" stroke="#141414" stroke-width=".6"/>
         <!-- right fist drawn over the lance so he grips it -->
+        <g class="fist">
         <path d="M113 93 Q113 88 120 88 Q129 89 129 97 Q129 106 120 106 Q113 105 113 98 Z" fill="#e0a07c" stroke="#141414" stroke-width="2"/>
         <path d="M116 93 l8 1 M116 98 l8 1" stroke="#9c5638" stroke-width="1.2"/>
+        </g>
         </g>
         <!-- head: ears, square-jawed, weathered face -->
         <circle cx="55" cy="74" r="5" fill="#e0a07c" stroke="#141414" stroke-width="2"/>
@@ -1388,6 +1393,53 @@
     }
     return best;
   };
+  // When the beam takes a mascot he drops his weapon: it falls, tipping over, and lies on the ground where he stood (until the
+  // page is reloaded). Painted mascots (wide screens) switch to a picture of him with empty hands, and the weapon is its own
+  // picture cut from the same frame; the cartoons hide their rifle or lance (the fists stay) and drop a copy of it.
+  // For each: the weapon's middle and how far it turns to lie flat (view box units, degrees), and where the ground is.
+  const WEAPONS = {
+    mtPaint: { empty: 'img/mt-coonskin-empty.webp', pic: 'img/mt-rifle.webp', c: [70.5, 80.3], turn: 50, ground: 216 },
+    inPaint: { empty: 'img/indian-chief-empty.webp', pic: 'img/indian-spear.webp', c: [120, 90.9], turn: 82, ground: 230 },
+    mt: { c: [118, 101], turn: 50, ground: 208 },
+    in: { c: [121, 104], turn: 90, ground: 208 },
+  };
+  const SVGNS = 'http://www.w3.org/2000/svg';
+  const weaponOf = fig => WEAPONS[(fig.classList.contains('indian') ? 'in' : 'mt') + (fig.classList.contains('paint') ? 'Paint' : '')];
+  function dropWeapon(fig) {
+    const w = weaponOf(fig), box = fig.closest('.mascot');
+    const ov = document.createElementNS(SVGNS, 'svg');
+    ov.setAttribute('viewBox', fig.getAttribute('viewBox')); ov.setAttribute('class', 'dropped'); ov.setAttribute('aria-hidden', 'true');
+    ov.dataset.gone = '1';   // never picked as a mascot (shownMascot)
+    const fall = document.createElementNS(SVGNS, 'g'), hold = document.createElementNS(SVGNS, 'g');
+    let src, copy;
+    if (w.pic) {   // painted: the weapon picture where his was, and him with empty hands
+      src = fig.querySelector('.painted'); copy = src.cloneNode(); copy.removeAttribute('class'); copy.setAttribute('href', w.pic);
+      src.setAttribute('href', w.empty);
+    } else {       // cartoon: a copy of the rifle or lance, the fist left behind
+      src = fig.querySelector('.gun') || fig.querySelector('.spear'); copy = src.cloneNode(true); copy.removeAttribute('class');
+      const fist = copy.querySelector('.fist'); if (fist) fist.remove();
+      for (const el of src.classList.contains('gun') ? [src] : src.children) if (!el.classList.contains('fist')) el.style.visibility = 'hidden';
+    }
+    // the copy keeps whatever its parents are doing right now (the bob, the rifle's sway), so it starts exactly where his was
+    const m = fig.getScreenCTM().inverse().multiply(src.parentNode.getScreenCTM());
+    hold.setAttribute('transform', `matrix(${m.a} ${m.b} ${m.c} ${m.d} ${m.e} ${m.f})`);
+    hold.append(copy); fall.append(hold); ov.append(fall);
+    const put = () => {
+      if (fig.nextElementSibling !== ov) fig.after(ov);
+      const r = fig.getBoundingClientRect(), b = box.getBoundingClientRect();
+      Object.assign(ov.style, { left: r.left - b.left + 'px', top: r.top - b.top + 'px', width: r.width + 'px', height: r.height + 'px' });
+    };
+    put(); addEventListener('resize', put);
+    // it slips down, turning to lie flat and shrinking a little (lying back from his feet), lands with a small bounce
+    const [cx, cy] = w.c, end = (dy, r) => `translate(${80 - cx}px, ${w.ground - cy + dy}px) rotate(${r}deg) scale(.62)`;
+    Object.assign(fall.style, { transformBox: 'view-box', transformOrigin: `${cx}px ${cy}px` });
+    fall.animate([
+      { transform: 'translate(0px, 0px) rotate(0deg) scale(1)', easing: 'ease-in' },
+      { transform: end(0, w.turn), offset: 0.75, easing: 'ease-out' },
+      { transform: end(-5, w.turn - 4), offset: 0.87, easing: 'ease-in' },
+      { transform: end(0, w.turn) },
+    ], { duration: 650, fill: 'forwards' });
+  }
   function abduct(fig) {
     // Offsets are real times (no easing over the whole trip), so the beam below lines up with the hover. The trips in and out
     // are each one smooth curve, sampled into many small steps, so the saucer never stops or jerks partway; only the hover bob
@@ -1428,6 +1480,10 @@
     ], { duration: ABDUCT_MS }).onfinish = () => { beam.hidden = true; };
     // its sound: on with the beam (38%) until it's gone (74%); he rises from 43% to 70%
     const S = ABDUCT_MS / 1000;
+    // he drops his weapon just after the beam hits him (39%); the painted pictures for that are fetched now
+    const wp = weaponOf(fig);
+    if (wp.pic) [wp.empty, wp.pic].forEach(u => { new Image().src = u; });
+    setTimeout(() => dropWeapon(fig), 0.39 * ABDUCT_MS);
     beamSound(0.38 * S, 0.36 * S, 0.05 * S, 0.27 * S, cx);
     // the mascot floats up the beam, turning and shrinking, into the saucer (43% to 70%); his box drops under the UFO meanwhile
     const mover = fig, box = fig.closest('.mascot'), dx = cx - mx, dy = under - 8 - my;
