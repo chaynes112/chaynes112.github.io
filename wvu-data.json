@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-20T22:50:10Z",
+ "updated": "2026-12-21T02:40:32Z",
  "manual": {
   "Rifle": [
    {
@@ -827,55 +827,6 @@
   "Boys Basketball": {
    "record": "2-3",
    "games": [
-    {
-     "date": "2026-12-20T00:30:00Z",
-     "prefix": "at",
-     "us": {
-      "name": "Sissonville",
-      "nick": "Indians",
-      "logo": "sissonville-logo.png",
-      "record": "2-3"
-     },
-     "them": {
-      "name": "Cabell Midland",
-      "nick": "Knights",
-      "logo": "https://image.maxpreps.io/school-mascot/b/5/5/b55ac616-005d-4993-a63d-f0424ecbbc50.gif?version=636734778600000000&width=256&height=256",
-      "knockout": true
-     },
-     "rows": [
-      [
-       "Venue",
-       "Cabell Midland Christmas Classic"
-      ]
-     ],
-     "mp": {
-      "c": "0e11be6c-988f-4335-b99b-d3c370dd51de",
-      "s": "a5dadf08-21fb-4889-bd84-1d0c6816e29a"
-     },
-     "where": "Ona, WV",
-     "final": {
-      "us": 30,
-      "them": 73
-     },
-     "pairs": [
-      [
-       "Class",
-       "AA",
-       "AAAA"
-      ],
-      [
-       "Class rank",
-       "*N/A",
-       "*N/A"
-      ],
-      [
-       "State rank",
-       "*N/A",
-       "*N/A"
-      ]
-     ],
-     "footnote": "*Ranks require a minimum of 5 games played"
-    },
     {
      "date": "2026-12-23T00:00:00Z",
      "prefix": "at",
