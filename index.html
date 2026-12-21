@@ -339,19 +339,19 @@
   #egg:focus { outline: none; }
   /* Bigger hidden target for fingers on touch screens (still centered on the star) */
   @media (pointer: coarse) { #egg { left: calc(90vw - 26px); top: calc(12vh - 26px); width: 52px; height: 52px; } }
-  #ufo { position: fixed; z-index: 1; left: 0; top: 0; width: 130px; pointer-events: none; will-change: transform;
+  #ufo { position: fixed; z-index: 1; left: 0; top: 0; width: 195px; pointer-events: none; will-change: transform;
          filter: drop-shadow(0 0 12px rgba(120, 255, 200, .55)); }
-  /* the saucer picture, 195 px wide, centered on the 130x64 box the flight paths are worked out for, its underside at y 48
+  /* the saucer picture, 292.5 px wide, centered on the 195x96 box the flight paths are worked out for, its underside at y 72
      (where the beam starts). The picture has its lights dimmed; two sets of lit lights on top blink in turn. */
-  #ufo { height: 64px; }
-  #ufo .saucer { position: absolute; left: -32.5px; top: 3.3px; width: 195px; }
+  #ufo { height: 96px; }
+  #ufo .saucer { position: absolute; left: -48.75px; top: 4.95px; width: 292.5px; }
   #ufo .saucer img { display: block; width: 100%; height: auto; }
   #ufo .saucer .lights { position: absolute; left: 0; top: 0; animation: ufo-blink .6s steps(2, jump-none) infinite; }
   #ufo .saucer .lights.b { animation-delay: -.3s; }   /* half a beat ahead, so the two sets alternate from the start */
   @keyframes ufo-blink { from { opacity: 1; } to { opacity: .1; } }
   /* the tractor beam on every third UFO trip: a cone of green light from under the saucer down past the mascot's feet */
   #beam { position: fixed; z-index: 1; pointer-events: none; transform-origin: top center;
-          clip-path: polygon(calc(50% - 22px) 0, calc(50% + 22px) 0, 100% 100%, 0 100%);
+          clip-path: polygon(calc(50% - 33px) 0, calc(50% + 33px) 0, 100% 100%, 0 100%);
           background: linear-gradient(rgba(125, 255, 200, .6), rgba(125, 255, 200, .18));
           filter: drop-shadow(0 0 10px rgba(120, 255, 200, .8)); }
   /* Moon fly-by (click the moon): the picture covers just the strip around the moon, placed by script to line up with the
@@ -1284,8 +1284,10 @@
   try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* not supported */ }
 
   // Deep rumble flyby, synthesized (no sound file): a heavy low rumble that swells as the saucer gets close and fades as it
-  // goes, with an engine drone that drops in pitch as it passes, panned right to left so it follows the saucer across the screen
-  function ufoSound(ms = UFO_MS) {
+  // goes, with an engine drone that drops in pitch as it passes, panned right to left so it follows the saucer across the screen.
+  // On an abduction trip (hoverPan = where the mascot is, -1 left to 1 right) it follows that trip instead: loud as it swoops in
+  // (0-36%), a steady lower hum while it hovers and beams (36-80%), and a rising roar as it speeds off (80-100%).
+  function ufoSound(ms = UFO_MS, hoverPan = null) {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
     audio = audio || new AC();
@@ -1293,25 +1295,42 @@
     const t = audio.currentTime, dur = ms / 1000;
     const out = audio.createGain();
     out.gain.setValueAtTime(0.0001, t);
-    out.gain.exponentialRampToValueAtTime(0.6, t + 0.5);
+    out.gain.exponentialRampToValueAtTime(0.6, t + (hoverPan === null ? 0.5 : 0.15));
     out.gain.setValueAtTime(0.6, t + dur - 0.3);   // short fade at the end, so "3D!" comes right on its tail
     out.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     const pan = audio.createStereoPanner ? audio.createStereoPanner() : null;
-    if (pan) { pan.pan.setValueAtTime(0.8, t); pan.pan.linearRampToValueAtTime(-0.9, t + dur); out.connect(pan).connect(audio.destination); }
+    if (pan) {
+      pan.pan.setValueAtTime(0.8, t);
+      if (hoverPan !== null) { pan.pan.linearRampToValueAtTime(hoverPan, t + dur * 0.36); pan.pan.setValueAtTime(hoverPan, t + dur * 0.8); }
+      pan.pan.linearRampToValueAtTime(-0.9, t + dur); out.connect(pan).connect(audio.destination);
+    }
     else out.connect(audio.destination);
     // the rumble: white noise through a low filter that opens up to the middle of the trip and closes again, loudest in the middle
     const buf = audio.createBuffer(1, Math.ceil(audio.sampleRate * (dur + 0.1)), audio.sampleRate), d = buf.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     const air = audio.createBufferSource(); air.buffer = buf;
     const lp = audio.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 1;
-    lp.frequency.setValueAtTime(120, t); lp.frequency.exponentialRampToValueAtTime(600, t + dur * 0.5); lp.frequency.exponentialRampToValueAtTime(110, t + dur);
     const ag = audio.createGain();
-    ag.gain.setValueAtTime(0.3, t); ag.gain.linearRampToValueAtTime(1, t + dur * 0.5); ag.gain.linearRampToValueAtTime(0.3, t + dur);
+    if (hoverPan === null) {
+      lp.frequency.setValueAtTime(120, t); lp.frequency.exponentialRampToValueAtTime(600, t + dur * 0.5); lp.frequency.exponentialRampToValueAtTime(110, t + dur);
+      ag.gain.setValueAtTime(0.3, t); ag.gain.linearRampToValueAtTime(1, t + dur * 0.5); ag.gain.linearRampToValueAtTime(0.3, t + dur);
+    } else {
+      // [share of the trip, filter Hz, loudness]: swoop in, settle, hover, roar off
+      [[0, 300, 0.75], [0.22, 650, 1], [0.36, 260, 0.5], [0.8, 260, 0.5], [0.93, 750, 1], [1, 450, 0.8]].forEach(([u, f, g], i) => {
+        if (i) { lp.frequency.exponentialRampToValueAtTime(f, t + dur * u); ag.gain.linearRampToValueAtTime(g, t + dur * u); }
+        else { lp.frequency.setValueAtTime(f, t); ag.gain.setValueAtTime(g, t); }
+      });
+    }
     air.connect(lp).connect(ag).connect(out);
     // the engine: a low buzzing drone that drops as it passes (the Doppler shift)
     const e = audio.createOscillator(), el = audio.createBiquadFilter(), eg = audio.createGain();
     e.type = 'sawtooth'; el.type = 'lowpass'; el.frequency.value = 180; eg.gain.value = 0.35;
-    e.frequency.setValueAtTime(58, t); e.frequency.setValueAtTime(58, t + dur * 0.42); e.frequency.exponentialRampToValueAtTime(46, t + dur * 0.62);
+    if (hoverPan === null) {
+      e.frequency.setValueAtTime(58, t); e.frequency.setValueAtTime(58, t + dur * 0.42); e.frequency.exponentialRampToValueAtTime(46, t + dur * 0.62);
+    } else {   // winds down as it stops to hover, winds up as it takes off
+      e.frequency.setValueAtTime(60, t); e.frequency.setValueAtTime(60, t + dur * 0.24); e.frequency.exponentialRampToValueAtTime(50, t + dur * 0.36);
+      e.frequency.setValueAtTime(50, t + dur * 0.8); e.frequency.exponentialRampToValueAtTime(68, t + dur * 0.95);
+    }
     e.connect(el).connect(eg).connect(out);
     [air, e].forEach(o => { o.start(t); o.stop(t + dur + 0.05); });
   }
@@ -1380,10 +1399,10 @@
       return at(v * v * a[0] + 2 * v * u * c[0] + u * u * b[0], v * v * a[1] + 2 * v * u * c[1] + u * u * b[1], sc(u), rot(u), o0 + (o1 - o0) * i / 24, 'linear');
     });
     const smooth = u => u * u * (3 - 2 * u), speedUp = u => u * u;
-    const w = innerWidth, sx = w * 0.9 - 65, sy = innerHeight * 0.12 - 32;
+    const w = innerWidth, sx = w * 0.9 - 97.5, sy = innerHeight * 0.12 - 48;
     const m = fig.getBoundingClientRect(), mx = m.left + m.width / 2, my = m.top + m.height / 2;
-    const ux = Math.min(Math.max(mx - 65, 0), w - 130), uy = Math.max(10, m.top - Math.max(160, m.height * 1.3));   // hover spot (UFO's top left)
-    const cx = ux + 65, under = uy + 44;   // middle of the saucer's underside
+    const ux = Math.min(Math.max(mx - 97.5, 0), w - 195), uy = Math.max(10, m.top - Math.max(160, m.height * 1.3) - 22);   // hover spot (UFO's top left)
+    const cx = ux + 97.5, under = uy + 66;   // middle of the saucer's underside
     ufo.animate([
       // out of the star, growing, in an arc over to the hover spot, slowing to a stop there
       ...curve([sx, sy], [(sx + ux) / 2, Math.min(sy, uy) - 80], [ux, uy], 0, 0.36, smooth,
@@ -1398,7 +1417,7 @@
     // the saucer and beam go in front of the game cards for this trip, since the mascot may be standing over one (phones)
     ufo.style.zIndex = beam.style.zIndex = '3';
     // the beam: on at 38%, once the saucer has stopped (36%), and off by 74%, before it leaves (80%)
-    const bw = Math.max(70, m.width * 1.5);
+    const bw = Math.max(105, m.width * 1.5);
     Object.assign(beam.style, { left: cx - bw / 2 + 'px', top: under + 'px', width: bw + 'px', height: Math.max(20, m.bottom + 8 - under) + 'px' });
     beam.hidden = false;
     beam.animate([
@@ -1433,10 +1452,11 @@
     const third = ++trips === 3, fig = third ? shownMascot() : null;
     if (third) trips = 0;
     const ms = fig ? ABDUCT_MS : UFO_MS;
-    ufoSound(ms);
+    const fr = fig && fig.getBoundingClientRect();
+    ufoSound(ms, fig ? Math.max(-0.8, Math.min(0.8, (fr.left + fr.width / 2) / innerWidth * 2 - 1)) : null);
     if (fig) setTimeout(() => playClip('threed'), ms - 150);   // "3D!" (sound only) as the warble fades out, no gap -- only when he's taken
     if (fig) { abduct(fig); return; }
-    const w = innerWidth, sx = w * 0.9 - 65, sy = innerHeight * 0.12 - 32, y = innerHeight * 0.2;
+    const w = innerWidth, sx = w * 0.9 - 97.5, sy = innerHeight * 0.12 - 48, y = innerHeight * 0.2;
     const at = (px, py, s, r) => ({ transform: `translate(${px}px, ${py}px) scale(${s}) rotate(${r}deg)` });
     ufo.animate([
       at(sx, sy, 0.05, 0),
@@ -1444,7 +1464,7 @@
       at(w * 0.62, y - 30, 1, 8),
       at(w * 0.4, y + 25, 1, -6),
       at(w * 0.18, y - 20, 1, 8),
-      at(-220, y - 70, 1, -14),
+      at(-330, y - 70, 1, -14),
     ], { duration: UFO_MS, easing: 'ease-in-out' }).onfinish = () => { ufo.hidden = true; flying = false; };
   });
 
