@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-21T09:40:55Z",
+ "updated": "2026-12-21T19:28:03Z",
  "manual": {
   "Rifle": [
    {
@@ -1751,12 +1751,18 @@
       ],
       [
        "Class rank",
-       "*N/A",
+       {
+        "text": "#17",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/26-27/class/class-aa/rankings/1/?statedivisionid=d1c65f64-660e-4228-988d-2f62fd0f0ada"
+       },
        "*N/A"
       ],
       [
        "State rank",
-       "*N/A",
+       {
+        "text": "#64",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
+       },
        "*N/A"
       ]
      ],
@@ -1797,16 +1803,27 @@
       ],
       [
        "Class rank",
-       "*N/A",
-       "*N/A"
+       {
+        "text": "#17",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/26-27/class/class-aa/rankings/1/?statedivisionid=d1c65f64-660e-4228-988d-2f62fd0f0ada"
+       },
+       {
+        "text": "#23",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/26-27/class/class-aaa/rankings/1/?statedivisionid=4627f2ed-2ea4-4c2f-b154-a2b41dd78c67"
+       }
       ],
       [
        "State rank",
-       "*N/A",
-       "*N/A"
+       {
+        "text": "#64",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
+       },
+       {
+        "text": "#76",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
+       }
       ]
-     ],
-     "footnote": "*Ranks require a minimum of 5 games played"
+     ]
     },
     {
      "date": "2027-01-02T19:00:00Z",
@@ -1842,12 +1859,18 @@
       ],
       [
        "Class rank",
-       "*N/A",
+       {
+        "text": "#17",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/26-27/class/class-aa/rankings/1/?statedivisionid=d1c65f64-660e-4228-988d-2f62fd0f0ada"
+       },
        "*N/A"
       ],
       [
        "State rank",
-       "*N/A",
+       {
+        "text": "#64",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
+       },
        "*N/A"
       ]
      ],
@@ -1887,16 +1910,27 @@
       ],
       [
        "Class rank",
-       "*N/A",
-       "*N/A"
+       {
+        "text": "#17",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/26-27/class/class-aa/rankings/1/?statedivisionid=d1c65f64-660e-4228-988d-2f62fd0f0ada"
+       },
+       {
+        "text": "#18",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/26-27/class/class-aaa/rankings/1/?statedivisionid=4627f2ed-2ea4-4c2f-b154-a2b41dd78c67"
+       }
       ],
       [
        "State rank",
-       "*N/A",
-       "*N/A"
+       {
+        "text": "#64",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
+       },
+       {
+        "text": "#62",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
+       }
       ]
-     ],
-     "footnote": "*Ranks require a minimum of 5 games played"
+     ]
     },
     {
      "date": "2027-01-08T00:00:00Z",
@@ -1932,12 +1966,18 @@
       ],
       [
        "Class rank",
-       "*N/A",
+       {
+        "text": "#17",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/26-27/class/class-aa/rankings/1/?statedivisionid=d1c65f64-660e-4228-988d-2f62fd0f0ada"
+       },
        "*N/A"
       ],
       [
        "State rank",
-       "*N/A",
+       {
+        "text": "#64",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
+       },
        "*N/A"
       ]
      ],
@@ -1977,16 +2017,27 @@
       ],
       [
        "Class rank",
-       "*N/A",
-       "*N/A"
+       {
+        "text": "#17",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/26-27/class/class-aa/rankings/1/?statedivisionid=d1c65f64-660e-4228-988d-2f62fd0f0ada"
+       },
+       {
+        "text": "#21",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/26-27/class/class-aaa/rankings/1/?statedivisionid=4627f2ed-2ea4-4c2f-b154-a2b41dd78c67"
+       }
       ],
       [
        "State rank",
-       "*N/A",
-       "*N/A"
+       {
+        "text": "#64",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
+       },
+       {
+        "text": "#69",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
+       }
       ]
-     ],
-     "footnote": "*Ranks require a minimum of 5 games played"
+     ]
     },
     {
      "date": "2027-01-15T00:00:00Z",
@@ -2022,16 +2073,27 @@
       ],
       [
        "Class rank",
-       "*N/A",
-       "*N/A"
+       {
+        "text": "#17",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/26-27/class/class-aa/rankings/1/?statedivisionid=d1c65f64-660e-4228-988d-2f62fd0f0ada"
+       },
+       {
+        "text": "#14",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/26-27/class/class-aa/rankings/1/?statedivisionid=d1c65f64-660e-4228-988d-2f62fd0f0ada"
+       }
       ],
       [
        "State rank",
-       "*N/A",
-       "*N/A"
+       {
+        "text": "#64",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
+       },
+       {
+        "text": "#49",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
+       }
       ]
-     ],
-     "footnote": "*Ranks require a minimum of 5 games played"
+     ]
     },
     {
      "date": "2027-01-21T00:00:00Z",
@@ -2066,16 +2128,27 @@
       ],
       [
        "Class rank",
-       "*N/A",
-       "*N/A"
+       {
+        "text": "#17",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/26-27/class/class-aa/rankings/1/?statedivisionid=d1c65f64-660e-4228-988d-2f62fd0f0ada"
+       },
+       {
+        "text": "#3",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/26-27/class/class-aaa/rankings/1/?statedivisionid=4627f2ed-2ea4-4c2f-b154-a2b41dd78c67"
+       }
       ],
       [
        "State rank",
-       "*N/A",
-       "*N/A"
+       {
+        "text": "#64",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
+       },
+       {
+        "text": "#25",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
+       }
       ]
-     ],
-     "footnote": "*Ranks require a minimum of 5 games played"
+     ]
     },
     {
      "date": "2027-01-23T22:00:00Z",
@@ -2110,16 +2183,27 @@
       ],
       [
        "Class rank",
-       "*N/A",
-       "*N/A"
+       {
+        "text": "#17",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/26-27/class/class-aa/rankings/1/?statedivisionid=d1c65f64-660e-4228-988d-2f62fd0f0ada"
+       },
+       {
+        "text": "#3",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/26-27/class/class-aa/rankings/1/?statedivisionid=d1c65f64-660e-4228-988d-2f62fd0f0ada"
+       }
       ],
       [
        "State rank",
-       "*N/A",
-       "*N/A"
+       {
+        "text": "#64",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
+       },
+       {
+        "text": "#9",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
+       }
       ]
-     ],
-     "footnote": "*Ranks require a minimum of 5 games played"
+     ]
     },
     {
      "date": "2027-01-26T00:00:00Z",
@@ -2155,16 +2239,27 @@
       ],
       [
        "Class rank",
-       "*N/A",
-       "*N/A"
+       {
+        "text": "#17",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/26-27/class/class-aa/rankings/1/?statedivisionid=d1c65f64-660e-4228-988d-2f62fd0f0ada"
+       },
+       {
+        "text": "#16",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/26-27/class/class-aa/rankings/1/?statedivisionid=d1c65f64-660e-4228-988d-2f62fd0f0ada"
+       }
       ],
       [
        "State rank",
-       "*N/A",
-       "*N/A"
+       {
+        "text": "#64",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
+       },
+       {
+        "text": "#63",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
+       }
       ]
-     ],
-     "footnote": "*Ranks require a minimum of 5 games played"
+     ]
     },
     {
      "date": "2027-01-29T00:00:00Z",
@@ -2200,16 +2295,27 @@
       ],
       [
        "Class rank",
-       "*N/A",
-       "*N/A"
+       {
+        "text": "#17",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/26-27/class/class-aa/rankings/1/?statedivisionid=d1c65f64-660e-4228-988d-2f62fd0f0ada"
+       },
+       {
+        "text": "#11",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/26-27/class/class-aa/rankings/1/?statedivisionid=d1c65f64-660e-4228-988d-2f62fd0f0ada"
+       }
       ],
       [
        "State rank",
-       "*N/A",
-       "*N/A"
+       {
+        "text": "#64",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
+       },
+       {
+        "text": "#45",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
+       }
       ]
-     ],
-     "footnote": "*Ranks require a minimum of 5 games played"
+     ]
     },
     {
      "date": "2027-02-03T00:00:00Z",
@@ -2245,12 +2351,18 @@
       ],
       [
        "Class rank",
-       "*N/A",
+       {
+        "text": "#17",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/26-27/class/class-aa/rankings/1/?statedivisionid=d1c65f64-660e-4228-988d-2f62fd0f0ada"
+       },
        "*N/A"
       ],
       [
        "State rank",
-       "*N/A",
+       {
+        "text": "#64",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
+       },
        "*N/A"
       ]
      ],
@@ -2289,16 +2401,27 @@
       ],
       [
        "Class rank",
-       "*N/A",
-       "*N/A"
+       {
+        "text": "#17",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/26-27/class/class-aa/rankings/1/?statedivisionid=d1c65f64-660e-4228-988d-2f62fd0f0ada"
+       },
+       {
+        "text": "#3",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/26-27/class/class-aa/rankings/1/?statedivisionid=d1c65f64-660e-4228-988d-2f62fd0f0ada"
+       }
       ],
       [
        "State rank",
-       "*N/A",
-       "*N/A"
+       {
+        "text": "#64",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
+       },
+       {
+        "text": "#9",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
+       }
       ]
-     ],
-     "footnote": "*Ranks require a minimum of 5 games played"
+     ]
     },
     {
      "date": "2027-02-11T00:00:00Z",
@@ -2334,16 +2457,27 @@
       ],
       [
        "Class rank",
-       "*N/A",
-       "*N/A"
+       {
+        "text": "#17",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/26-27/class/class-aa/rankings/1/?statedivisionid=d1c65f64-660e-4228-988d-2f62fd0f0ada"
+       },
+       {
+        "text": "#8",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/26-27/class/class-aa/rankings/1/?statedivisionid=d1c65f64-660e-4228-988d-2f62fd0f0ada"
+       }
       ],
       [
        "State rank",
-       "*N/A",
-       "*N/A"
+       {
+        "text": "#64",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
+       },
+       {
+        "text": "#21",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
+       }
       ]
-     ],
-     "footnote": "*Ranks require a minimum of 5 games played"
+     ]
     },
     {
      "date": "2027-02-13T19:00:00Z",
@@ -2379,16 +2513,27 @@
       ],
       [
        "Class rank",
-       "*N/A",
-       "*N/A"
+       {
+        "text": "#17",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/26-27/class/class-aa/rankings/1/?statedivisionid=d1c65f64-660e-4228-988d-2f62fd0f0ada"
+       },
+       {
+        "text": "#21",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/26-27/class/class-aaa/rankings/1/?statedivisionid=4627f2ed-2ea4-4c2f-b154-a2b41dd78c67"
+       }
       ],
       [
        "State rank",
-       "*N/A",
-       "*N/A"
+       {
+        "text": "#64",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
+       },
+       {
+        "text": "#69",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
+       }
       ]
-     ],
-     "footnote": "*Ranks require a minimum of 5 games played"
+     ]
     }
    ]
   },
