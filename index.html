@@ -1396,12 +1396,13 @@
   // When the beam takes a mascot he drops his weapon: it falls, tipping over, and lies on the ground where he stood (until the
   // page is reloaded). Painted mascots (wide screens) switch to a picture of him with empty hands, and the weapon is its own
   // picture cut from the same frame; the cartoons hide their rifle or lance (the fists stay) and drop a copy of it.
-  // For each: the weapon's middle and how far it turns to lie flat (view box units, degrees), and where the ground is.
+  // For each (view box units, degrees): the weapon's middle c, how far it turns to lie flat, and where that middle ends up --
+  // x so the weapon lies centered under him, y so its underside rests on the ground at his feet.
   const WEAPONS = {
-    mtPaint: { empty: 'img/mt-coonskin-empty.webp', pic: 'img/mt-rifle.webp', c: [70.5, 80.3], turn: 50, ground: 216 },
-    inPaint: { empty: 'img/indian-chief-empty.webp', pic: 'img/indian-spear.webp', c: [120, 90.9], turn: 82, ground: 230 },
-    mt: { c: [118, 101], turn: 50, ground: 208 },
-    in: { c: [121, 104], turn: 90, ground: 208 },
+    mtPaint: { empty: 'img/mt-coonskin-empty.webp', pic: 'img/mt-rifle.webp', c: [70.5, 80.3], turn: 50, at: [65.6, 209] },
+    inPaint: { empty: 'img/indian-chief-empty.webp', pic: 'img/indian-spear.webp', c: [120, 90.9], turn: 82, at: [103.8, 218.5] },
+    mt: { c: [118, 101], turn: 50, at: [80, 200] },
+    in: { c: [121, 104], turn: 90, at: [80, 200] },
   };
   const SVGNS = 'http://www.w3.org/2000/svg';
   const weaponOf = fig => WEAPONS[(fig.classList.contains('indian') ? 'in' : 'mt') + (fig.classList.contains('paint') ? 'Paint' : '')];
@@ -1430,11 +1431,11 @@
       Object.assign(ov.style, { left: r.left - b.left + 'px', top: r.top - b.top + 'px', width: r.width + 'px', height: r.height + 'px' });
     };
     put(); addEventListener('resize', put);
-    // it slips down, turning to lie flat and shrinking a little (lying back from his feet), lands with a small bounce
-    const [cx, cy] = w.c, end = (dy, r) => `translate(${80 - cx}px, ${w.ground - cy + dy}px) rotate(${r}deg) scale(.62)`;
+    // it slips down, turning to lie flat (same size as in his hands), lands with a small bounce
+    const [cx, cy] = w.c, end = (dy, r) => `translate(${w.at[0] - cx}px, ${w.at[1] - cy + dy}px) rotate(${r}deg)`;
     Object.assign(fall.style, { transformBox: 'view-box', transformOrigin: `${cx}px ${cy}px` });
     fall.animate([
-      { transform: 'translate(0px, 0px) rotate(0deg) scale(1)', easing: 'ease-in' },
+      { transform: 'translate(0px, 0px) rotate(0deg)', easing: 'ease-in' },
       { transform: end(0, w.turn), offset: 0.75, easing: 'ease-out' },
       { transform: end(-5, w.turn - 4), offset: 0.87, easing: 'ease-in' },
       { transform: end(0, w.turn) },
