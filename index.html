@@ -1219,13 +1219,24 @@
   }
   addEventListener('resize', size); size(); requestAnimationFrame(draw);
 
-  // Easter egg: click the moon and a rider flies past it -- E.T., E.T., then Santa, and around again. The pictures are
+  // Easter egg: click the moon and a rider flies past it, three in turn and around again, by month (see ridesNow). The pictures are
   // trimmed to the strip around the moon (night picture x 207-549, y 20-130 on its 1672x941 canvas) and fade in and out at
   // the ends, so they appear just before the moon and are gone just after it. Placed like the background (cover, centered,
   // top-aligned). Wide screens only: the phone background doesn't show the moon. A click while one is flying is ignored.
   (() => {
     const img = document.getElementById('flyby');
-    const RIDES = [['img/moon-et.webp?v=2', 2667], ['img/moon-et.webp?v=2', 2667], ['img/moon-santa.webp?v=2', 4750]];
+    // each rider: [animated picture, how long it plays in ms]. The witch, Peter Pan and Wendy, and Mary Poppins are still to
+    // come (null): until a picture is added here, that spot keeps the rider it had before (E.T. or Santa)
+    const ET = ['img/moon-et.webp?v=2', 2667], SANTA = ['img/moon-santa.webp?v=2', 4750];
+    const WITCH = null, PETER_PAN = null, POPPINS = null;
+    // October: E.T., E.T., the witch on her broomstick; December: E.T., E.T., Santa; every other month: E.T., Peter Pan and
+    // Wendy, Mary Poppins
+    const ridesNow = () => {
+      const m = new Date().getMonth();
+      if (m === 9) return [ET, ET, WITCH || SANTA];
+      if (m === 11) return [ET, ET, SANTA];
+      return [ET, PETER_PAN || ET, POPPINS || SANTA];
+    };
     const BOX = [207, 20, 342, 110], MOON = [377.5, 73, 46];   // strip x, y, width, height; moon center and radius
     const narrow = matchMedia('(max-aspect-ratio: 4/5)');
     const blobs = {};   // each picture downloaded once; a fresh blob URL restarts the animation
@@ -1242,7 +1253,7 @@
     addEventListener('resize', size);
     async function fly() {
       flying = true;
-      const [src, ms] = RIDES[turn % RIDES.length];
+      let rides = ridesNow(); const [src, ms] = rides[turn % rides.length];
       try {
         const url = URL.createObjectURL(await fetchPic(src));
         turn++;
@@ -1250,7 +1261,7 @@
         await new Promise((ok, bad) => { img.onload = ok; img.onerror = bad; img.src = url; });
         img.hidden = false;
         // the next one starts downloading now, so it's ready by the next click
-        fetchPic(RIDES[turn % RIDES.length][0]).catch(() => {});
+        rides = ridesNow(); fetchPic(rides[turn % rides.length][0]).catch(() => {});
         await new Promise(r => setTimeout(r, ms + 150));
         img.hidden = true; img.removeAttribute('src'); URL.revokeObjectURL(url);
       } catch (e) { img.hidden = true; delete blobs[src]; }
