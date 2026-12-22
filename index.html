@@ -10,10 +10,10 @@
 <link rel="apple-touch-icon" href="wvu-logo.png">
 <link rel="canonical" href="https://chuckhaynes.com/">
 <script>
-  // The painted mascots (wide screens), fetched early. Dec 20 through Dec 30 both wear Santa hats, with empty hands.
+  // The painted mascots (wide screens), fetched early. Dec 20 through Dec 30 both wear Santa hats.
   (function () { const d = new Date();
     window.santaHats = d.getMonth() === 11 && d.getDate() >= 20 && d.getDate() <= 30;
-    window.mascotArt = santaHats ? ['img/mt-santa.webp', 'img/indian-santa.webp'] : ['img/mt-coonskin.webp?v=4', 'img/indian-chief.webp?v=4'];
+    window.mascotArt = santaHats ? ['img/mt-santa-rifle.webp', 'img/indian-santa-spear.webp'] : ['img/mt-coonskin.webp?v=4', 'img/indian-chief.webp?v=4'];
     for (const href of mascotArt) document.head.append(Object.assign(document.createElement('link'), { rel: 'preload', as: 'image', media: '(min-width: 1640px)', href })); })();
 </script>
 <meta property="og:type" content="website">
@@ -1434,8 +1434,8 @@
   // For each (view box units, degrees): the weapon's middle c, how far it turns to lie flat, and where that middle ends up --
   // x so the weapon lies centered under him, y so its underside rests on the ground at his feet.
   const WEAPONS = {
-    mtPaint: { empty: 'img/mt-coonskin-empty.webp', pic: 'img/mt-rifle.webp?v=2', c: [70.5, 80.3], turn: 50, at: [65.6, 209] },
-    inPaint: { empty: 'img/indian-chief-empty.webp', pic: 'img/indian-spear.webp?v=3', c: [120, 90.9], turn: 82, at: [103.8, 218.5] },
+    mtPaint: { empty: santaHats ? 'img/mt-santa.webp' : 'img/mt-coonskin-empty.webp', pic: 'img/mt-rifle.webp?v=2', c: [70.5, 80.3], turn: 50, at: [65.6, 209] },
+    inPaint: { empty: santaHats ? 'img/indian-santa.webp' : 'img/indian-chief-empty.webp', pic: 'img/indian-spear.webp?v=3', c: [120, 90.9], turn: 82, at: [103.8, 218.5] },
     mt: { c: [118, 101], turn: 50, at: [80, 200] },
     in: { c: [121, 104], turn: 90, at: [80, 200] },
   };
@@ -1517,12 +1517,9 @@
     // its sound: on with the beam (38%) until it's gone (74%); he rises from 43% to 70%
     const S = ABDUCT_MS / 1000;
     // he drops his weapon just after the beam hits him (39%); the painted pictures for that are fetched now
-    // (in his Santa hat he isn't holding one)
     const wp = weaponOf(fig);
-    if (!(santaHats && wp.pic)) {
-      if (wp.pic) [wp.empty, wp.pic].forEach(u => { new Image().src = u; });
-      setTimeout(() => dropWeapon(fig), 0.39 * ABDUCT_MS);
-    }
+    if (wp.pic) [wp.empty, wp.pic].forEach(u => { new Image().src = u; });
+    setTimeout(() => dropWeapon(fig), 0.39 * ABDUCT_MS);
     beamSound(0.38 * S, 0.36 * S, 0.05 * S, 0.27 * S, cx);
     // the mascot floats up the beam, turning and shrinking, into the saucer (43% to 70%); his box drops under the UFO meanwhile
     const mover = fig, box = fig.closest('.mascot'), dx = cx - mx, dy = under - 8 - my;
