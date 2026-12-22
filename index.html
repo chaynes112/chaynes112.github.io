@@ -210,6 +210,11 @@
                                     background: center / contain no-repeat; pointer-events: none;
                                     filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .55)); }
   @media (max-width: 480px) { .game .sport[data-ball]::before { top: .8rem; right: 1rem; width: 3.6rem; height: 3.6rem; } }   /* phones: smaller, so it stays clear of the longer lines below */
+  /* on a card showing a win, an invisible round button over the ball plays the win fireworks (added by winBalls) */
+  .game .ball-win { position: absolute; z-index: 1; top: .35rem; right: .5rem; width: 4.2rem; height: 4.2rem; padding: 0; border: 0; border-radius: 50%;
+                    background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .game .ball-win:focus-visible { outline: 2px solid var(--gold); }
+  @media (max-width: 480px) { .game .ball-win { top: .8rem; right: 1rem; width: 3.6rem; height: 3.6rem; } }
   .game .sport[data-ball="football"]::before { background-image: url("img/ball-football.webp"); }
   .game .sport[data-ball="soccer"]::before { background-image: url("img/ball-soccer.webp"); }
   .game .sport[data-ball="basketball"]::before { background-image: url("img/ball-basketball.webp"); }
@@ -1874,8 +1879,33 @@
       if (right > ballLeft) card.classList.add('stack');
     }
   }
+  // A card showing a WVU or Sissonville win: clicking its ball (or rifle's target) plays the win fireworks. A win is a FINAL
+  // with the opponent's score the lower one; for rifle, a FINAL with WVU alone at the top of the team scores.
+  function isWin(card) {
+    if (!card.querySelector('.when .final')) return false;
+    if (card.querySelector('.teams > .team:last-child .team-score.lost')) return true;
+    const [a, b] = [...card.querySelectorAll('.rifle-scores > span')].map(x => ({ team: x.firstChild.textContent, score: parseFloat(x.lastChild.textContent) }));
+    return !!a && a.team === 'WVU' && a.score > 0 && !(b && b.score >= a.score);
+  }
+  let ballShow = false;   // one show at a time from the balls
+  function winBalls() {
+    for (const card of document.querySelectorAll('.game')) {
+      const have = card.querySelector('.ball-win'), want = !!card.querySelector('.sport[data-ball]') && isWin(card);
+      if (have && !want) have.remove();
+      if (have || !want) continue;
+      const b = el('button', 'ball-win');
+      b.type = 'button'; b.setAttribute('aria-label', 'Play the win fireworks');
+      b.addEventListener('click', () => {
+        wakeAudio();   // inside the click, so iOS lets the sound start
+        if (ballShow) return;
+        ballShow = true;
+        fireworks(10000, () => { ballShow = false; });
+      });
+      card.append(b);
+    }
+  }
   let fitQueued = false;
-  const queueFit = () => { if (!fitQueued) { fitQueued = true; requestAnimationFrame(() => { fitQueued = false; fitBalls(); }); } };
+  const queueFit = () => { if (!fitQueued) { fitQueued = true; requestAnimationFrame(() => { fitQueued = false; fitBalls(); winBalls(); }); } };
   new MutationObserver(queueFit).observe(document.querySelector('main'), { childList: true, subtree: true, characterData: true });
   addEventListener('resize', queueFit);
   document.fonts.ready.then(queueFit);
