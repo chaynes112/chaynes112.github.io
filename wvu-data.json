@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-22T11:18:58Z",
+ "updated": "2026-12-22T19:47:47Z",
  "manual": {
   "Rifle": [
    {
@@ -1714,7 +1714,7 @@
    ]
   },
   "Girls Basketball": {
-   "record": "1-5",
+   "record": "2-5",
    "games": [
     {
      "date": "2026-12-21T23:00:00Z",
@@ -1723,14 +1723,13 @@
       "name": "Sissonville",
       "nick": "Indians",
       "logo": "sissonville-logo.png",
-      "record": "1-5"
+      "record": "2-5"
      },
      "them": {
       "name": "Calhoun",
       "nick": "Red Devils",
       "logo": "https://image.maxpreps.io/school-mascot/d/e/c/decbebb4-9bc3-4816-b7b8-57deca0b5eab.gif?version=636706070400000000&width=256&height=256",
-      "knockout": true,
-      "record": "1-3"
+      "knockout": true
      },
      "rows": [
       [
@@ -1743,6 +1742,11 @@
       "s": "e3e91f97-0b3e-4627-9b25-52d957e3aad5"
      },
      "where": "Elizabeth, WV",
+     "final": {
+      "us": 55,
+      "them": 16,
+      "result": "W"
+     },
      "pairs": [
       [
        "Class",
@@ -1775,7 +1779,7 @@
       "name": "Sissonville",
       "nick": "Indians",
       "logo": "sissonville-logo.png",
-      "record": "1-5"
+      "record": "2-5"
      },
      "them": {
       "name": "Wirt County",
@@ -1832,7 +1836,7 @@
       "name": "Sissonville",
       "nick": "Indians",
       "logo": "sissonville-logo.png",
-      "record": "1-5"
+      "record": "2-5"
      },
      "them": {
       "name": "Point Pleasant",
@@ -1883,18 +1887,19 @@
      ]
     },
     {
-     "date": "2027-01-02T19:00:00Z",
+     "date": "2027-01-03T00:00:00Z",
      "prefix": "vs",
      "us": {
       "name": "Sissonville",
       "nick": "Indians",
       "logo": "sissonville-logo.png",
-      "record": "1-5"
+      "record": "2-5"
      },
      "them": {
       "name": "Herbert Hoover",
       "nick": "Huskies",
-      "logo": "herbert-hoover-logo.png"
+      "logo": "herbert-hoover-logo.png",
+      "record": "2-2"
      },
      "rows": [
       [
@@ -1939,7 +1944,7 @@
       "name": "Sissonville",
       "nick": "Indians",
       "logo": "sissonville-logo.png",
-      "record": "1-5"
+      "record": "2-5"
      },
      "them": {
       "name": "Shady Spring",
@@ -1995,7 +2000,7 @@
       "name": "Sissonville",
       "nick": "Indians",
       "logo": "sissonville-logo.png",
-      "record": "1-5"
+      "record": "2-5"
      },
      "them": {
       "name": "Charleston Catholic",
@@ -2046,7 +2051,7 @@
       "name": "Sissonville",
       "nick": "Indians",
       "logo": "sissonville-logo.png",
-      "record": "1-5"
+      "record": "2-5"
      },
      "them": {
       "name": "Lincoln County",
@@ -2102,7 +2107,7 @@
       "name": "Sissonville",
       "nick": "Indians",
       "logo": "sissonville-logo.png",
-      "record": "1-5"
+      "record": "2-5"
      },
      "them": {
       "name": "Scott",
@@ -2158,7 +2163,7 @@
       "name": "Sissonville",
       "nick": "Indians",
       "logo": "sissonville-logo.png",
-      "record": "1-5"
+      "record": "2-5"
      },
      "them": {
       "name": "Ripley",
@@ -2213,7 +2218,7 @@
       "name": "Sissonville",
       "nick": "Indians",
       "logo": "sissonville-logo.png",
-      "record": "1-5"
+      "record": "2-5"
      },
      "them": {
       "name": "Wayne",
@@ -2268,7 +2273,7 @@
       "name": "Sissonville",
       "nick": "Indians",
       "logo": "sissonville-logo.png",
-      "record": "1-5"
+      "record": "2-5"
      },
      "them": {
       "name": "Poca",
@@ -2324,7 +2329,7 @@
       "name": "Sissonville",
       "nick": "Indians",
       "logo": "sissonville-logo.png",
-      "record": "1-5"
+      "record": "2-5"
      },
      "them": {
       "name": "Clay County",
@@ -2380,12 +2385,13 @@
       "name": "Sissonville",
       "nick": "Indians",
       "logo": "sissonville-logo.png",
-      "record": "1-5"
+      "record": "2-5"
      },
      "them": {
       "name": "Herbert Hoover",
       "nick": "Huskies",
-      "logo": "herbert-hoover-logo.png"
+      "logo": "herbert-hoover-logo.png",
+      "record": "2-2"
      },
      "rows": [
       [
@@ -2430,7 +2436,7 @@
       "name": "Sissonville",
       "nick": "Indians",
       "logo": "sissonville-logo.png",
-      "record": "1-5"
+      "record": "2-5"
      },
      "them": {
       "name": "Wayne",
@@ -2485,7 +2491,7 @@
       "name": "Sissonville",
       "nick": "Indians",
       "logo": "sissonville-logo.png",
-      "record": "1-5"
+      "record": "2-5"
      },
      "them": {
       "name": "Buffalo",
@@ -2541,7 +2547,7 @@
       "name": "Sissonville",
       "nick": "Indians",
       "logo": "sissonville-logo.png",
-      "record": "1-5"
+      "record": "2-5"
      },
      "them": {
       "name": "Lincoln County",
