@@ -255,6 +255,7 @@
   @media (prefers-reduced-motion: reduce) { .game .live { animation: none; } }
   .game .final { color: var(--gold); font-weight: 700; }
   .game .pending { font-weight: 700; }
+  .game .delay { color: #ffb000; font-weight: 700; }
   /* a card with a game in progress: yellow border (LIVE NOW itself stays red) */
   .game:has(.live) { --glow: 255, 204, 0; }
   /* a finished game (FINAL), until the card moves on to the next game: green border for a win, red for a loss
@@ -1920,6 +1921,10 @@
   // The game to show: one in progress first; otherwise a game that finished recently (FINAL, kept up until
   // FINAL_HOURS after its start); otherwise the next game. Walks the season list from FINAL_HOURS ago forward.
   const FINAL_HOURS = 15;
+  // an ESPN game held up by weather (soccer, football...): ESPN's status code or text names a delay or suspension;
+  // the exact codes haven't been seen on a WVU game yet
+  const espnDelay = st => !!(st && st.type) && st.type.state !== 'post' &&
+    /delay|suspend|lightning|weather/i.test([st.type.name, st.type.description, st.type.detail, st.type.shortDetail].join(' '));
   // hand-entered games stay on their card just as long (FINAL_HOURS after the start, same as WVU);
   // a multi-day event (through: last day) ends at 6 PM ET on its last day (or 4 hours after its listed time if that's later),
   // and stays up FINAL_HOURS after it ends
@@ -1943,7 +1948,9 @@
   // a rifle-style event that's over: FINAL (blue card, like the ESPN finals), its final team scores stay up with it
   const fieldDone = g => !!g && !!g.liveWindow && Date.now() >= fieldEnd(g);
   // a Sissonville game (MaxPreps) 15 minutes past its start time with no score on MaxPreps yet
-  const notPosted = g => !!g && !!g.mp && !(g._live && g._live.state !== 'pre') && !g.timeTBA && !g.dateTBA && Date.now() >= new Date(g.date).getTime() + 15 * 60e3;
+  // football: MetroNews's status text names a delay (its exact wording for one hasn't been seen yet)
+  const weatherDelay = g => !!g && !!g._live && g._live.src === 'metro' && g._live.state !== 'post' && /delay|weather|lightning|suspend/i.test(g._live.status || '');
+  const notPosted = g => !!g && !!g.mp && !weatherDelay(g) && !(g._live && g._live.state !== 'pre') && !g.timeTBA && !g.dateTBA && Date.now() >= new Date(g.date).getTime() + 15 * 60e3;
   // the score line stays up from 8 AM ET on the first day to 6 PM ET on the last, overnight between match days included,
   // then as final scores for as long as the card shows the event
   const fieldScores = g => {
@@ -2216,9 +2223,14 @@
       const d = new Date(ev.date);
       const state = comp.status && comp.status.type && comp.status.type.state;
       card.dataset.state = state;
+      card._delay = espnDelay(comp.status);
       const day = d.toLocaleDateString('en-US', { timeZone: ET, weekday: 'short', month: 'short', day: 'numeric' });
       let when;
-      if (state === 'in') {
+      if (card._delay) {
+        // WEATHER DELAY in place of LIVE NOW (or of the start time, a delay before the start); the clock text stays for the live refresh
+        card._clock = document.createTextNode(' · ' + (state === 'in' ? comp.status.type.shortDetail : day));
+        when = el('div', 'when'); when.append(el('span', 'delay', 'WEATHER\u00a0DELAY'), card._clock);
+      } else if (state === 'in') {
         // the clock text is kept so the live refresh can update it in place
         card._clock = document.createTextNode(' · ' + comp.status.type.shortDetail);
         when = el('div', 'when'); when.append(el('span', 'live', 'LIVE NOW'), card._clock);
@@ -2582,7 +2594,9 @@
     }
     const when = el('div', 'when');
     // live: LIVE NOW · 2nd Qtr. · place; final: FINAL · day · place (same as the ESPN cards)
-    if (lv) when.append(el('span', lv.state === 'in' ? 'live' : 'final', lv.state === 'in' ? 'LIVE NOW' : 'FINAL'),
+    // WEATHER DELAY (football, from MetroNews): in place of LIVE NOW, or of the start time before kickoff
+    if (weatherDelay(g)) when.append(el('span', 'delay', keep('WEATHER DELAY')), ' · ' + [day, g.where].filter(Boolean).map(keep).join(' · '));
+    else if (lv) when.append(el('span', lv.state === 'in' ? 'live' : 'final', lv.state === 'in' ? 'LIVE NOW' : 'FINAL'),
                         ' · ' + [lv.state === 'in' ? lv.status : day, g.where].filter(Boolean).map(keep).join(' · '));
     // dateTBA: opponent known but no date yet -- 'date' only holds the card up (and sorts it) until the real one is in
     else if (onNow) when.append(el('span', 'live', 'LIVE NOW'), ' · ' + [day, g.where].filter(Boolean).map(keep).join(' · '));
@@ -2946,7 +2960,7 @@
     const m = (sb.events || []).find(e => e.id === card._ev.id);
     if (!m) return;
     const comp = m.competitions[0];
-    if (comp.status.type.state !== 'in') return reloadCard(card);   // just ended: rebuild as FINAL
+    if (comp.status.type.state !== 'in' || espnDelay(comp.status) !== !!card._delay) return reloadCard(card);   // just ended (FINAL), or a delay started or ended
     const wv = comp.competitors.find(isWVU) || comp.competitors[0], opp = comp.competitors.find(c => c !== wv);
     const val = c => typeof c.score === 'object' ? c.score.displayValue : c.score;
     if (card._scores && card._scores.length === 2) { card._scores[0].textContent = val(wv); card._scores[1].textContent = val(opp); }
