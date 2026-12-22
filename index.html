@@ -9,8 +9,13 @@
 <link rel="icon" type="image/png" href="wvu-logo.png">
 <link rel="apple-touch-icon" href="wvu-logo.png">
 <link rel="canonical" href="https://chuckhaynes.com/">
-<link rel="preload" as="image" href="img/mt-coonskin.webp?v=4" media="(min-width: 1640px)">
-<link rel="preload" as="image" href="img/indian-chief.webp?v=4" media="(min-width: 1640px)">
+<script>
+  // The painted mascots (wide screens), fetched early. Dec 20 through Dec 30 both wear Santa hats, with empty hands.
+  (function () { const d = new Date();
+    window.santaHats = d.getMonth() === 11 && d.getDate() >= 20 && d.getDate() <= 30;
+    window.mascotArt = santaHats ? ['img/mt-santa.webp', 'img/indian-santa.webp'] : ['img/mt-coonskin.webp?v=4', 'img/indian-chief.webp?v=4'];
+    for (const href of mascotArt) document.head.append(Object.assign(document.createElement('link'), { rel: 'preload', as: 'image', media: '(min-width: 1640px)', href })); })();
+</script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="chuckhaynes.com">
 <meta property="og:title" content="Let's Go Mountaineers!">
@@ -902,7 +907,7 @@
     window.paintMascots = on => {
       const mt = document.querySelector('.mascot svg:not(.indian)'), ind = document.querySelector('.mascot svg.indian');
       const a = mt.querySelector('.painted'), b = ind.querySelector('.painted');
-      if (on && !a.getAttribute('href')) { a.setAttribute('href', 'img/mt-coonskin.webp?v=4'); b.setAttribute('href', 'img/indian-chief.webp?v=4'); }
+      if (on && !a.getAttribute('href')) { a.setAttribute('href', mascotArt[0]); b.setAttribute('href', mascotArt[1]); }
       mt.classList.toggle('paint', on); ind.classList.toggle('paint', on);
       mt.setAttribute('viewBox', on ? '0 0 161 221.2' : '0 0 160 220');
       ind.setAttribute('viewBox', on ? '0 0 161 235.6' : '0 0 160 220');
@@ -1512,9 +1517,12 @@
     // its sound: on with the beam (38%) until it's gone (74%); he rises from 43% to 70%
     const S = ABDUCT_MS / 1000;
     // he drops his weapon just after the beam hits him (39%); the painted pictures for that are fetched now
+    // (in his Santa hat he isn't holding one)
     const wp = weaponOf(fig);
-    if (wp.pic) [wp.empty, wp.pic].forEach(u => { new Image().src = u; });
-    setTimeout(() => dropWeapon(fig), 0.39 * ABDUCT_MS);
+    if (!(santaHats && wp.pic)) {
+      if (wp.pic) [wp.empty, wp.pic].forEach(u => { new Image().src = u; });
+      setTimeout(() => dropWeapon(fig), 0.39 * ABDUCT_MS);
+    }
     beamSound(0.38 * S, 0.36 * S, 0.05 * S, 0.27 * S, cx);
     // the mascot floats up the beam, turning and shrinking, into the saucer (43% to 70%); his box drops under the UFO meanwhile
     const mover = fig, box = fig.closest('.mascot'), dx = cx - mx, dy = under - 8 - my;
