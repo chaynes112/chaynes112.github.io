@@ -1977,6 +1977,9 @@
   };
   // a rifle-style event that's over: FINAL (blue card, like the ESPN finals), its final team scores stay up with it
   const fieldDone = g => !!g && !!g.liveWindow && Date.now() >= fieldEnd(g);
+  // a finished game's result for our team, 'W', 'L' or 'T' (null until it's final): what MaxPreps says, since a soccer game
+  // decided on penalty kicks has a level score; otherwise (MetroNews) from the scores
+  const finalResult = lv => !lv || lv.state !== 'post' ? null : lv.result || (lv.us > lv.them ? 'W' : lv.us < lv.them ? 'L' : 'T');
   // a Sissonville game (MaxPreps) 15 minutes past its start time with no score on MaxPreps yet
   // football: MetroNews's status text names a delay (its exact wording for one hasn't been seen yet)
   const weatherDelay = g => !!g && !!g._live && g._live.src === 'metro' && g._live.state !== 'post' && /delay|weather|lightning|suspend/i.test(g._live.status || '');
@@ -2600,8 +2603,9 @@
     card._onNow = onNow;
     const scoresUp = !lv && fieldScores(g);
     card._scoresUp = scoresUp;
-    const withScore = (t, mine, theirs) => lv ? { ...t, score: mine, lost: lv.state === 'post' && mine < theirs } : t;
-    const matchup = teamsLine(withScore(g.us, lv && lv.us, lv && lv.them), g.prefix, withScore(g.them, lv && lv.them, lv && lv.us));
+    const withScore = (t, mine, lost) => lv ? { ...t, score: mine, lost } : t;
+    const res = finalResult(lv);
+    const matchup = teamsLine(withScore(g.us, lv && lv.us, res === 'L'), g.prefix, withScore(g.them, lv && lv.them, res === 'W'));
     const fmtDay = x => new Date(x).toLocaleDateString('en-US', { timeZone: ET, weekday: 'short', month: 'short', day: 'numeric' });
     const day = fmtDay(g.date) + (g.through ? ' - ' + fmtDay(g.through) : '');
     const time = g.timeTBA ? 'Time TBA' : d.toLocaleTimeString('en-US', { timeZone: ET, hour: 'numeric', minute: '2-digit' }) + ' ET';
@@ -3234,7 +3238,7 @@
     SVILLE.forEach((s, i) => {
       const x = all[s.label];
       if (!x) return;
-      const games = (Array.isArray(x.games) ? x.games : []).map(g => g.final ? { ...g, _live: { state: 'post', status: 'Final', us: g.final.us, them: g.final.them } } : g);
+      const games = (Array.isArray(x.games) ? x.games : []).map(g => g.final ? { ...g, _live: { state: 'post', status: 'Final', us: g.final.us, them: g.final.them, result: g.final.result } } : g);
       const next = games.find(stillUp);
       const ended = x.ended && x.ended.last ? x.ended : null;
       if (next && (Date.parse(next.date) <= Date.now() + OFFSEASON_DAYS * 86400e3 || !(ended || s.done))) { SVILLE[i] = { label: s.label, games }; return; }
@@ -3249,7 +3253,7 @@
     const teams = c.contest.teams, cf = c.calculatedFields || {};
     const us = teams.find(t => t.teamId === SVILLE_ID), them = teams.find(t => t.teamId !== SVILLE_ID);
     if (!us || !them) return null;
-    if (us.result && us.score != null && them.score != null) return { state: 'post', status: 'Final', us: us.score, them: them.score };
+    if (us.result && us.score != null && them.score != null) return { state: 'post', status: 'Final', us: us.score, them: them.score, result: us.result };
     if (!cf.isLiveGameInProgress) return null;
     const live = t => Number(((cf.teamsCalculated || []).find(x => x.teamId === t.teamId) || {}).currentLiveScore) || 0;
     return { state: 'in', status: [cf.currentLivePeriod, cf.currentLiveTime].filter(Boolean).join(' ') || 'In progress', us: live(us), them: live(them) };
@@ -3262,7 +3266,7 @@
       cards = SVILLE.map(s => { const c = manualCard(s); grid.append(c); return { s, c }; });
       byDate(grid);
       // a win the card is showing (from the job) sets off the fireworks, same as one seen live
-      cards.forEach(x => { const g = currentGame(x.s.games || []); if (g && g.mp && g._live && g._live.state === 'post' && g._live.us > g._live.them) hsWin('sville-' + g.mp.c); });
+      cards.forEach(x => { const g = currentGame(x.s.games || []); if (g && g.mp && finalResult(g._live) === 'W') hsWin('sville-' + g.mp.c); });
       watch();
     });
     const WINDOW_BEFORE = 15 * 60e3, WINDOW_AFTER = FINAL_HOURS * 3600e3;   // keep checking until MetroNews says Final
@@ -3291,7 +3295,7 @@
             const m = mpScore(await getJSON(SVILLE_MP + g.mp.s), g.mp.c);
             if (m) {
               g._live = m;
-              if (m.state === 'post' && m.us > m.them) hsWin('sville-' + g.mp.c);
+              if (finalResult(m) === 'W') hsWin('sville-' + g.mp.c);
               const fresh = manualCard(x.s);
               x.c.replaceWith(fresh);
               x.c = fresh;

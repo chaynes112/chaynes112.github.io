@@ -1063,7 +1063,7 @@ def sville_sport(label, any_season, season=None):
         if c.get('contestTypeName') == 'Playoff':
             g['subtitle'] = playoff_name(t)
         if us.get('result') in ('W', 'L', 'T') and us.get('score') is not None and them.get('score') is not None:
-            g['final'] = {'us': us['score'], 'them': them['score']}
+            g['final'] = {'us': us['score'], 'them': them['score'], 'result': us['result']}   # result: a level score can still be a W or L (soccer penalty kicks)
         elif len(opp_records) < SVILLE_OPP_RECORDS or them['teamId'] in opp_records:
             if them['teamId'] not in opp_records:
                 try:
