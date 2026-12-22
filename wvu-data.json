@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-22T01:52:30Z",
+ "updated": "2026-12-22T09:33:59Z",
  "manual": {
   "Rifle": [
    {
@@ -840,7 +840,7 @@
       "name": "Calvary Baptist Academy",
       "nick": "Patriots",
       "logo": null,
-      "record": "4-2"
+      "record": "5-2"
      },
      "rows": [
       [
@@ -945,7 +945,7 @@
       "name": "Logan",
       "nick": "Wildcats",
       "logo": "logan-logo.png",
-      "record": "3-0"
+      "record": "2-0"
      },
      "rows": [
       [
@@ -1203,7 +1203,7 @@
       "name": "Calvary Baptist Academy",
       "nick": "Patriots",
       "logo": null,
-      "record": "4-2"
+      "record": "5-2"
      },
      "rows": [
       [
@@ -1769,6 +1769,63 @@
      "footnote": "*Ranks require a minimum of 5 games played"
     },
     {
+     "date": "2026-12-23T00:30:00Z",
+     "prefix": "at",
+     "us": {
+      "name": "Sissonville",
+      "nick": "Indians",
+      "logo": "sissonville-logo.png",
+      "record": "1-5"
+     },
+     "them": {
+      "name": "Wirt County",
+      "nick": "Tigers",
+      "logo": "https://image.maxpreps.io/school-mascot/1/d/2/1d21e70a-109d-47fb-9a6b-c6e1ba86949c.gif?version=637661619000000000&width=256&height=256",
+      "knockout": true,
+      "record": "5-1"
+     },
+     "rows": [
+      [
+       "Venue",
+       "Wirt County High School"
+      ]
+     ],
+     "mp": {
+      "c": "19743b1f-30a1-415e-a74c-68507cff4df5",
+      "s": "e3e91f97-0b3e-4627-9b25-52d957e3aad5"
+     },
+     "where": "Elizabeth, WV",
+     "pairs": [
+      [
+       "Class",
+       "AA",
+       "A"
+      ],
+      [
+       "Class rank",
+       {
+        "text": "#17",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/26-27/class/class-aa/rankings/1/?statedivisionid=d1c65f64-660e-4228-988d-2f62fd0f0ada"
+       },
+       {
+        "text": "#5",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/26-27/class/class-a/rankings/1/?statedivisionid=95ed6d98-b6cc-4648-b02f-70d3c0b61a2e"
+       }
+      ],
+      [
+       "State rank",
+       {
+        "text": "#64",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
+       },
+       {
+        "text": "#23",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
+       }
+      ]
+     ]
+    },
+    {
      "date": "2026-12-30T00:00:00Z",
      "prefix": "at",
      "us": {
@@ -1837,8 +1894,7 @@
      "them": {
       "name": "Herbert Hoover",
       "nick": "Huskies",
-      "logo": "herbert-hoover-logo.png",
-      "record": "2-2"
+      "logo": "herbert-hoover-logo.png"
      },
      "rows": [
       [
@@ -2329,8 +2385,7 @@
      "them": {
       "name": "Herbert Hoover",
       "nick": "Huskies",
-      "logo": "herbert-hoover-logo.png",
-      "record": "2-2"
+      "logo": "herbert-hoover-logo.png"
      },
      "rows": [
       [
