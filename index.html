@@ -88,17 +88,18 @@
     #stars { -webkit-mask-image: url("img/stars-mask-mobile.png?v=5"), url("img/stars-cut-mobile.png"); mask-image: url("img/stars-mask-mobile.png?v=5"), url("img/stars-cut-mobile.png"); }
     html:not(.hoops) #stars { -webkit-mask-image: url("img/stars-mask-mobile.png?v=5"), url("img/stars-cut-sv-mobile.png"); mask-image: url("img/stars-mask-mobile.png?v=5"), url("img/stars-cut-sv-mobile.png"); }
   }
-  /* the eye button (top left): hides everything but the background pictures, and back.
-     Faded, not removed, so the page keeps its height: scrolling still swaps in the Sissonville background. */
-  #bare { position: fixed; z-index: 6; left: .75rem; top: calc(.75rem + env(safe-area-inset-top, 0px)); width: 34px; height: 34px;
-          padding: 7px; border: 1px solid rgba(255, 255, 255, .25); border-radius: 50%; background: rgba(0, 10, 28, .45);
-          color: #fff; cursor: pointer; opacity: .45; transition: opacity .2s; }
-  #bare:hover, #bare:focus-visible { opacity: 1; }
-  #bare svg { display: block; width: 100%; height: 100%; }
-  #bare .shut, .bare #bare .open { display: none; }
-  .bare #bare .shut { display: block; }
-  body > *:not(#bg-wvu, #bg-sv, #bg-shade, #bare) { transition: opacity .4s ease; }
-  .bare body > *:not(#bg-wvu, #bg-sv, #bg-shade, #bare, #flyby) { opacity: 0 !important; pointer-events: none !important; }
+  /* the north star (top left, always in the same spot): clicking it hides everything but the background pictures, and back.
+     Faded, not removed, so the page keeps its height: scrolling still swaps in the Sissonville background.
+     #north is the star, behind the cards like the rest of the sky; #bare is the invisible button over it */
+  #north { position: fixed; z-index: 1; left: 0; top: env(safe-area-inset-top, 0px); width: 88px; height: 88px; pointer-events: none; }
+  #north .rays { transform-origin: 50px 50px; animation: north 5s ease-in-out infinite; }
+  @keyframes north { 50% { opacity: .72; transform: scale(.9); } }
+  #bare { position: fixed; z-index: 6; left: 22px; top: calc(22px + env(safe-area-inset-top, 0px)); width: 44px; height: 44px;
+          padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: default; -webkit-tap-highlight-color: transparent; }
+  #bare:focus { outline: none; }
+  #bare:focus-visible { outline: 2px solid rgba(255, 224, 130, .7); }
+  body > *:not(#bg-wvu, #bg-sv, #bg-shade, #bare, #north) { transition: opacity .4s ease; }
+  .bare body > *:not(#bg-wvu, #bg-sv, #bg-shade, #bare, #north, #flyby) { opacity: 0 !important; pointer-events: none !important; }
   main {
     position: relative; z-index: 2;
     min-height: 100%;
@@ -403,10 +404,19 @@
 <div id="bg-shade" aria-hidden="true"></div>
 <canvas id="stars"></canvas>
 <img id="flyby" alt="" aria-hidden="true" hidden>
-<button id="bare" type="button" aria-pressed="false" aria-label="Hide everything but the background" title="Hide everything but the background">
-  <svg class="open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>
-  <svg class="shut" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.9 17.9A10.1 10.1 0 0 1 12 19c-7 0-11-7-11-7a18.5 18.5 0 0 1 5.1-5.9M9.9 5.2A9.1 9.1 0 0 1 12 5c7 0 11 7 11 7a18.5 18.5 0 0 1-2.2 3.2M14.1 14.1a3 3 0 1 1-4.2-4.2"/><path d="M1 1l22 22"/></svg>
-</button>
+<svg id="north" viewBox="0 0 100 100" aria-hidden="true">
+  <defs>
+    <radialGradient id="north-halo"><stop offset="0" stop-color="#ffe9a0" stop-opacity=".75"/><stop offset=".22" stop-color="#ffd866" stop-opacity=".32"/><stop offset=".55" stop-color="#ffc93c" stop-opacity=".09"/><stop offset="1" stop-color="#ffc93c" stop-opacity="0"/></radialGradient>
+    <radialGradient id="north-ray" gradientUnits="userSpaceOnUse" cx="50" cy="50" r="46"><stop offset="0" stop-color="#fffbe6"/><stop offset=".3" stop-color="#ffe58a" stop-opacity=".85"/><stop offset="1" stop-color="#ffd24a" stop-opacity="0"/></radialGradient>
+  </defs>
+  <circle cx="50" cy="50" r="38" fill="url(#north-halo)"/>
+  <g class="rays" fill="url(#north-ray)">
+    <path d="M50 4 51.7 48.3 96 50 51.7 51.7 50 96 48.3 51.7 4 50 48.3 48.3z"/>
+    <path d="M50 26 51.3 48.7 74 50 51.3 51.3 50 74 48.7 51.3 26 50 48.7 48.7z" transform="rotate(45 50 50)" opacity=".7"/>
+  </g>
+  <circle cx="50" cy="50" r="4.6" fill="#ffe27a"/><circle cx="50" cy="50" r="3" fill="#fffdf0"/>
+</svg>
+<button id="bare" type="button" aria-pressed="false" aria-label="Hide everything but the background" title="Hide everything but the background"></button>
 <script>
   document.getElementById('bare').addEventListener('click', e => {
     const on = document.documentElement.classList.toggle('bare'), b = e.currentTarget;
@@ -1122,8 +1132,17 @@
   function size() {
     c.width = innerWidth * devicePixelRatio; c.height = innerHeight * devicePixelRatio;
     mc.width = c.width; mc.height = c.height;
+    // no star lands near the easter-egg star (the one that glows red) or the north star: [x, y, how far to stay away], CSS pixels
+    const b = document.getElementById('bare').getBoundingClientRect();
+    const keep = [[innerWidth * 0.9, innerHeight * 0.12, 50], [b.left + b.width / 2, b.top + b.height / 2, 65]];
+    const spotFor = () => {
+      for (;;) {
+        const X = Math.random() * innerWidth, Y = Math.random() * innerHeight * 0.75;
+        if (keep.every(([kx, ky, far]) => Math.hypot(X - kx, Y - ky) > far)) return { x: X * devicePixelRatio, y: Y * devicePixelRatio };
+      }
+    };
     stars = Array.from({ length: Math.round(innerWidth * innerHeight / 3500) }, () => ({
-      x: Math.random() * c.width, y: Math.random() * c.height * 0.75,
+      ...spotFor(),
       r: (Math.random() * 1.2 + 0.3) * devicePixelRatio, p: Math.random() * Math.PI * 2,
       gold: Math.random() < 0.15
     }));
@@ -1254,8 +1273,8 @@
   (() => {
     const img = document.getElementById('flyby');
     // each rider: [animated picture, how long it plays in ms]
-    const ET = ['img/moon-et.webp?v=4', 2250], SANTA = ['img/moon-santa.webp?v=5', 5417];
-    const WITCH = ['img/moon-witch.webp?v=3', 2542], PETER_PAN = ['img/moon-peter-pan.webp?v=3', 2709], POPPINS = ['img/moon-poppins.webp?v=3', 2333];
+    const ET = ['img/moon-et.webp?v=4', 2250], SANTA = ['img/moon-santa.webp?v=6', 4032];
+    const WITCH = ['img/moon-witch.webp?v=3', 2542], PETER_PAN = ['img/moon-peter-pan.webp?v=4', 2833], POPPINS = ['img/moon-poppins.webp?v=4', 2251];
     // E.T., then Peter Pan and Wendy, then Mary Poppins; in October the third is the witch on her broomstick, in December Santa
     const ridesNow = () => {
       const m = new Date().getMonth();
