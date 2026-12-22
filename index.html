@@ -1251,13 +1251,10 @@
     // each rider: [animated picture, how long it plays in ms]
     const ET = ['img/moon-et.webp?v=3', 2625], SANTA = ['img/moon-santa.webp?v=4', 5750];
     const WITCH = ['img/moon-witch.webp', 2875], PETER_PAN = ['img/moon-peter-pan.webp', 3000], POPPINS = ['img/moon-poppins.webp', 2750];
-    // October: E.T., E.T., the witch on her broomstick; December: E.T., E.T., Santa; every other month: E.T., Peter Pan and
-    // Wendy, Mary Poppins
+    // E.T., then Peter Pan and Wendy, then Mary Poppins; in October the third is the witch on her broomstick, in December Santa
     const ridesNow = () => {
       const m = new Date().getMonth();
-      if (m === 9) return [ET, ET, WITCH];
-      if (m === 11) return [ET, ET, SANTA];
-      return [ET, PETER_PAN, POPPINS];
+      return [ET, PETER_PAN, m === 9 ? WITCH : m === 11 ? SANTA : POPPINS];
     };
     const BOX = [207, 20, 342, 110], MOON = [377.5, 73, 46];   // strip x, y, width, height; moon center and radius
     const narrow = matchMedia('(max-aspect-ratio: 4/5)');
