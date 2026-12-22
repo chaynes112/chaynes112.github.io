@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-22T19:47:47Z",
+ "updated": "2026-12-22T23:47:45Z",
  "manual": {
   "Rifle": [
    {
@@ -1716,62 +1716,6 @@
   "Girls Basketball": {
    "record": "2-5",
    "games": [
-    {
-     "date": "2026-12-21T23:00:00Z",
-     "prefix": "at",
-     "us": {
-      "name": "Sissonville",
-      "nick": "Indians",
-      "logo": "sissonville-logo.png",
-      "record": "2-5"
-     },
-     "them": {
-      "name": "Calhoun",
-      "nick": "Red Devils",
-      "logo": "https://image.maxpreps.io/school-mascot/d/e/c/decbebb4-9bc3-4816-b7b8-57deca0b5eab.gif?version=636706070400000000&width=256&height=256",
-      "knockout": true
-     },
-     "rows": [
-      [
-       "Venue",
-       "Wirt County High School"
-      ]
-     ],
-     "mp": {
-      "c": "bf216a4c-ba19-40f0-8c99-1d3cb2ce27e2",
-      "s": "e3e91f97-0b3e-4627-9b25-52d957e3aad5"
-     },
-     "where": "Elizabeth, WV",
-     "final": {
-      "us": 55,
-      "them": 16,
-      "result": "W"
-     },
-     "pairs": [
-      [
-       "Class",
-       "AA",
-       "A"
-      ],
-      [
-       "Class rank",
-       {
-        "text": "#17",
-        "href": "https://www.maxpreps.com/wv/basketball/girls/26-27/class/class-aa/rankings/1/?statedivisionid=d1c65f64-660e-4228-988d-2f62fd0f0ada"
-       },
-       "*N/A"
-      ],
-      [
-       "State rank",
-       {
-        "text": "#64",
-        "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
-       },
-       "*N/A"
-      ]
-     ],
-     "footnote": "*Ranks require a minimum of 5 games played"
-    },
     {
      "date": "2026-12-23T00:30:00Z",
      "prefix": "at",
