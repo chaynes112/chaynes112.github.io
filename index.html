@@ -44,9 +44,12 @@
        the WVU building (#bg-wvu) and the Sissonville High School building (#bg-sv), transparent above their rooflines;
          they crossfade once the Sissonville cards reach mid-screen (see pickBg)
        the shade (#bg-shade), darkening toward the bottom so the cards read
-     The three pictures share one canvas (1672x941) and one size and position (anchored at the top, so the moon is never cut off), so they line up; phones get the same center strip of each. */
+     The three pictures share one canvas (1672x941) and one size (cover); phones get the same center strip of each. The night sky
+     is anchored at the top, so the moon is never cut off, and the buildings at the bottom, so the curb always sits on the bottom
+     edge; on a screen wider than the picture the buildings ride up a little against the hills. */
   body::before, #bg-wvu, #bg-sv { content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
-                                  background-position: center top; background-size: cover; background-repeat: no-repeat; }
+                                  background-position: center bottom; background-size: cover; background-repeat: no-repeat; }
+  body::before { background-position: center top; }
   body::before { background-color: var(--deep); background-image: url("img/bg-night.jpg"); }
   #bg-wvu { background-image: url("img/bg-wvu-layer.webp?v=2"); }
   #bg-sv { background-image: url("img/bg-sv-layer.webp?v=6"); opacity: 0; }
@@ -69,11 +72,16 @@
   /* the shooting star: on its own canvas just above the night sky and under the building pictures, so the buildings and the
      SHS flag and flagpole are always in front of it (outside basketball season, over the stadium picture, it uses #stars instead) */
   #meteor { position: fixed; inset: 0; z-index: 0; width: 100vw; height: 100vh; pointer-events: none; }
-  /* stars only in the night sky above the tree line, never over the moon or the SHS flagpole and flag (in either view, so nothing
-     changes as the buildings crossfade): a mask cut from the night picture, sized and placed like the background layers */
-  #stars { -webkit-mask: url("img/stars-mask.png?v=4") center top / cover no-repeat; mask: url("img/stars-mask.png?v=4") center top / cover no-repeat; }
+  /* stars only in the night sky above the tree line, never over the moon or a building (either one, so nothing changes as the
+     buildings crossfade): the sky mask, placed like the night picture (top), minus the buildings' outlines, placed like them (bottom) */
+  #stars { -webkit-mask: url("img/stars-mask.png?v=5") center top / cover no-repeat, url("img/stars-cut.png") center bottom / cover no-repeat;
+           -webkit-mask-composite: source-out;
+           mask: url("img/stars-mask.png?v=5") center top / cover no-repeat, url("img/stars-cut.png") center bottom / cover no-repeat;
+           mask-composite: subtract; }
+  html:not(.hoops) #stars { -webkit-mask-image: url("img/stars-mask.png?v=5"), url("img/stars-cut-sv.png"); mask-image: url("img/stars-mask.png?v=5"), url("img/stars-cut-sv.png"); }
   @media (max-aspect-ratio: 4/5) {
-    #stars { -webkit-mask-image: url("img/stars-mask-mobile.png?v=4"); mask-image: url("img/stars-mask-mobile.png?v=4"); }
+    #stars { -webkit-mask-image: url("img/stars-mask-mobile.png?v=5"), url("img/stars-cut-mobile.png"); mask-image: url("img/stars-mask-mobile.png?v=5"), url("img/stars-cut-mobile.png"); }
+    html:not(.hoops) #stars { -webkit-mask-image: url("img/stars-mask-mobile.png?v=5"), url("img/stars-cut-sv-mobile.png"); mask-image: url("img/stars-mask-mobile.png?v=5"), url("img/stars-cut-sv-mobile.png"); }
   }
   /* the eye button (top left): hides everything but the background pictures, and back.
      Faded, not removed, so the page keeps its height: scrolling still swaps in the Sissonville background. */
@@ -1119,12 +1127,14 @@
     };
     img.src = src;
   };
-  alphaOf(phone ? 'img/stars-mask-mobile.png?v=4' : 'img/stars-mask.png?v=4', d => sky = d);
+  alphaOf(phone ? 'img/stars-mask-mobile.png?v=5' : 'img/stars-mask.png?v=5', d => sky = d);
   alphaOf(phone ? 'img/bg-wvu-layer-mobile.webp?v=2' : 'img/bg-wvu-layer.webp?v=2', d => layers.wvu = d);
   alphaOf(phone ? 'img/bg-sv-layer-mobile.webp?v=6' : 'img/bg-sv-layer.webp?v=6', d => layers.sv = d);
-  // a spot (CSS pixels) on a picture placed like the background: cover, centered, top-aligned -> [ix, iy] or null if off it
-  function spot(pic, X, Y) {
-    const sc = Math.max(innerWidth / pic.w, innerHeight / pic.h), ix = Math.floor((X - (innerWidth - pic.w * sc) / 2) / sc), iy = Math.floor(Y / sc);
+  // a spot (CSS pixels) on a picture placed like the background: cover, centered, top-aligned (the sky) or bottom-aligned
+  // (the buildings) -> [ix, iy] or null if off it
+  function spot(pic, X, Y, bottom) {
+    const sc = Math.max(innerWidth / pic.w, innerHeight / pic.h), ix = Math.floor((X - (innerWidth - pic.w * sc) / 2) / sc);
+    const iy = Math.floor((Y - (bottom ? innerHeight - pic.h * sc : 0)) / sc);
     return ix < 0 || ix >= pic.w || iy < 0 || iy >= pic.h ? null : [ix, iy];
   }
   // Is this spot open sky (stars mask)? Above the picture's top edge counts as sky.
@@ -1137,10 +1147,10 @@
   // Flag and flagpole box and the moon on the full 1672x941 picture; the phone pictures are its center strip.
   const FLAG = [1023, 228, 1080, 450], MOON_AT = [377.5, 73, 58];
   function inOpen(pic, X, Y) {
-    const q = spot(pic, X, Y);
-    if (!q) return false;
+    const q = spot(pic, X, Y, true), m = spot(pic, X, Y);   // on the building picture; on the night picture (the moon)
+    if (!q || !m) return false;
     const fx = q[0] + (1672 - pic.w) / 2, fy = q[1];
-    if (Math.hypot(fx - MOON_AT[0], fy - MOON_AT[1]) < MOON_AT[2]) return false;
+    if (Math.hypot(m[0] + (1672 - pic.w) / 2 - MOON_AT[0], m[1] - MOON_AT[1]) < MOON_AT[2]) return false;
     if (pic === layers.sv && fx >= FLAG[0] && fx <= FLAG[2] && fy >= FLAG[1] && fy <= FLAG[3]) return true;
     return pic.a[(q[1] * pic.w + q[0]) * 4 + 3] < 40;
   }
@@ -1410,7 +1420,7 @@
   // x so the weapon lies centered under him, y so its underside rests on the ground at his feet.
   const WEAPONS = {
     mtPaint: { empty: 'img/mt-coonskin-empty.webp', pic: 'img/mt-rifle.webp?v=2', c: [70.5, 80.3], turn: 50, at: [65.6, 209] },
-    inPaint: { empty: 'img/indian-chief-empty.webp', pic: 'img/indian-spear.webp?v=2', c: [120, 90.9], turn: 82, at: [103.8, 218.5] },
+    inPaint: { empty: 'img/indian-chief-empty.webp', pic: 'img/indian-spear.webp?v=3', c: [120, 90.9], turn: 82, at: [103.8, 218.5] },
     mt: { c: [118, 101], turn: 50, at: [80, 200] },
     in: { c: [121, 104], turn: 90, at: [80, 200] },
   };
