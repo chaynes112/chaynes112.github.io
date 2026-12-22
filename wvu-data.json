@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-22T09:33:59Z",
+ "updated": "2026-12-22T11:18:58Z",
  "manual": {
   "Rifle": [
    {
@@ -857,7 +857,7 @@
       [
        "Class",
        "AA",
-       null
+       "Not WVSSAC"
       ],
       [
        "Class rank",
@@ -865,7 +865,7 @@
         "text": "#3",
         "href": "https://www.maxpreps.com/wv/basketball/26-27/class/class-aa/rankings/1/?statedivisionid=b506937a-9aea-4034-8527-e7325e63af16"
        },
-       null
+       "N/A"
       ],
       [
        "State rank",
@@ -1220,7 +1220,7 @@
       [
        "Class",
        "AA",
-       null
+       "Not WVSSAC"
       ],
       [
        "Class rank",
@@ -1228,7 +1228,7 @@
         "text": "#3",
         "href": "https://www.maxpreps.com/wv/basketball/26-27/class/class-aa/rankings/1/?statedivisionid=b506937a-9aea-4034-8527-e7325e63af16"
        },
-       null
+       "N/A"
       ],
       [
        "State rank",
@@ -1742,7 +1742,7 @@
       "c": "bf216a4c-ba19-40f0-8c99-1d3cb2ce27e2",
       "s": "e3e91f97-0b3e-4627-9b25-52d957e3aad5"
      },
-     "where": "Mt. Zion, WV",
+     "where": "Elizabeth, WV",
      "pairs": [
       [
        "Class",
@@ -3261,7 +3261,8 @@
      "mp": {
       "c": "988920d0-566b-4fbd-bca9-407c05d38729",
       "s": "a6ccb887-0c63-4341-99f6-bb65454b4b99"
-     }
+     },
+     "where": "Charleston, WV"
     },
     {
      "date": "2027-04-17T00:00:00Z",
@@ -3287,7 +3288,8 @@
      "mp": {
       "c": "49bf281b-4fd2-4ec8-b2cc-4b16bbd0cf90",
       "s": "a6ccb887-0c63-4341-99f6-bb65454b4b99"
-     }
+     },
+     "where": "Charleston, WV"
     },
     {
      "date": "2027-04-19T22:00:00Z",
@@ -3448,7 +3450,8 @@
      "mp": {
       "c": "f8646ffc-4e85-4be5-9ab1-6da65c13032b",
       "s": "a6ccb887-0c63-4341-99f6-bb65454b4b99"
-     }
+     },
+     "where": "Nitro, WV"
     },
     {
      "date": "2027-04-29T22:00:00Z",
