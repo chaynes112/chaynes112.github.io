@@ -254,6 +254,7 @@
   @keyframes live-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
   @media (prefers-reduced-motion: reduce) { .game .live { animation: none; } }
   .game .final { color: var(--gold); font-weight: 700; }
+  .game .pending { font-weight: 700; }
   /* a card with a game in progress: yellow border (LIVE NOW itself stays red) */
   .game:has(.live) { --glow: 255, 204, 0; }
   /* a finished game (FINAL), until the card moves on to the next game: green border for a win, red for a loss
@@ -1941,6 +1942,8 @@
   };
   // a rifle-style event that's over: FINAL (blue card, like the ESPN finals), its final team scores stay up with it
   const fieldDone = g => !!g && !!g.liveWindow && Date.now() >= fieldEnd(g);
+  // a Sissonville game (MaxPreps) whose start time has passed with no score on MaxPreps yet
+  const notPosted = g => !!g && !!g.mp && !(g._live && g._live.state !== 'pre') && !g.timeTBA && !g.dateTBA && Date.now() >= new Date(g.date).getTime();
   // the score line stays up from 8 AM ET on the first day to 6 PM ET on the last, overnight between match days included,
   // then as final scores for as long as the card shows the event
   const fieldScores = g => {
@@ -2584,6 +2587,7 @@
     // dateTBA: opponent known but no date yet -- 'date' only holds the card up (and sorts it) until the real one is in
     else if (onNow) when.append(el('span', 'live', 'LIVE NOW'), ' · ' + [day, g.where].filter(Boolean).map(keep).join(' · '));
     else if (isDone) when.append(el('span', 'final', 'FINAL'), ' · ' + [day, g.where].filter(Boolean).map(keep).join(' · '));
+    else if ((card._np = notPosted(g))) when.append(el('span', 'pending', keep('Score not posted yet')), ' · ' + [day, g.where].filter(Boolean).map(keep).join(' · '));
     else when.textContent = (g.dateTBA ? ['Date/Time TBA', g.where] : [day, time, g.where]).filter(Boolean).map(keep).join(' · ');
     card.append(when,
                 details(g.us.short || g.us.name, g.oppHead || (g.noOpp ? '' : g.them.short || g.them.name), withPoll(standardRows(g, college))));
@@ -3080,6 +3084,8 @@
         // the game the card is showing (same pick as manualCard)
         const g = currentGame(x.s.games || []);
         if (!g || !(g.live || g.mp) || document.hidden) continue;
+        // start time passed with no score yet: redraw once so the card says so
+        if (!!x.c._np !== notPosted(g)) { const fresh = manualCard(x.s); x.c.replaceWith(fresh); x.c = fresh; }
         const t = new Date(g.date).getTime();
         if (Date.now() < t - WINDOW_BEFORE || Date.now() > t + WINDOW_AFTER || (g._live && g._live.state === 'post')) continue;
         // MaxPreps first (every sport); MetroNews (football) when MaxPreps has nothing yet

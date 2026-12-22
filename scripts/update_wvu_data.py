@@ -897,15 +897,16 @@ def mp_rank_list(url, season):
     return ranks, first
 
 
-def sville_rank_rows(label, season, games):
-    path = SVILLE_MP_PATHS[label]
-    state_url = f'{MPW}{path}/rankings/{{n}}/'
-    state, _ = mp_rank_list(state_url, season)
-    if state is None:
-        return
-    # each class's schools: the class page's standings table. The sport's home page links every class (the rankings
-    # page only links the classes that have a ranked team yet); the newest season's links.
-    classes, class_urls = {}, {}
+_class_pages = {}
+
+
+def mp_class_pages(path):
+    """Every WVSSAC school in the sport, from each class page's standings table: ({schoolId: class},
+    {class: rankings url}, [(plain name, MaxPreps team page, schoolId)]). The sport's home page links every class (the
+    rankings page only links the classes that have a ranked team yet); the newest season's links."""
+    if path in _class_pages:
+        return _class_pages[path]
+    classes, class_urls, schools = {}, {}, []
     links = set(re.findall(r'/wv/' + re.escape(path) + r'/(\d\d-\d\d)/class/(class-[a-z-]+)/\?statedivisionid=([0-9a-f-]{36})', mp_page(f'{MPW}{path}/')))
     year = max((y for y, _, _ in links), default=None)
     for y, slug, did in sorted(links):
@@ -913,9 +914,58 @@ def sville_rank_rows(label, season, games):
             continue
         cls = slug[len('class-'):].upper().replace('-', '/')
         url = f'{MPW}{path}/{y}/class/{slug}/?statedivisionid={did}'
-        for sid in re.findall(r'"schoolId":"([^"]+)",[^{}]*?"context":"stateDivision"', mp_page(url)):
+        for name, team_url, sid in re.findall(r'"schoolName":"([^"]+)","teamCanonicalUrl":"([^"]+)"[^{}]*?"schoolId":"([^"]+)"[^{}]*?"context":"stateDivision"', mp_page(url)):
             classes[sid] = cls
+            schools.append((plain_name(name), team_url, sid))
         class_urls[cls] = url.replace('/?statedivisionid', '/rankings/1/?statedivisionid')
+    _class_pages[path] = classes, class_urls, schools
+    return _class_pages[path]
+
+
+def plain_name(s):
+    """lowercase words only: 'St. Albans' -> 'st albans', 'Wirt County High School' -> 'wirt county high school'"""
+    return ' '.join(re.sub(r"[.'\u2019]", '', s.lower()).replace('&', ' and ').split()).replace('-', ' ')
+
+
+_school_pages = {}
+
+
+def mp_school_page(url):
+    if url not in _school_pages:
+        _school_pages[url] = mp_page(url)
+    return _school_pages[url]
+
+
+def mp_town(url):
+    """'Elizabeth, WV': the school's town from its MaxPreps team page (schema.org address), else None"""
+    s = mp_school_page(url)
+    city, st = re.search(r'"addressLocality":"([^"]+)"', s), re.search(r'"addressRegion":"([^"]+)"', s)
+    return f'{city.group(1)}, {st.group(1) if st else "WV"}' if city else None
+
+
+def venue_town(label, loc, them):
+    """The town a game is played in, from MaxPreps' location text (which never has a town): the opponent's own gym
+    (its name is in the text) -> the opponent's town; another WVSSAC school named in it (Wirt County High School,
+    Cabell Midland Christmas Classic) -> that school's town, from its MaxPreps page; anything else -> None."""
+    p = ' ' + plain_name(loc) + ' '
+    if them.get('city') and ' ' + plain_name(them['name']) + ' ' in p:
+        return f"{them['city']}, {them.get('state') or 'WV'}"
+    try:
+        _, _, schools = mp_class_pages(SVILLE_MP_PATHS[label])
+        hits = [(len(n), url) for n, url, _ in schools if ' ' + n + ' ' in p]
+        return mp_town(max(hits)[1]) if hits else None
+    except Exception as e:
+        log('MaxPreps venue town failed for', loc, repr(e))
+        return None
+
+
+def sville_rank_rows(label, season, games):
+    path = SVILLE_MP_PATHS[label]
+    state_url = f'{MPW}{path}/rankings/{{n}}/'
+    state, _ = mp_rank_list(state_url, season)
+    if state is None:
+        return
+    classes, class_urls, _ = mp_class_pages(path)
     if SVILLE_ID not in classes:
         return
     class_rank = {}
@@ -925,11 +975,13 @@ def sville_rank_rows(label, season, games):
     link = lambda r, url: {'text': f'#{r}', 'href': url}
     state_link = state_url.format(n=1)
 
-    def side(sid, wv):
+    def side(sid, wv, url=None):
         cls = classes.get(sid)
         if not wv:   # out of state: no WV class or state rank
             return [None, None, None]
         nr = '*N/A'   # MaxPreps doesn't rank a team until it has played 5 games (footnote on the card)
+        if not cls and url and non_member(url):   # a WV school outside the WVSSAC (Calvary Baptist: WV Christian league)
+            return ['Not WVSSAC', 'N/A', link(state[sid], state_link) if sid in state else nr]
         return [cls,
                 link(class_rank[sid], class_urls[cls]) if sid in class_rank else nr if cls else None,
                 link(state[sid], state_link) if sid in state else nr]
@@ -937,10 +989,19 @@ def sville_rank_rows(label, season, games):
     for g in games:
         tid = g.get('_tid')
         wv = (g.get('_st') or 'WV') == 'WV'
-        them = side(tid, wv)
+        them = side(tid, wv, g.get('_url'))
         g['pairs'] = [[k, a, b] for k, a, b in zip(['Class', 'Class rank', 'State rank'], us, them)]
         if any(v == '*N/A' for p in g['pairs'] for v in p[1:]):
             g['footnote'] = '*Ranks require a minimum of 5 games played'
+
+
+def non_member(url):
+    """True if the school's MaxPreps page puts it in no state division (not a WVSSAC member)"""
+    try:
+        return '"stateDivisionId":"00000000-0000-0000-0000-000000000000"' in mp_school_page(url)
+    except Exception as e:
+        log('MaxPreps school page failed for', url, repr(e))
+        return False
 
 
 def sville_sport(label, any_season, season=None):
@@ -967,15 +1028,18 @@ def sville_sport(label, any_season, season=None):
         home = us.get('homeAwayType')   # 0 home, 1 away, 2 neutral
         name, nick = them['name'].strip(), (them.get('mascot') or '').strip()
         loc = '' if blank(x.get('location')) else re.sub(r'^(@|at)\s+', '', x['location'].strip(), flags=re.I)
+        # the town: MaxPreps gives a venue name but no town, so venue_town() finds the school it names
+        listed = None if blank(x.get('city')) else f"{x['city']}, {x.get('state') or 'WV'}"
         if home == 0:
-            # a "home" game played somewhere else (Cabell Midland): no city, since MaxPreps doesn't give one
-            where = 'Charleston, WV' if not loc or 'sissonville' in loc.lower() else None
+            # a "home" game played somewhere else (Cabell Midland): that school's town
+            where = 'Charleston, WV' if not loc or 'sissonville' in loc.lower() else listed or venue_town(label, loc, them)
             venue = loc or 'Sissonville High School'
         elif home == 1:
-            where = f"{them['city']}, {them['state']}" if them.get('city') else None
+            # at the opponent's gym, or another school's (Calhoun at Wirt County High School: Elizabeth)
+            where = (f"{them['city']}, {them['state']}" if them.get('city') else None) if not loc else listed or venue_town(label, loc, them)
             venue = loc or (name if re.search(r'academy|school|christian', name, re.I) else name + ' High School')
         else:
-            where = None if blank(x.get('city')) else f"{x['city']}, {x.get('state') or 'WV'}"
+            where = listed or (venue_town(label, loc, them) if loc else None)
             venue = (loc + ' (neutral site)') if loc else None
         logo = SVILLE_LOGOS.get((name, nick))
         g = {'date': start, 'prefix': 'at' if home == 1 else 'vs',
@@ -984,7 +1048,7 @@ def sville_sport(label, any_season, season=None):
                       'logo': logo or re.sub(r'width=\d+&height=\d+', 'width=256&height=256', them.get('mascotUrl') or '') or None},
              'rows': [['Venue', venue]] if venue else [],
              'mp': {'c': c['contestId'], 's': season}}
-        g['_tid'], g['_st'] = them['teamId'], them.get('state')   # for the class and rank rows (taken out again below)
+        g['_tid'], g['_st'], g['_url'] = them['teamId'], them.get('state'), them.get('teamCanonicalUrl')   # for the class and rank rows (taken out again below)
         if not logo and g['them']['logo']:
             g['them']['knockout'] = True
         if where:
@@ -1019,6 +1083,7 @@ def sville_sport(label, any_season, season=None):
     for g in games:
         g.pop('_tid', None)
         g.pop('_st', None)
+        g.pop('_url', None)
     out = {'record': record, 'games': games}
     upcoming = [z for z in contests if z not in done and datetime.fromisoformat(z[0][0].replace('Z', '+00:00')) >= NOW - timedelta(hours=24)]
     if not upcoming and done:
