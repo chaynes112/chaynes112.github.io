@@ -91,7 +91,7 @@
   /* the north star (top left, always in the same spot): clicking it hides everything but the background pictures, and back.
      Faded, not removed, so the page keeps its height: scrolling still swaps in the Sissonville background.
      #north is the star, behind the cards like the rest of the sky; #bare is the invisible button over it */
-  #north { position: fixed; z-index: 1; left: 0; top: env(safe-area-inset-top, 0px); width: 88px; height: 88px; pointer-events: none; }
+  #north { position: fixed; z-index: 1; left: 22px; top: calc(22px + env(safe-area-inset-top, 0px)); width: 44px; height: 44px; pointer-events: none; }
   #north .rays { transform-origin: 50px 50px; animation: north 5s ease-in-out infinite; }
   @keyframes north { 50% { opacity: .72; transform: scale(.9); } }
   #bare { position: fixed; z-index: 6; left: 22px; top: calc(22px + env(safe-area-inset-top, 0px)); width: 44px; height: 44px;
@@ -1134,7 +1134,7 @@
   function size() {
     c.width = innerWidth * devicePixelRatio; c.height = innerHeight * devicePixelRatio;
     mc.width = c.width; mc.height = c.height;
-    // no star lands near the easter-egg star (the one that glows red) or the north star: [x, y, how far to stay away], CSS pixels
+    // no star lands near the easter-egg star (the one that glows green) or the north star: [x, y, how far to stay away], CSS pixels
     const b = document.getElementById('bare').getBoundingClientRect();
     const keep = [[innerWidth * 0.9, innerHeight * 0.12, 50], [b.left + b.width / 2, b.top + b.height / 2, 65]];
     const spotFor = () => {
@@ -1238,7 +1238,7 @@
     x.fillStyle = '#fff'; x.beginPath(); x.arc(hx, hy, 2.6 * devicePixelRatio, 0, Math.PI * 2); x.fill();
     x.shadowBlur = 0;
   }
-  // A faint red light glows up behind the easter-egg star now and then: at random, 30-60 seconds apart (like the shooting
+  // A faint green light, like the UFO's lights, glows up behind the easter-egg star now and then: at random, 30-60 seconds apart (like the shooting
   // star), fading up for 5 seconds and back down for 5 (10 in all); the first one 5 seconds after the page opens, like the shooting star
   let glowAt = 5000;
   function drawEggGlow(t, ex, ey) {
@@ -1246,7 +1246,7 @@
     const k = (t - glowAt) / 10000;
     if (k >= 1) { glowAt = t + 30000 + Math.random() * 30000; return; }
     const r = 16 * devicePixelRatio, g = x.createRadialGradient(ex, ey, 0, ex, ey, r);
-    g.addColorStop(0, 'rgba(255, 45, 35, .55)'); g.addColorStop(1, 'rgba(255, 45, 35, 0)');
+    g.addColorStop(0, 'rgba(64, 235, 150, .55)'); g.addColorStop(1, 'rgba(64, 235, 150, 0)');
     x.globalAlpha = Math.sin(Math.PI * k);   // up and back down
     x.fillStyle = g; x.beginPath(); x.arc(ex, ey, r, 0, Math.PI * 2); x.fill();
   }
@@ -1275,8 +1275,8 @@
   (() => {
     const img = document.getElementById('flyby');
     // each rider: [animated picture, how long it plays in ms]
-    const ET = ['img/moon-et.webp?v=4', 2250], SANTA = ['img/moon-santa.webp?v=6', 4032];
-    const WITCH = ['img/moon-witch.webp?v=3', 2542], PETER_PAN = ['img/moon-peter-pan.webp?v=4', 2833], POPPINS = ['img/moon-poppins.webp?v=6', 2251];
+    const ET = ['img/moon-et.webp?v=5', 2167], SANTA = ['img/moon-santa.webp?v=7', 3948];
+    const WITCH = ['img/moon-witch.webp?v=4', 2334], PETER_PAN = ['img/moon-peter-pan.webp?v=5', 2501], POPPINS = ['img/moon-poppins.webp?v=7', 2251];
     // E.T., then Peter Pan and Wendy, then Mary Poppins; in October the third is the witch on her broomstick, in December Santa
     const ridesNow = () => {
       const m = new Date().getMonth();
