@@ -1249,13 +1249,13 @@
 
   // Easter egg: click the moon and a rider flies past it, three in turn and around again, by month (see ridesNow). The pictures are
   // trimmed to the strip around the moon (night picture x 207-549, y 20-130 on its 1672x941 canvas) and fade in and out at
-  // the ends, so they appear just before the moon and are gone just after it. Placed like the background (cover, centered,
+  // the ends, so they appear just before the moon and are gone just after it (x 263 to 492, the same distance from the moon on both sides). Placed like the background (cover, centered,
   // top-aligned). Wide screens only: the phone background doesn't show the moon. A click while one is flying is ignored.
   (() => {
     const img = document.getElementById('flyby');
     // each rider: [animated picture, how long it plays in ms]
-    const ET = ['img/moon-et.webp?v=3', 2625], SANTA = ['img/moon-santa.webp?v=4', 5750];
-    const WITCH = ['img/moon-witch.webp', 2875], PETER_PAN = ['img/moon-peter-pan.webp', 3000], POPPINS = ['img/moon-poppins.webp', 2750];
+    const ET = ['img/moon-et.webp?v=4', 2250], SANTA = ['img/moon-santa.webp?v=5', 5417];
+    const WITCH = ['img/moon-witch.webp?v=2', 2500], PETER_PAN = ['img/moon-peter-pan.webp?v=2', 2625], POPPINS = ['img/moon-poppins.webp?v=2', 2375];
     // E.T., then Peter Pan and Wendy, then Mary Poppins; in October the third is the witch on her broomstick, in December Santa
     const ridesNow = () => {
       const m = new Date().getMonth();
