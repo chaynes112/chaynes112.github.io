@@ -212,7 +212,7 @@
   @media (max-width: 480px) { .game .sport[data-ball]::before { top: .8rem; right: 1rem; width: 3.6rem; height: 3.6rem; } }   /* phones: smaller, so it stays clear of the longer lines below */
   /* on a card showing a win, an invisible round button over the ball plays the win fireworks (added by winBalls) */
   .game .ball-win { position: absolute; z-index: 1; top: .35rem; right: .5rem; width: 4.2rem; height: 4.2rem; padding: 0; border: 0; border-radius: 50%;
-                    background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+                    background: transparent; cursor: default; -webkit-tap-highlight-color: transparent; }
   .game .ball-win:focus-visible { outline: 2px solid var(--gold); }
   @media (max-width: 480px) { .game .ball-win { top: .8rem; right: 1rem; width: 3.6rem; height: 3.6rem; } }
   .game .sport[data-ball="football"]::before { background-image: url("img/ball-football.webp"); }
