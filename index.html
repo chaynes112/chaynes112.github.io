@@ -914,12 +914,13 @@
     // place() in the main script calls this again on resize (off on narrow screens: the cartoons).
     // The pictures are scaled so the two men match in height and build (eye to sole: Mountaineer 1401 picture px at
     // 0.14524 units/px, Indian 1354 px at 0.15028); the Indian's box is taller by his headdress.
+    // Then the Mountaineer is shown 3% bigger (a view box 156 wide, not 161): his hats sit lower, so at eye level he looked shorter.
     window.paintMascots = on => {
       const mt = document.querySelector('.mascot svg:not(.indian)'), ind = document.querySelector('.mascot svg.indian');
       const a = mt.querySelector('.painted'), b = ind.querySelector('.painted');
       if (on && !a.getAttribute('href')) { a.setAttribute('href', mascotArt[0]); b.setAttribute('href', mascotArt[1]); }
       mt.classList.toggle('paint', on); ind.classList.toggle('paint', on);
-      mt.setAttribute('viewBox', on ? '0 0 161 221.2' : '0 0 160 220');
+      mt.setAttribute('viewBox', on ? '2.5 0 156 221.2' : '0 0 160 220');
       ind.setAttribute('viewBox', on ? '0 0 161 235.6' : '0 0 160 220');
     };
     if (matchMedia('(min-width: 1640px)').matches) paintMascots(true);
