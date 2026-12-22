@@ -2781,6 +2781,7 @@
   // Fireworks sounds, made in the browser like the musket: a rising breathy whistle on launch, then a boom and crackle
   // at the burst, panned left/right to where it is on screen. Browsers only allow sound after the visitor has
   // clicked or tapped something on the page, so on a fresh visit the fireworks may be silent.
+  let fwNoise = null;
   function fwSound(kind, x, delay = 0) {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
@@ -2792,22 +2793,28 @@
     const pan = a.createStereoPanner ? a.createStereoPanner() : null;
     if (pan) { pan.pan.value = Math.max(-1, Math.min(1, (x / innerWidth) * 2 - 1)) * 0.8; out.connect(pan).connect(a.destination); }
     else out.connect(a.destination);
-    const noise = secs => { const len = Math.floor(a.sampleRate * secs), b = a.createBuffer(1, len, a.sampleRate), d = b.getChannelData(0);
-      for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1; const s = a.createBufferSource(); s.buffer = b; return s; };
+    // one 3-second stretch of noise is shared by every whistle, boom and pop, each starting at a random spot in it
+    // (making fresh noise for each one stalled the page when a word's letters all went off)
+    if (!fwNoise) {
+      fwNoise = a.createBuffer(1, a.sampleRate * 3, a.sampleRate);
+      const d = fwNoise.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    const noise = () => { const s = a.createBufferSource(); s.buffer = fwNoise; s.loop = true; return s; }, spot = () => Math.random() * 3;
     if (kind === 'launch') {
       // breathy whistle: noise through two tight band-pass filters sweeping upward (airy, not a clean tone)
-      const n = noise(1.1), bp = a.createBiquadFilter(), bp2 = a.createBiquadFilter(), g = a.createGain();
+      const n = noise(), bp = a.createBiquadFilter(), bp2 = a.createBiquadFilter(), g = a.createGain();
       const f = 1100 + Math.random() * 400;
       for (const b of [bp, bp2]) { b.type = 'bandpass'; b.Q.value = 35; b.frequency.setValueAtTime(f, t); b.frequency.exponentialRampToValueAtTime(f * 2.4, t + 1.0); }
       g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(1.6, t + 0.06); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.05);
-      n.connect(bp).connect(bp2).connect(g).connect(out); n.start(t); n.stop(t + 1.1);
+      n.connect(bp).connect(bp2).connect(g).connect(out); n.start(t, spot()); n.stop(t + 1.1);
       return;
     }
     // boom
-    const n = noise(1.2), lp = a.createBiquadFilter(), g = a.createGain(); lp.type = 'lowpass';
+    const n = noise(), lp = a.createBiquadFilter(), g = a.createGain(); lp.type = 'lowpass';
     lp.frequency.setValueAtTime(2200 + Math.random() * 1200, t); lp.frequency.exponentialRampToValueAtTime(120, t + 0.9);
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.7, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.1);
-    n.connect(lp).connect(g).connect(out); n.start(t); n.stop(t + 1.2);
+    n.connect(lp).connect(g).connect(out); n.start(t, spot()); n.stop(t + 1.2);
     const th = a.createOscillator(), tg = a.createGain(); th.type = 'sine';
     th.frequency.setValueAtTime(70 + Math.random() * 30, t); th.frequency.exponentialRampToValueAtTime(30, t + 0.4);
     tg.gain.setValueAtTime(0.0001, t); tg.gain.exponentialRampToValueAtTime(0.6, t + 0.01); tg.gain.exponentialRampToValueAtTime(0.0001, t + 0.45);
@@ -2815,25 +2822,137 @@
     // crackle: lots of tiny pops scattered after the boom
     const pops = 14 + Math.floor(Math.random() * 14);
     for (let i = 0; i < pops; i++) {
-      const pt = t + 0.25 + Math.random() * 0.9, p = noise(0.03), hp = a.createBiquadFilter(), pg = a.createGain();
+      const pt = t + 0.25 + Math.random() * 0.9, p = noise(), hp = a.createBiquadFilter(), pg = a.createGain();
       hp.type = 'highpass'; hp.frequency.value = 2500 + Math.random() * 3000;
       pg.gain.setValueAtTime(0.0001, pt); pg.gain.exponentialRampToValueAtTime(0.12 + Math.random() * 0.12, pt + 0.002); pg.gain.exponentialRampToValueAtTime(0.0001, pt + 0.025);
-      p.connect(hp).connect(pg).connect(out); p.start(pt); p.stop(pt + 0.03);
+      p.connect(hp).connect(pg).connect(out); p.start(pt, spot()); p.stop(pt + 0.03);
     }
+  }
+  // The sheet: a row per color, holding a soft glow, a spark (bright center in its halo), a hot spark and a streak, plus one
+  // puff of smoke. Everything in the fireworks is one of these pictures, moved, sized, turned and faded.
+  const FW_ROW = 56, FW_COLORS = ['#ff2a2a', '#ff7a00', '#ffe600', '#22dd22', '#1e6bff', '#9b30ff', '#ff3fa4', '#c8ccd4', '#ffc21a'];
+  const fwRows = new Map();
+  let fwSheet = null, fwSheetNew = false;   // fwSheetNew: changed since it was last sent to the graphics card
+  function fwRow(color) {
+    if (fwRows.has(color)) return fwRows.get(color);
+    let q = fwSheet && fwSheet.getContext('2d');
+    if (!q) {
+      fwSheet = document.createElement('canvas'); fwSheet.width = 256; fwSheet.height = 1024; q = fwSheet.getContext('2d');
+      const sd = q.createRadialGradient(208, 48, 0, 208, 48, 44);
+      sd.addColorStop(0, 'rgba(174,169,164,.20)'); sd.addColorStop(.5, 'rgba(140,145,160,.08)'); sd.addColorStop(1, 'rgba(112,122,137,0)');
+      q.fillStyle = sd; q.fillRect(160, 0, 96, 96);
+    }
+    if (fwRows.size >= 18) return fwRows.values().next().value;   // sheet full (the site uses 14 colors)
+    const y = fwRows.size * FW_ROW + 4;
+    const value = /^#[0-9a-f]{6}$/i.test(color) ? color : '#ffc21a';
+    const rgb = [1, 3, 5].map(i => parseInt(value.slice(i, i + 2), 16));
+    const tint = (n, a) => `rgba(${rgb.map(v => Math.round(v + (255 - v) * n)).join(',')},${a})`;
+    const halo = (cx, cy, r, a) => {
+      const gradient = q.createRadialGradient(cx, cy, 0, cx, cy, r);
+      gradient.addColorStop(0, tint(.96, a)); gradient.addColorStop(.09, tint(.72, a));
+      gradient.addColorStop(.18, tint(.26, .95 * a)); gradient.addColorStop(.29, tint(.03, .56 * a));
+      gradient.addColorStop(.46, tint(0, .18 * a)); gradient.addColorStop(.72, tint(0, .035 * a));
+      gradient.addColorStop(1, tint(0, 0));
+      q.fillStyle = gradient; q.fillRect(cx - r, cy - r, r * 2, r * 2);
+    };
+    const kernel = (cx, cy, r, c) => { q.fillStyle = c; q.beginPath(); q.arc(cx, cy, r, 0, Math.PI * 2); q.fill(); };
+    q.globalCompositeOperation = 'lighter';
+    halo(28, y + 24, 24, 1);
+    halo(70, y + 12, 12, .86); kernel(70, y + 12, 12 * .168, tint(.17, 1));   // spark, drawn 6.2 radii wide
+    halo(100, y + 12, 12, .98); kernel(100, y + 12, 12 * .149, tint(.71, 1));   // hot spark, 9 radii wide
+    q.fillStyle = tint(.17, 1); q.fillRect(120, y + 11, 30, 2);               // streak, with a clear pixel above and below
+    fwRows.set(color, y); fwSheetNew = true;
+    return y;
+  }
+  // The stage: one full-screen canvas and one loop shared by every show that is up, so several clicks in a row don't pile up
+  // layers. The graphics card (WebGL) draws all the pictures in one go; without it, the plain canvas draws them one by one.
+  // It leaves the page when the last show ends and is used again for the next one.
+  let fwStage = null;
+  function fwPainter(cv) {
+    let W = 1, H = 1, dpr = 1;
+    const gl = cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false });
+    if (!gl) {
+      const g = cv.getContext('2d');
+      return {
+        begin(w, h, d) { dpr = d; g.setTransform(d, 0, 0, d, 0, 0); g.globalAlpha = 1; g.clearRect(0, 0, w, h); },
+        add(on) { g.globalCompositeOperation = on ? 'lighter' : 'source-over'; },
+        put(sx, sy, sw, sh, x, y, w, h, a, c = 1, n = 0) {
+          g.globalAlpha = a; g.setTransform(c * dpr, n * dpr, -n * dpr, c * dpr, x * dpr, y * dpr);
+          g.drawImage(fwSheet, sx, sy, sw, sh, -w / 2, -h / 2, w, h);
+        },
+        end() {}
+      };
+    }
+    const MAX = 8000, data = new Float32Array(MAX * 20), idx = new Uint16Array(MAX * 6);
+    for (let i = 0; i < MAX; i++) idx.set([0, 1, 2, 2, 1, 3].map(v => v + i * 4), i * 6);
+    const shader = (type, src) => { const sh = gl.createShader(type); gl.shaderSource(sh, src); gl.compileShader(sh); return sh; };
+    const pr = gl.createProgram();
+    gl.attachShader(pr, shader(gl.VERTEX_SHADER, 'attribute vec2 p;attribute vec3 t;uniform vec2 s;varying vec3 v;void main(){v=t;gl_Position=vec4(p.x/s.x*2.-1.,1.-p.y/s.y*2.,0.,1.);}'));
+    gl.attachShader(pr, shader(gl.FRAGMENT_SHADER, 'precision mediump float;varying vec3 v;uniform sampler2D m;void main(){gl_FragColor=texture2D(m,v.xy,-1.)*v.z;}'));
+    gl.linkProgram(pr); gl.useProgram(pr);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, data.byteLength, gl.DYNAMIC_DRAW);
+    const p = gl.getAttribLocation(pr, 'p'), t = gl.getAttribLocation(pr, 't'), size = gl.getUniformLocation(pr, 's');
+    gl.enableVertexAttribArray(p); gl.vertexAttribPointer(p, 2, gl.FLOAT, false, 20, 0);
+    gl.enableVertexAttribArray(t); gl.vertexAttribPointer(t, 3, gl.FLOAT, false, 20, 8);
+    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_NEAREST);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+    gl.enable(gl.BLEND); fwSheetNew = true;
+    let n = 0;
+    const flush = () => {
+      if (!n) return;
+      if (fwSheetNew) { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, fwSheet); gl.generateMipmap(gl.TEXTURE_2D); fwSheetNew = false; }
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, data.subarray(0, n * 20)); gl.drawElements(gl.TRIANGLES, n * 6, gl.UNSIGNED_SHORT, 0); n = 0;
+    };
+    return {
+      begin(w, h) { W = w; H = h; n = 0; gl.viewport(0, 0, cv.width, cv.height); gl.uniform2f(size, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); },
+      add(on) { flush(); gl.blendFunc(gl.ONE, on ? gl.ONE : gl.ONE_MINUS_SRC_ALPHA); },
+      put(sx, sy, sw, sh, x, y, w, h, a, c = 1, k = 0) {
+        if (n === MAX) flush();
+        const u0 = sx / 256, u1 = (sx + sw) / 256, v0 = sy / 1024, v1 = (sy + sh) / 1024, ax = c * w / 2, ay = k * w / 2, bx = -k * h / 2, by = c * h / 2;
+        let o = n++ * 20;
+        data[o++] = x - ax - bx; data[o++] = y - ay - by; data[o++] = u0; data[o++] = v0; data[o++] = a;
+        data[o++] = x + ax - bx; data[o++] = y + ay - by; data[o++] = u1; data[o++] = v0; data[o++] = a;
+        data[o++] = x - ax + bx; data[o++] = y - ay + by; data[o++] = u0; data[o++] = v1; data[o++] = a;
+        data[o++] = x + ax + bx; data[o++] = y + ay + by; data[o++] = u1; data[o++] = v1; data[o] = a;
+      },
+      end: flush
+    };
+  }
+  function fwOpen() {
+    if (!fwStage) {
+      const cv = document.createElement('canvas');
+      cv.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;z-index:4;pointer-events:none';
+      [...FW_COLORS, RED, GREEN, '#ffba63', '#fff2cc'].forEach(fwRow);
+      const st = fwStage = { cv, shows: new Set(), paint: fwPainter(cv) };
+      // the graphics card dropped it (sleep, driver restart): start over with a new stage next time
+      cv.addEventListener('webglcontextlost', () => { if (fwStage === st) fwStage = null; });
+    }
+    const st = fwStage, { cv, paint, shows } = st;
+    if (cv.isConnected) return st;
+    const size = () => { st.dpr = Math.min(devicePixelRatio || 1, 2); cv.width = innerWidth * st.dpr; cv.height = innerHeight * st.dpr; };
+    size(); addEventListener('resize', size);
+    document.body.append(cv);
+    const tick = now => {
+      paint.begin(innerWidth, innerHeight, st.dpr);
+      for (const show of shows) if (!show(now)) shows.delete(show);
+      paint.end();
+      if (shows.size) requestAnimationFrame(tick);
+      else { removeEventListener('resize', size); cv.remove(); }
+    };
+    requestAnimationFrame(tick);
+    return st;
   }
   // opts (the (R) show): words -- words spelled in fireworks, each { text, color, at: ms after the start, place }, one rocket
   // per letter (left to right, a beat apart), each bursting into its letter. place: 'left' / 'right' of the Flying WV
   // (on a narrow screen with no room beside it, 'left' goes above 'right' instead), or 'center'. The letters hold for a
   // moment, then drift down and fade like sparks. only -- no regular rockets, just the words.
   function fireworks(ms = 10000, done, opts = {}) {
-    const cv = document.createElement('canvas'), g = cv.getContext('2d'), dpr = Math.min(devicePixelRatio || 1, 2);
-    cv.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;z-index:4;pointer-events:none';
-    const size = () => { cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0); };
-    size(); addEventListener('resize', size);
-    document.body.append(cv);
+    const stage = fwOpen(), { add, put } = stage.paint;
     // red, orange, yellow, green, blue, purple, pink, silver, gold -- dealt out like cards (every color once before
     // any repeats) so the show never runs to just a couple of colors
-    const COLORS = ['#ff2a2a', '#ff7a00', '#ffe600', '#22dd22', '#1e6bff', '#9b30ff', '#ff3fa4', '#c8ccd4', '#ffc21a'];
+    const COLORS = FW_COLORS;
     const rockets = [], sparks = [], flashes = [], start = performance.now();
     const words = (opts.words || []).map(w => ({ ...w })), FORM = 0.7, HOLD = 2.3;   // seconds: fly into place, then stay readable
     let nextLaunch = start, deck = [], wordBusyUntil = 0;
@@ -2885,7 +3004,7 @@
       }
       const step = Math.max(1.85, Math.min(5.1, fs / 21)), th = Math.ceil(fs * 1.1), top = cy - th / 2;
       const letters = chars.map((ch, k) => {
-        const c = document.createElement('canvas'), x = c.getContext('2d');
+        const c = document.createElement('canvas'), x = c.getContext('2d', { willReadFrequently: true });
         x.font = FONT(fs);
         let lw = Math.ceil(x.measureText(ch).width) + 2, x0 = 0, y0 = 0;
         if (ch === '!') {
@@ -2924,38 +3043,20 @@
     const smooth = (lo, hi, x) => { const f = clamp((x - lo) / (hi - lo)); return f * f * (3 - 2 * f); };
     const rand = (lo, hi) => lo + Math.random() * (hi - lo);
     const TAU = Math.PI * 2;
-    const colors = new Map();
     const warm = '#ffba63';
-    const colorInfo = color => {
-      if (colors.has(color)) return colors.get(color);
-      const value = /^#[0-9a-f]{6}$/i.test(color) ? color : '#ffc21a';
-      const rgb = [1, 3, 5].map(i => parseInt(value.slice(i, i + 2), 16));
-      const tint = (n, a) => `rgba(${rgb.map(v => Math.round(v + (255 - v) * n)).join(',')},${a})`;
-      const c = document.createElement('canvas'); c.width = c.height = 48;
-      const cg = c.getContext('2d'), gradient = cg.createRadialGradient(24, 24, 0, 24, 24, 24);
-      gradient.addColorStop(0, tint(.96, 1)); gradient.addColorStop(.09, tint(.72, 1));
-      gradient.addColorStop(.18, tint(.26, .95)); gradient.addColorStop(.29, tint(.03, .56));
-      gradient.addColorStop(.46, tint(0, .18)); gradient.addColorStop(.72, tint(0, .035));
-      gradient.addColorStop(1, tint(0, 0));
-      cg.fillStyle = gradient; cg.fillRect(0, 0, 48, 48);
-      const record = { sprite: c, tail: tint(.17, 1), hot: tint(.71, 1) };
-      colors.set(color, record); return record;
-    };
     const glow = (x, y, diameter, opacity, color) => {
-      if (opacity <= .009 || diameter <= 0) return;
-      g.globalAlpha = clamp(opacity);
-      g.drawImage(colorInfo(color).sprite, x - diameter / 2, y - diameter / 2, diameter, diameter);
+      if (opacity > .009 && diameter > 0) put(4, fwRow(color), 48, 48, x, y, diameter, diameter, clamp(opacity));
+    };
+    // a spark's bright center and halo in one picture; opacity is the center's
+    const star = (x, y, radius, opacity, color, hot) => {
+      const d = radius * (hot ? 9 : 6.2);
+      put(hot ? 88 : 58, fwRow(color), 24, 24, x, y, d, d, clamp(opacity));
     };
     const line = (x0, y0, x1, y1, width, opacity, color) => {
       if (opacity < .012) return;
-      g.globalAlpha = clamp(opacity); g.strokeStyle = colorInfo(color).tail; g.lineWidth = width;
-      g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
+      const dx = x1 - x0, dy = y1 - y0, len = Math.hypot(dx, dy) || .01;
+      put(122, fwRow(color) + 10, 26, 4, (x0 + x1) / 2, (y0 + y1) / 2, len + width * .6, width * 2, clamp(opacity), dx / len, dy / len);
     };
-    // A very soft, neutral haze, not an opaque secondary explosion.
-    const smoke = document.createElement('canvas'); smoke.width = smoke.height = 96;
-    const sg = smoke.getContext('2d'), sd = sg.createRadialGradient(48, 48, 0, 48, 48, 48);
-    sd.addColorStop(0, 'rgba(174,169,164,.20)'); sd.addColorStop(.5, 'rgba(140,145,160,.08)');
-    sd.addColorStop(1, 'rgba(112,122,137,0)'); sg.fillStyle = sd; sg.fillRect(0, 0, 96, 96);
     const viewportScale = () => clamp(Math.min(innerWidth, innerHeight) / 850, .55, 1.5);
     const pick = () => {
       if (!deck.length) {
@@ -3009,7 +3110,7 @@
       }
       glow(x, y, 13 * scale, .51, r.color);
       glow(x, y, 6.5 * scale, 1, r.color);
-      g.globalAlpha = .95; g.fillStyle = '#fff7df'; g.fillRect(x - .50 * scale, y - .50 * scale, scale, scale);
+      star(x, y, scale, .95, '#fff2cc', true);
     };
     const addFlash = (r, now) => {
       // Only the actual rocket break flashes, once; no accent, after-shot, or separate finale.
@@ -3080,11 +3181,7 @@
       }
       const hot = s.hot > (letter ? .83 : .64), radius = Math.max(.42, s.size);
       if (s.outline && letter) glow(x, y, radius * 3.5, alpha * .31, '#ffffff');
-      glow(x, y, radius * (hot ? 9 : 6.2), alpha * (hot ? .96 : letter ? .62 : .81), s.color);
-      // A small, intensely bright kernel inside the colored halo.
-      g.globalAlpha = clamp(alpha * (hot ? .98 : .83));
-      g.fillStyle = hot ? colorInfo(s.color).hot : colorInfo(s.color).tail;
-      g.beginPath(); g.arc(x, y, Math.max(.38, radius * (hot ? .67 : .52)), 0, TAU); g.fill();
+      star(x, y, radius, alpha * (hot ? .98 : .83), s.color, hot);
     };
     const drawFlash = (b, age) => {
       if (age < .16) {
@@ -3106,18 +3203,17 @@
         launch(now); if (Math.random() < .23) launch(now);
         nextLaunch = now + rand(390, 720);
       }
-      g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
-      g.clearRect(0, 0, innerWidth, innerHeight);
+      add(false);   // smoke goes behind
       for (let i = flashes.length - 1; i >= 0; i--) {
         const b = flashes[i], age = (now - b.born) / 1000;
         if (age > 2.4) { flashes.splice(i, 1); continue; }
         if (age > .10) {
           const sz = (b.word ? 22 : 45) * b.scale + age * 21;
-          g.globalAlpha = (b.word ? .05 : .11) * smooth(.1, .55, age) * (1 - smooth(1.2, 2.4, age));
-          g.drawImage(smoke, b.x - sz / 2 + age * 4, b.y - sz / 2 + age * 2, sz, sz * .82);
+          const haze = (b.word ? .05 : .11) * smooth(.1, .55, age) * (1 - smooth(1.2, 2.4, age));
+          put(160, 0, 96, 96, b.x + age * 4, b.y + age * 2 - sz * .09, sz, sz * .82, haze);
         }
       }
-      g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
+      add(true);   // everything else is light, so it adds up
       for (let i = rockets.length - 1; i >= 0; i--) {
         const r = rockets[i], age = (now - r.born) / 1000;
         if (age >= r.flight) { burst(r, now); rockets.splice(i, 1); }
@@ -3129,11 +3225,11 @@
         if (age >= s.end) { sparks.splice(i, 1); continue; }
         drawStar(s, age);
       }
-      g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
-      if (now - start < ms || rockets.length || sparks.length || flashes.length || pending.length || words.some(w => !w.sent)) requestAnimationFrame(frame);
-      else { removeEventListener('resize', size); cv.remove(); if (done) done(); }
+      if (now - start < ms || rockets.length || sparks.length || flashes.length || pending.length || words.some(w => !w.sent)) return true;
+      if (done) done();
+      return false;
     };
-    requestAnimationFrame(frame);
+    stage.shows.add(frame);
   }
 
   // Auto-refresh, cards only (the music and animations keep going):
