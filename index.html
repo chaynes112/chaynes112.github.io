@@ -314,6 +314,9 @@
      under its own section; on wide ones one at a time stands on the mountains -- whichever section is on screen */
   .mascot { position: relative; display: flex; width: 120px; margin: 2rem auto 0; pointer-events: none; }
   .mascot[hidden], .mascot svg.off { display: none; }
+  /* wide screens never show the cartoons, not even for the moment before the script after them switches to the painted ones
+     (same width as in paintMascots and place) */
+  @media (min-width: 1640px) { .mascot svg:not(.paint):not(.dropped) { visibility: hidden; } }
   /* the weapon a mascot drops when the UFO's beam takes him (see dropWeapon), lying on the ground where he stood */
   .mascot svg.dropped { position: absolute; pointer-events: none; }
   .mascot svg.off + svg.dropped { display: none; }
