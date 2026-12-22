@@ -1942,8 +1942,8 @@
   };
   // a rifle-style event that's over: FINAL (blue card, like the ESPN finals), its final team scores stay up with it
   const fieldDone = g => !!g && !!g.liveWindow && Date.now() >= fieldEnd(g);
-  // a Sissonville game (MaxPreps) whose start time has passed with no score on MaxPreps yet
-  const notPosted = g => !!g && !!g.mp && !(g._live && g._live.state !== 'pre') && !g.timeTBA && !g.dateTBA && Date.now() >= new Date(g.date).getTime();
+  // a Sissonville game (MaxPreps) 15 minutes past its start time with no score on MaxPreps yet
+  const notPosted = g => !!g && !!g.mp && !(g._live && g._live.state !== 'pre') && !g.timeTBA && !g.dateTBA && Date.now() >= new Date(g.date).getTime() + 15 * 60e3;
   // the score line stays up from 8 AM ET on the first day to 6 PM ET on the last, overnight between match days included,
   // then as final scores for as long as the card shows the event
   const fieldScores = g => {
