@@ -2796,9 +2796,9 @@
     // red, orange, yellow, green, blue, purple, pink, silver, gold -- dealt out like cards (every color once before
     // any repeats) so the show never runs to just a couple of colors
     const COLORS = ['#ff2a2a', '#ff7a00', '#ffe600', '#22dd22', '#1e6bff', '#9b30ff', '#ff3fa4', '#c8ccd4', '#ffc21a'];
-    const rockets = [], sparks = [], start = performance.now();
+    const rockets = [], sparks = [], flashes = [], start = performance.now();
     const words = (opts.words || []).map(w => ({ ...w })), FORM = 0.7, HOLD = 2.3;   // seconds: fly into place, then stay readable
-    let nextLaunch = start, last = start, deck = [], wordBusyUntil = 0;
+    let nextLaunch = start, deck = [], wordBusyUntil = 0;
     const pending = [];   // letter rockets waiting for their launch time
     // where a word goes: its center and the font size that fits the space. A word marked cells puts each letter in the
     // middle of an equal slot as wide as a W plus a gap, so WVU, SHS and ZIG come out spaced apart and all the same size.
@@ -2835,7 +2835,7 @@
         const total = m.measureText(w.text).width, edges = chars.map((_, i) => m.measureText(w.text.slice(0, i + 1)).width);
         centers = edges.map((e, i) => cx - total / 2 + ((i ? edges[i - 1] : 0) + e) / 2);
       }
-      const step = Math.max(3, Math.min(8, Math.round(fs / 12))), th = Math.ceil(fs * 1.1), top = cy - th / 2;
+      const step = Math.max(1.85, Math.min(5.1, fs / 21)), th = Math.ceil(fs * 1.1), top = cy - th / 2;
       const letters = chars.map((ch, k) => {
         const c = document.createElement('canvas'), x = c.getContext('2d');
         x.font = FONT(fs);
@@ -2843,12 +2843,13 @@
         if (ch === '!') {
           // the font's ! is too thin to come out in dots, so it is drawn by hand: a bar that narrows toward the bottom and a
           // square dot, as tall as the capitals and as thick as the I, sampled on a grid centered on it so both sides match
-          x.textBaseline = 'middle';
-          const I = x.measureText('I'), bw = I.actualBoundingBoxLeft + I.actualBoundingBoxRight;
-          const a = th / 2 - I.actualBoundingBoxAscent, b = th / 2 + I.actualBoundingBoxDescent, d = bw * 0.95;
-          lw = Math.ceil(bw) + 2 * step; c.width = lw; c.height = th;
-          const m0 = lw / 2, barEnd = b - d * 1.55;
-          x.beginPath(); x.moveTo(m0 - bw / 2, a); x.lineTo(m0 + bw / 2, a); x.lineTo(m0 + bw * 0.33, barEnd); x.lineTo(m0 - bw * 0.33, barEnd); x.fill();
+          // Use explicit proportions instead of font-dependent baseline measurements: even very
+          // small exclamation marks retain both their stem and dot in every renderer.
+          const bw = Math.max(step * 1.45, fs * .15), h = Math.min(th - 2, fs * .76);
+          const a = (th - h) / 2, b = a + h, d = bw * .91;
+          lw = Math.ceil(bw + 2 * step); c.width = lw; c.height = th;
+          const m0 = lw / 2, barEnd = b - d * 1.62;
+          x.beginPath(); x.moveTo(m0 - bw / 2, a); x.lineTo(m0 + bw / 2, a); x.lineTo(m0 + bw * .32, barEnd); x.lineTo(m0 - bw * .32, barEnd); x.fill();
           x.fillRect(m0 - d / 2, b - d, d, d);
           x0 = m0 % step; y0 = a % step;
         } else {
@@ -2856,81 +2857,232 @@
           x.font = FONT(fs); x.textBaseline = 'middle'; x.fillText(ch, 1, th / 2);
         }
         const px = x.getImageData(0, 0, lw, th).data, pts = [], left = centers[k] - lw / 2;
-        for (let y = Math.floor(y0); y < th; y += step) for (let i = Math.floor(x0); i < lw; i += step)
-          if (px[(y * lw + i) * 4 + 3] > 128) pts.push([left + i, top + y]);
+        // Irregular sampling of the glyph mask makes points read as glowing stars, not a dot-matrix sign.
+        for (let y = Math.floor(y0); y < th; y += step) for (let i = Math.floor(x0); i < lw; i += step) {
+          const xx = i + (Math.random() - .5) * step * .86, yy = y + (Math.random() - .5) * step * .86;
+          const ix = Math.round(xx), iy = Math.round(yy);
+          if (ix >= 0 && iy >= 0 && ix < lw && iy < th && px[(iy * lw + ix) * 4 + 3] > 126) pts.push([left + xx, top + yy]);
+        }
+        // A small font or thin punctuation must not accidentally lose its rocket.
+        if (!pts.length && ch.trim()) for (let yy = 0; yy < th; yy++) for (let xx = 0; xx < lw; xx++)
+          if (px[(yy * lw + xx) * 4 + 3] > 150 && (xx + yy) % 3 === 0) pts.push([left + xx, top + yy]);
         return { cx: centers[k], pts };
       });
       // smaller dots on smaller letters; outline (white) only where the word is stacked over the logo (phones) and asks for one
-      return { cy, letters: letters.filter(l => l.pts.length), dot: Math.min(2.4, step * 0.4), outline: stacked ? w.phoneOutline || null : null };
+      return { cy, letters: letters.filter(l => l.pts.length), dot: Math.min(2.3, step * .53), outline: stacked ? w.phoneOutline || null : null };
     };
-    const pick = () => { if (!deck.length) deck = [...COLORS].sort(() => Math.random() - 0.5); return deck.pop(); };
-    const launch = () => {
-      const W = innerWidth, H = innerHeight, x = W * (0.15 + Math.random() * 0.7);
-      // a third of the bursts are two-color, the rest one color
-      rockets.push({ x, y: H, vx: (Math.random() - 0.5) * 60, vy: -(H * 0.9 + Math.random() * H * 0.35),
-                     top: H * (0.12 + Math.random() * 0.33), color: pick(), color2: Math.random() < 0.33 ? pick() : null });
+    // All particles are rendered from their actual age; no retained canvas buffer or ghost images.
+    const clamp = (v, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, v));
+    const smooth = (lo, hi, x) => { const f = clamp((x - lo) / (hi - lo)); return f * f * (3 - 2 * f); };
+    const rand = (lo, hi) => lo + Math.random() * (hi - lo);
+    const TAU = Math.PI * 2;
+    const colors = new Map();
+    const warm = '#ffba63';
+    const colorInfo = color => {
+      if (colors.has(color)) return colors.get(color);
+      const value = /^#[0-9a-f]{6}$/i.test(color) ? color : '#ffc21a';
+      const rgb = [1, 3, 5].map(i => parseInt(value.slice(i, i + 2), 16));
+      const tint = (n, a) => `rgba(${rgb.map(v => Math.round(v + (255 - v) * n)).join(',')},${a})`;
+      const c = document.createElement('canvas'); c.width = c.height = 48;
+      const cg = c.getContext('2d'), gradient = cg.createRadialGradient(24, 24, 0, 24, 24, 24);
+      gradient.addColorStop(0, tint(.96, 1)); gradient.addColorStop(.09, tint(.72, 1));
+      gradient.addColorStop(.18, tint(.26, .95)); gradient.addColorStop(.29, tint(.03, .56));
+      gradient.addColorStop(.46, tint(0, .18)); gradient.addColorStop(.72, tint(0, .035));
+      gradient.addColorStop(1, tint(0, 0));
+      cg.fillStyle = gradient; cg.fillRect(0, 0, 48, 48);
+      const record = { sprite: c, tail: tint(.17, 1), hot: tint(.71, 1) };
+      colors.set(color, record); return record;
+    };
+    const glow = (x, y, diameter, opacity, color) => {
+      if (opacity <= .009 || diameter <= 0) return;
+      g.globalAlpha = clamp(opacity);
+      g.drawImage(colorInfo(color).sprite, x - diameter / 2, y - diameter / 2, diameter, diameter);
+    };
+    const line = (x0, y0, x1, y1, width, opacity, color) => {
+      if (opacity < .012) return;
+      g.globalAlpha = clamp(opacity); g.strokeStyle = colorInfo(color).tail; g.lineWidth = width;
+      g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
+    };
+    // A very soft, neutral haze, not an opaque secondary explosion.
+    const smoke = document.createElement('canvas'); smoke.width = smoke.height = 96;
+    const sg = smoke.getContext('2d'), sd = sg.createRadialGradient(48, 48, 0, 48, 48, 48);
+    sd.addColorStop(0, 'rgba(174,169,164,.20)'); sd.addColorStop(.5, 'rgba(140,145,160,.08)');
+    sd.addColorStop(1, 'rgba(112,122,137,0)'); sg.fillStyle = sd; sg.fillRect(0, 0, 96, 96);
+    const viewportScale = () => clamp(Math.min(innerWidth, innerHeight) / 850, .55, 1.5);
+    const pick = () => {
+      if (!deck.length) {
+        deck = [...COLORS];
+        for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
+      }
+      return deck.pop();
+    };
+    // Launch and burst share the same exact x coordinate. Analytic flight reaches the selected height
+    // at the scheduled time, without numerical overshoot, wobble, or extra ascent explosions.
+    const makeRocket = (x, top, color, extra = {}) => ({
+      x, bottom: innerHeight + 5, top: Math.max(16, top), color,
+      flight: rand(.99, 1.36) + clamp((innerHeight - top) / 1200, 0, .23),
+      phase: rand(0, TAU), ...extra
+    });
+    const launch = now => {
+      const W = innerWidth, H = innerHeight, x = W * rand(.14, .86);
+      rockets.push(makeRocket(x, H * rand(.12, .44), pick(), {
+        born: now, color2: Math.random() < .31 ? pick() : null
+      }));
       fwSound('launch', x);
     };
-    // one rocket per letter, left to right 90 ms apart, each with its own whistle going up and its own bang
     const launchWord = (w, now) => {
-      const { cy, letters, dot, outline } = wordLetters(w), H = innerHeight;
-      letters.forEach((l, i) => pending.push({ when: now + i * 90, loud: true,
-        rocket: { x: l.cx, y: H, vx: 0, vy: -Math.sqrt(2 * 380 * (H - cy) * 1.06), top: cy, color: w.color, pts: l.pts, dot, outline } }));
+      const { cy, letters, dot, outline } = wordLetters(w);
+      letters.forEach((l, i) => pending.push({
+        when: now + i * 90,
+        rocket: makeRocket(l.cx, cy, w.color, { pts: l.pts, dot, outline, loud: true })
+      }));
     };
-    const burstLetter = r => {
-      for (const [tx, ty] of r.pts)
-        sparks.push({ x: r.x, y: r.y, ox: r.x, oy: r.y, tx: tx + (Math.random() - 0.5) * 2, ty: ty + (Math.random() - 0.5) * 2,
-                      t: 0, vx: 0, vy: 0, dot: r.dot, outline: r.outline, life: 1, fade: 0.7 + Math.random() * 0.4, color: r.color });
-      wordBusyUntil = Math.max(wordBusyUntil === Infinity ? 0 : wordBusyUntil, performance.now() + (FORM + HOLD) * 1000);
+    const rocketPos = (r, age) => {
+      const q = clamp(age / r.flight);
+      return [r.x, r.bottom + (r.top - r.bottom) * (1.46 * q - .46 * q * q)];
+    };
+    const drawRocket = (r, age) => {
+      const [x, y] = rocketPos(r, age), scale = viewportScale();
+      // One bright comet and a tapered straight tail. Fine golden exhaust peels off and falls.
+      for (let j = 10; j >= 1; j--) {
+        const lag = j * .021, t0 = age - lag, t1 = age - (j - 1) * .021;
+        if (t1 <= 0) continue;
+        const [ax, ay] = rocketPos(r, Math.max(0, t0)), [bx, by] = rocketPos(r, t1);
+        const alpha = Math.pow(1 - j / 11, 1.6);
+        line(ax, ay, bx, by, (.45 + 1.05 * alpha) * scale, alpha * .79, j <= 3 ? r.color : warm);
+        if (j > 1) {
+          const flicker = .48 + .52 * Math.abs(Math.sin(age * 34 + j * 4.7 + r.phase));
+          const side = Math.sin(j * 13.41 + r.phase) * (.35 + lag * 7) * scale;
+          const yy = ay + lag * lag * 65 * scale;
+          line(ax + side, yy - 2.1 * scale, ax + side, yy + 1.2 * scale,
+               .65 * scale, alpha * flicker * .47, warm);
+          glow(ax + side, yy, 4.9 * scale, alpha * flicker * .51, warm);
+        }
+      }
+      glow(x, y, 13 * scale, .51, r.color);
+      glow(x, y, 6.5 * scale, 1, r.color);
+      g.globalAlpha = .95; g.fillStyle = '#fff7df'; g.fillRect(x - .50 * scale, y - .50 * scale, scale, scale);
+    };
+    const addFlash = (r, now) => {
+      // Only the actual rocket break flashes, once; no accent, after-shot, or separate finale.
+      flashes.push({ x: r.x, y: r.top, born: now, color: r.color, scale: viewportScale(), word: !!r.pts });
+    };
+    const burstLetter = (r, now) => {
+      for (const [tx, ty] of r.pts) {
+        const f = rand(0, TAU), jitter = Math.max(.3, r.dot * .61);
+        const tone = rand(.68, 1), hot = Math.random(), settle = FORM * rand(.76, 1.12);
+        sparks.push({ kind: 'letter', born: now, ox: r.x, oy: r.top,
+          tx: tx + rand(-jitter, jitter), ty: ty + rand(-jitter, jitter),
+          settle, hold: FORM + HOLD + rand(-.15, .29), end: FORM + HOLD + rand(.85, 1.85),
+          color: r.color, size: r.dot * rand(.43, .86), tone, hot, f, flutter: rand(9, 25),
+          vx: rand(-10, 10), vy: rand(-4, 7), gravity: rand(15, 39), outline: r.outline });
+      }
+      addFlash(r, now);
+      wordBusyUntil = Math.max(wordBusyUntil === Infinity ? 0 : wordBusyUntil, now + (FORM + HOLD) * 1000);
       if (r.loud) fwSound('burst', r.x);
     };
-    const burst = r => {
-      if (r.pts) return burstLetter(r);
-      const n = 60 + Math.floor(Math.random() * 40), speed = 140 + Math.random() * 120;
+    const burst = (r, now) => {
+      if (r.pts) return burstLetter(r, now);
+      addFlash(r, now);
+      const v = viewportScale(), n = Math.round(rand(166, 222) * Math.max(.73, Math.min(v, 1.15)));
+      const velocity = rand(194, 305) * v, phase = rand(0, TAU);
+      // Project a three-dimensional spherical shell onto the sky. Stars travel outward, slow
+      // through drag, and fall under gravity. The shell has a slightly irregular real-world edge.
       for (let i = 0; i < n; i++) {
-        const a = (i / n) * Math.PI * 2 + Math.random() * 0.2, s = speed * (0.55 + Math.random() * 0.45);
-        sparks.push({ x: r.x, y: r.y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1, fade: 0.55 + Math.random() * 0.4,
-                      color: r.color2 && i % 2 ? r.color2 : r.color });
+        const a = i * 2.3999632297 + phase + rand(-.09, .09);
+        const z = 1 - 2 * (i + .5) / n, planar = Math.sqrt(Math.max(0, 1 - z * z));
+        const speed = velocity * rand(.76, 1.14), angle = Math.cos(a);
+        const color = r.color2 && (z > .22 || (z > -.22 && Math.random() < .35)) ? r.color2 : r.color;
+        sparks.push({ kind: 'shell', born: now, ox: r.x, oy: r.top, vx: angle * planar * speed,
+          vy: Math.sin(a) * planar * speed, gravity: rand(66, 93) * v,
+          drag: rand(.94, 1.68), end: rand(1.40, 2.85), size: rand(1.02, 1.85) * v,
+          tone: rand(.78, 1), hot: Math.random(), f: rand(0, TAU), flutter: rand(10, 27), color });
       }
       fwSound('burst', r.x);
     };
+    const sparkPos = (s, age) => {
+      age = Math.max(0, age);
+      if (s.kind === 'letter') {
+        const q = clamp(age / s.settle), expansion = 1 - Math.pow(1 - q, 3);
+        const after = Math.max(0, age - s.settle), fall = Math.max(0, age - s.hold);
+        // The expanding shell resolves each letter with slight overshoot, then scorched
+        // embers slowly drift and finally fall out of the glyph as they cool.
+        const overshoot = 1 + Math.sin(Math.PI * q) * .075;
+        return [
+          s.ox + (s.tx - s.ox) * expansion * overshoot + Math.sin(s.f + after * 2.8) * Math.min(after * .60, 1.15) + s.vx * fall * .65,
+          s.oy + (s.ty - s.oy) * expansion * overshoot + Math.min(after, 2.2) * 1.25 + s.vy * fall + s.gravity * fall * fall * .40
+        ];
+      }
+      const d = (1 - Math.exp(-s.drag * age)) / s.drag;
+      return [s.ox + s.vx * d, s.oy + s.vy * d + s.gravity / s.drag * (age - d)];
+    };
+    const drawStar = (s, age) => {
+      const letter = s.kind === 'letter', fadeStart = letter ? s.hold : s.end * .42;
+      const fade = Math.pow(1 - smooth(fadeStart, s.end, age), letter ? .82 : 1.1);
+      const ignite = smooth(0, .052, age), flicker = .68 + .32 * Math.pow(.5 + .5 * Math.sin(s.f + age * s.flutter), 2);
+      const alpha = ignite * fade * s.tone * flicker;
+      if (alpha < .015) return;
+      const [x, y] = sparkPos(s, age), [px, py] = sparkPos(s, age - (letter ? .055 : .115));
+      const speed = Math.hypot(x - px, y - py);
+      // Short graded streaks follow the individual moving sparks, not old copies of the text.
+      if (speed > .55) {
+        const max = letter ? 12 : 29, f = Math.min(1, max / speed), tx = x - (x - px) * f, ty = y - (y - py) * f;
+        line(tx, ty, (tx + x) / 2, (ty + y) / 2, Math.max(.42, s.size * .55), alpha * (letter ? .32 : .48), s.color);
+        line((tx + x) / 2, (ty + y) / 2, x, y, Math.max(.55, s.size * (letter ? .83 : .94)), alpha * (letter ? .73 : .91), s.color);
+      }
+      const hot = s.hot > (letter ? .83 : .64), radius = Math.max(.42, s.size);
+      if (s.outline && letter) glow(x, y, radius * 3.5, alpha * .31, '#ffffff');
+      glow(x, y, radius * (hot ? 9 : 6.2), alpha * (hot ? .96 : letter ? .62 : .81), s.color);
+      // A small, intensely bright kernel inside the colored halo.
+      g.globalAlpha = clamp(alpha * (hot ? .98 : .83));
+      g.fillStyle = hot ? colorInfo(s.color).hot : colorInfo(s.color).tail;
+      g.beginPath(); g.arc(x, y, Math.max(.38, radius * (hot ? .67 : .52)), 0, TAU); g.fill();
+    };
+    const drawFlash = (b, age) => {
+      if (age < .16) {
+        const a = Math.pow(1 - age / .16, 2.3);
+        glow(b.x, b.y, (b.word ? 19 : 35) * b.scale + age * 90, a * .92, b.color);
+        glow(b.x, b.y, 8 * b.scale, a, '#fff2cc');
+      }
+    };
     const frame = now => {
-      const dt = Math.min((now - last) / 1000, 0.05); last = now;
-      for (const w of words) if (!w.sent && now - start >= w.at) { w.sent = true; launchWord(w, now); wordBusyUntil = Infinity; }
+      for (const w of words) if (!w.sent && now - start >= (w.at ?? 0)) {
+        w.sent = true; launchWord(w, now); wordBusyUntil = Infinity;
+      }
       for (let i = pending.length - 1; i >= 0; i--) if (now >= pending[i].when) {
-        const { rocket, loud } = pending.splice(i, 1)[0];
-        rockets.push({ ...rocket, loud });
-        if (loud) fwSound('launch', rocket.x);
+        const { rocket } = pending.splice(i, 1)[0];
+        rockets.push({ ...rocket, born: now });
+        fwSound('launch', rocket.x);
       }
-      if (now - start < ms && now >= nextLaunch && now >= wordBusyUntil && !opts.only) { launch(); if (Math.random() < 0.35) launch(); nextLaunch = now + 350 + Math.random() * 450; }
-      // fade the previous frame instead of clearing it, which leaves short trails
-      g.globalCompositeOperation = 'destination-out'; g.fillStyle = 'rgba(0,0,0,.22)'; g.fillRect(0, 0, innerWidth, innerHeight);
-      // normal drawing (not additive), so the navy background doesn't tint every color toward blue/white
-      g.globalCompositeOperation = 'source-over';
-      for (let i = rockets.length - 1; i >= 0; i--) {
-        const r = rockets[i];
-        r.vy += 380 * dt; r.x += r.vx * dt; r.y += r.vy * dt;
-        g.fillStyle = r.color; g.fillRect(r.x - 1.5, r.y - 1.5, 3, 3);
-        if (r.y <= r.top || r.vy >= 0) { burst(r); rockets.splice(i, 1); }
+      if (now - start < ms && now >= nextLaunch && now >= wordBusyUntil && !opts.only) {
+        launch(now); if (Math.random() < .23) launch(now);
+        nextLaunch = now + rand(390, 720);
       }
-      for (let i = sparks.length - 1; i >= 0; i--) {
-        const s = sparks[i];
-        if (s.tx !== undefined && s.t < FORM + HOLD) {
-          // a word's spark: flies out to its spot in the letter, then holds there with a little twinkle
-          s.t += dt;
-          const k = Math.min(s.t / FORM, 1), e = 1 - Math.pow(1 - k, 3);
-          s.x = s.ox + (s.tx - s.ox) * e; s.y = s.oy + (s.ty - s.oy) * e;
-          g.globalAlpha = k < 1 ? 1 : 0.75 + Math.random() * 0.25; g.fillStyle = s.color; g.beginPath(); g.arc(s.x, s.y, s.dot, 0, Math.PI * 2); g.fill();
-          if (s.outline) { g.strokeStyle = s.outline; g.lineWidth = 0.9; g.stroke(); }
-          continue;
+      g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+      g.clearRect(0, 0, innerWidth, innerHeight);
+      for (let i = flashes.length - 1; i >= 0; i--) {
+        const b = flashes[i], age = (now - b.born) / 1000;
+        if (age > 2.4) { flashes.splice(i, 1); continue; }
+        if (age > .10) {
+          const sz = (b.word ? 22 : 45) * b.scale + age * 21;
+          g.globalAlpha = (b.word ? .05 : .11) * smooth(.1, .55, age) * (1 - smooth(1.2, 2.4, age));
+          g.drawImage(smoke, b.x - sz / 2 + age * 4, b.y - sz / 2 + age * 2, sz, sz * .82);
         }
-        s.vx *= 0.985; s.vy = s.vy * 0.985 + 90 * dt; s.x += s.vx * dt; s.y += s.vy * dt; s.life -= s.fade * dt;
-        if (s.life <= 0) { sparks.splice(i, 1); continue; }
-        g.globalAlpha = s.life; g.fillStyle = s.color; g.beginPath(); g.arc(s.x, s.y, s.dot || 2.4, 0, Math.PI * 2); g.fill();
-        if (s.outline) { g.strokeStyle = s.outline; g.lineWidth = 0.9; g.stroke(); }
       }
-      g.globalAlpha = 1;
-      if (now - start < ms || rockets.length || sparks.length || pending.length || words.some(w => !w.sent)) requestAnimationFrame(frame);
+      g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
+      for (let i = rockets.length - 1; i >= 0; i--) {
+        const r = rockets[i], age = (now - r.born) / 1000;
+        if (age >= r.flight) { burst(r, now); rockets.splice(i, 1); }
+        else drawRocket(r, age);
+      }
+      for (const b of flashes) drawFlash(b, (now - b.born) / 1000);
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const s = sparks[i], age = (now - s.born) / 1000;
+        if (age >= s.end) { sparks.splice(i, 1); continue; }
+        drawStar(s, age);
+      }
+      g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+      if (now - start < ms || rockets.length || sparks.length || flashes.length || pending.length || words.some(w => !w.sent)) requestAnimationFrame(frame);
       else { removeEventListener('resize', size); cv.remove(); if (done) done(); }
     };
     requestAnimationFrame(frame);
