@@ -2920,7 +2920,7 @@
       end: flush
     };
   }
-  function fwOpen() {
+  function fwReady() {
     if (!fwStage) {
       const cv = document.createElement('canvas');
       cv.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;z-index:4;pointer-events:none';
@@ -2929,7 +2929,20 @@
       // the graphics card dropped it (sleep, driver restart): start over with a new stage next time
       cv.addEventListener('webglcontextlost', () => { if (fwStage === st) fwStage = null; });
     }
-    const st = fwStage, { cv, paint, shows } = st;
+    return fwStage;
+  }
+  // Get the graphics card ready once the page has settled, by drawing a couple of sparks off the page; otherwise the first
+  // click stalls for about a quarter second while it prepares.
+  addEventListener('load', () => setTimeout(() => (window.requestIdleCallback || (f => f()))(() => {
+    if (fwStage) return;
+    const { paint } = fwReady();
+    paint.begin(300, 150, 1);
+    paint.add(false); paint.put(160, 0, 96, 96, 50, 50, 40, 40, .1);
+    paint.add(true); paint.put(58, fwRow(GREEN), 24, 24, 50, 50, 8, 8, 1);
+    paint.end();
+  }), 1500));
+  function fwOpen() {
+    const st = fwReady(), { cv, paint, shows } = st;
     if (cv.isConnected) return st;
     const size = () => { st.dpr = Math.min(devicePixelRatio || 1, 2); cv.width = innerWidth * st.dpr; cv.height = innerHeight * st.dpr; };
     size(); addEventListener('resize', size);
