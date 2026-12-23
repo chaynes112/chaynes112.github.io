@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-22T23:47:45Z",
+ "updated": "2026-12-23T02:47:56Z",
  "manual": {
   "Rifle": [
    {
@@ -825,7 +825,7 @@
    }
   },
   "Boys Basketball": {
-   "record": "2-3",
+   "record": "2-4",
    "games": [
     {
      "date": "2026-12-23T00:00:00Z",
@@ -834,13 +834,12 @@
       "name": "Sissonville",
       "nick": "Indians",
       "logo": "sissonville-logo.png",
-      "record": "2-3"
+      "record": "2-4"
      },
      "them": {
       "name": "Calvary Baptist Academy",
       "nick": "Patriots",
-      "logo": null,
-      "record": "5-2"
+      "logo": null
      },
      "rows": [
       [
@@ -853,6 +852,11 @@
       "s": "a5dadf08-21fb-4889-bd84-1d0c6816e29a"
      },
      "where": "Hurricane, WV",
+     "final": {
+      "us": 52,
+      "them": 55,
+      "result": "L"
+     },
      "pairs": [
       [
        "Class",
@@ -887,7 +891,7 @@
       "name": "Sissonville",
       "nick": "Indians",
       "logo": "sissonville-logo.png",
-      "record": "2-3"
+      "record": "2-4"
      },
      "them": {
       "name": "Charleston Catholic",
@@ -939,7 +943,7 @@
       "name": "Sissonville",
       "nick": "Indians",
       "logo": "sissonville-logo.png",
-      "record": "2-3"
+      "record": "2-4"
      },
      "them": {
       "name": "Logan",
@@ -990,12 +994,13 @@
       "name": "Sissonville",
       "nick": "Indians",
       "logo": "sissonville-logo.png",
-      "record": "2-3"
+      "record": "2-4"
      },
      "them": {
       "name": "Ripley",
       "nick": "Vikings",
-      "logo": "ripley-logo.png"
+      "logo": "ripley-logo.png",
+      "record": "1-1"
      },
      "rows": [
       [
@@ -1040,7 +1045,7 @@
       "name": "Sissonville",
       "nick": "Indians",
       "logo": "sissonville-logo.png",
-      "record": "2-3"
+      "record": "2-4"
      },
      "them": {
       "name": "Poca",
@@ -1096,7 +1101,7 @@
       "name": "Sissonville",
       "nick": "Indians",
       "logo": "sissonville-logo.png",
-      "record": "2-3"
+      "record": "2-4"
      },
      "them": {
       "name": "Clay County",
@@ -1147,7 +1152,7 @@
       "name": "Sissonville",
       "nick": "Indians",
       "logo": "sissonville-logo.png",
-      "record": "2-3"
+      "record": "2-4"
      },
      "them": {
       "name": "Wayne",
@@ -1197,13 +1202,12 @@
       "name": "Sissonville",
       "nick": "Indians",
       "logo": "sissonville-logo.png",
-      "record": "2-3"
+      "record": "2-4"
      },
      "them": {
       "name": "Calvary Baptist Academy",
       "nick": "Patriots",
-      "logo": null,
-      "record": "5-2"
+      "logo": null
      },
      "rows": [
       [
@@ -1250,7 +1254,7 @@
       "name": "Sissonville",
       "nick": "Indians",
       "logo": "sissonville-logo.png",
-      "record": "2-3"
+      "record": "2-4"
      },
      "them": {
       "name": "Point Pleasant",
@@ -1301,7 +1305,7 @@
       "name": "Sissonville",
       "nick": "Indians",
       "logo": "sissonville-logo.png",
-      "record": "2-3"
+      "record": "2-4"
      },
      "them": {
       "name": "Charleston Catholic",
@@ -1353,7 +1357,7 @@
       "name": "Sissonville",
       "nick": "Indians",
       "logo": "sissonville-logo.png",
-      "record": "2-3"
+      "record": "2-4"
      },
      "them": {
       "name": "Clay County",
@@ -1404,7 +1408,7 @@
       "name": "Sissonville",
       "nick": "Indians",
       "logo": "sissonville-logo.png",
-      "record": "2-3"
+      "record": "2-4"
      },
      "them": {
       "name": "Buffalo",
@@ -1460,7 +1464,7 @@
       "name": "Sissonville",
       "nick": "Indians",
       "logo": "sissonville-logo.png",
-      "record": "2-3"
+      "record": "2-4"
      },
      "them": {
       "name": "Roane County",
@@ -1515,7 +1519,7 @@
       "name": "Sissonville",
       "nick": "Indians",
       "logo": "sissonville-logo.png",
-      "record": "2-3"
+      "record": "2-4"
      },
      "them": {
       "name": "Wayne",
@@ -1565,7 +1569,7 @@
       "name": "Sissonville",
       "nick": "Indians",
       "logo": "sissonville-logo.png",
-      "record": "2-3"
+      "record": "2-4"
      },
      "them": {
       "name": "Scott",
@@ -1616,7 +1620,7 @@
       "name": "Sissonville",
       "nick": "Indians",
       "logo": "sissonville-logo.png",
-      "record": "2-3"
+      "record": "2-4"
      },
      "them": {
       "name": "Point Pleasant",
@@ -1667,7 +1671,7 @@
       "name": "Sissonville",
       "nick": "Indians",
       "logo": "sissonville-logo.png",
-      "record": "2-3"
+      "record": "2-4"
      },
      "them": {
       "name": "Riverside",
