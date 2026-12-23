@@ -13,7 +13,7 @@
   // The painted mascots (wide screens), fetched early. Dec 20 through Dec 30 both wear Santa hats.
   (function () { const d = new Date();
     window.santaHats = d.getMonth() === 11 && d.getDate() >= 20 && d.getDate() <= 30;
-    window.mascotArt = santaHats ? ['img/mt-santa-rifle.webp?v=2', 'img/indian-santa-spear.webp?v=2'] : ['img/mt-coonskin.webp?v=5', 'img/indian-chief.webp?v=5'];
+    window.mascotArt = santaHats ? ['img/mt-santa-rifle.webp?v=2', 'img/indian-santa-spear.webp?v=3'] : ['img/mt-coonskin.webp?v=5', 'img/indian-chief.webp?v=6'];
     for (const href of mascotArt) document.head.append(Object.assign(document.createElement('link'), { rel: 'preload', as: 'image', media: '(min-width: 1640px)', href })); })();
 </script>
 <meta property="og:type" content="website">
@@ -918,7 +918,8 @@
     // The pictures are scaled so the two men match in height and build (eye to sole: Mountaineer 1401 picture px at
     // 0.14524 units/px, Indian 1354 px at 0.15028); the Indian's box is taller by his headdress.
     // Then the Mountaineer is stretched 3% taller, not wider, from the feet up (the transform on his picture): his hats sit lower,
-    // so at eye level he looked shorter.
+    // so at eye level he looked shorter. The Indian's pictures themselves were then reshaped to the Mountaineer's build (smaller
+    // head, broader and shorter torso, longer legs): hat, shoulders and belt sit at the same heights on both.
     window.paintMascots = on => {
       const mt = document.querySelector('.mascot svg:not(.indian)'), ind = document.querySelector('.mascot svg.indian');
       const a = mt.querySelector('.painted'), b = ind.querySelector('.painted');
@@ -1451,7 +1452,7 @@
   // x so the weapon lies centered under him, y so its underside rests on the ground at his feet.
   const WEAPONS = {
     mtPaint: { empty: santaHats ? 'img/mt-santa.webp' : 'img/mt-coonskin-empty.webp', pic: 'img/mt-rifle.webp?v=2', c: [70.5, 80.3], turn: 50, at: [65.6, 209] },
-    inPaint: { empty: santaHats ? 'img/indian-santa.webp' : 'img/indian-chief-empty.webp', pic: 'img/indian-spear.webp?v=3', c: [120, 90.9], turn: 82, at: [103.8, 218.5] },
+    inPaint: { empty: santaHats ? 'img/indian-santa.webp?v=2' : 'img/indian-chief-empty.webp?v=2', pic: 'img/indian-spear.webp?v=4', c: [120, 90.9], turn: 82, at: [103.8, 218.5] },
     mt: { c: [118, 101], turn: 50, at: [80, 200] },
     in: { c: [121, 104], turn: 90, at: [80, 200] },
   };
@@ -1674,7 +1675,7 @@
     animArt.asked = true;
     const get = (key, src) => { const im = new Image(); im.src = src; im.decode().then(() => { animArt[key] = im; }).catch(() => {}); };
     get('mt', mascotArt[0]); get('ind', mascotArt[1]);
-    get('shot', santaHats ? 'img/mt-santa-shot.webp' : 'img/mt-shot.webp'); get('smoke', 'img/mt-smoke.webp'); get('raise', 'img/in-raise.webp');
+    get('kick', 'img/mt-kick.webp'); get('smoke', 'img/mt-smoke.webp'); get('raise', 'img/in-raise.webp?v=2');
   }
   // a w x h canvas (picture pixels) whose point ox,oy is the top left corner of his 660 px tall picture; draw(ctx, now) paints a
   // frame and returns false when it's over
@@ -1699,9 +1700,9 @@
     return p;
   }
 
-  // The shot, in the original art's pixels (K: to picture pixels): boom at SHOT_AT seconds, arms and musket back at rest by SHOT_AT + 0.53,
-  // smoke gone by 3.4. Firing again before the smoke clears adds to it.
-  const SHOT_AT = 0.23, SHOT_K = [340 / 798, 660 / 1546];
+  // The shot, in the original art's pixels (K: to picture pixels): boom at SHOT_AT seconds (REFIRE after a click while he's
+  // still smoking), arms and musket back at rest 0.45 after it, smoke gone 3.2 after it. Firing again before the smoke clears adds to it.
+  const SHOT_AT = 0.23, REFIRE = 0.05, SHOT_K = [340 / 798, 660 / 1546];
   const shotBits = (() => {
     let seed = 812857;
     const r = () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -1713,32 +1714,29 @@
     return { barrel, lock, sparks };
   })();
   function drawShot(ctx, ages) {   // ages: seconds since each shot's boom, newest last
-    const { mt, shot, smoke } = animArt, [kx, ky] = SHOT_K, X = 76, Y = 144;   // where his picture's corner is on the canvas
+    const { mt, kick, smoke } = animArt, [kx, ky] = SHOT_K, X = 76, Y = 144;   // where his picture's corner is on the canvas
     const cl = x => Math.max(0, Math.min(1, x)), mix = (a, b, t) => a + (b - a) * t, sm = (a, b, x) => { const f = cl((x - a) / (b - a)); return f * f * (3 - 2 * f); };
-    const age = ages[ages.length - 1], cw = 408, ch = 454;
+    const age = ages.findLast(a => a >= 0) ?? ages[0];   // the latest shot that has gone off (or the first, about to)
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
     ctx.drawImage(mt, X, Y);
     // recoil: a short push, then an eased return, blending between the 9 painted steps (0 is his resting picture)
-    let k = 0;
-    if (age > 0 && age < .53) { const u = age < .092 ? age / .092 : 1 - (age - .092) / .438; k = u * u * (3 - 2 * u); }
-    if (k > 0) {
-      const p = k * 9, lo = Math.floor(p), hi = Math.min(9, lo + 1), f = p - lo, ox = X - 34, oy = Y - 10;
-      const step = (n, a) => {
-        if (a <= 0) return;
-        ctx.globalAlpha = a;
-        if (n) ctx.drawImage(shot, (n - 1) % 3 * cw, Math.floor((n - 1) / 3) * ch, cw, ch, ox, oy, cw, ch);
-        else ctx.drawImage(mt, 0, 0, cw - 34, ch - 10, X, Y, cw - 34, ch - 10);
-      };
-      ctx.clearRect(ox, oy, cw, ch);
-      ctx.globalCompositeOperation = 'lighter';   // the two add up to fully solid
-      step(lo, 1 - f); step(hi, f);
-      ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+    // recoil: a hard knock, then his arms bring the musket back up (16 painted steps; the 18th cell is the area they cover)
+    // firing again mid-kick snaps the musket forward just before the next boom, so every shot shows its own full kick
+    const next = ages.find(a => a < 0), ahead = next === undefined ? 1 : Math.min(1, -next / REFIRE);
+    const k = age > 0 ? age / .07 * Math.exp(1 - age / .07) * ahead : 0, n = Math.round(k * 16);
+    if (n) {
+      const cell = i => ctx.drawImage(kick, i % 6 * 420, Math.floor(i / 6) * 476, 420, 476, X - 46, Y - 10, 420, 476);
+      ctx.globalCompositeOperation = 'destination-out'; cell(17);
+      ctx.globalCompositeOperation = 'lighter'; cell(n - 1);
+      ctx.globalCompositeOperation = 'source-over';
     }
     ctx.setTransform(kx, 0, 0, ky, X - 126 * kx, Y - 17 * ky);   // from here on: the original art's pixels
-    const dx = -18 * k, dy = 17 * k, mX = 910 + dx, mY = 55 + dy, lX = 371 + dx, lY = 583 + dy;   // muzzle, lock
+    const tilt = -.0524 * k, tc = Math.cos(tilt), ts = Math.sin(tilt);   // it slides back along the barrel and the muzzle climbs, turning about his rear hand
+    const spot = (x, y) => [372 - 46 * k + tc * (x - 372) - ts * (y - 640), 640 + 44 * k + ts * (x - 372) + tc * (y - 640)];
+    const [mX, mY] = spot(910, 55), [lX, lY] = spot(371, 583);   // muzzle, lock
     const flex = Math.round(12 * sm(-.16, -.015, age) * (1 - sm(.065, .23, age)));   // trigger finger
-    if (flex) ctx.drawImage(smoke, 120 + flex * 40, 130, 34, 34, 365 + dx, 615 + dy, 80, 80);
+    if (flex && !n) ctx.drawImage(smoke, 120 + flex * 40, 130, 34, 34, 365, 615, 80, 80);   // only while the musket is still: the finger pictures have coat and horn around them
     const glow = (x, y, rad, a, col) => {
       const g = ctx.createRadialGradient(x, y, 0, x, y, rad);
       g.addColorStop(0, `rgba(${col}, ${a})`); g.addColorStop(.25, `rgba(${col}, ${a * .39})`); g.addColorStop(1, `rgba(${col}, 0)`);
@@ -1749,9 +1747,11 @@
       glow(lX, lY, 132, .28 * Math.exp(-age * 30), '255, 165, 61'); glow(mX, mY, 210, .35 * Math.exp(-age * 26), '255, 207, 110');
       ctx.globalCompositeOperation = 'source-over';
     }
+    // many shots in a row: each one's smoke thinner, or it would build up into a solid white ball
+    const thin = Math.max(1, ages.reduce((n, t) => n + sm(0, .3, t) * (1 - sm(2.4, 3.1, t)), 0)) ** -.75;
     const puff = (s, x, y, z, a, t) => {
       if (a <= 0.003) return;
-      ctx.save(); ctx.globalAlpha = cl(a); ctx.translate(x, y); ctx.rotate(s.ang + s.spin * t);
+      ctx.save(); ctx.globalAlpha = cl(a) * thin; ctx.translate(x, y); ctx.rotate(s.ang + s.spin * t);
       ctx.drawImage(smoke, s.tex * 128, 0, 128, 128, -z, -z, z * 2, z * 2); ctx.restore();
     };
     for (const t of ages) {
@@ -1790,18 +1790,18 @@
       ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - c * (5 + 9 * e), y - n * (5 + 9 * e)); ctx.stroke();
     }
   }
-  // returns the seconds until the boom, or -1 while he's still recoiling from the last one
+  // returns the seconds until the boom. Every click fires, even mid-kick: only the first of a run waits for the trigger finger
   function fireShot() {
     const now = performance.now(), going = playing.get(mascot);
-    if (going) {
-      if (now - going.shots[going.shots.length - 1] < (SHOT_AT + .53) * 1000) return -1;
-      going.shots.push(now); return SHOT_AT;
+    if (going) {   // shots: the times of the booms
+      const boom = Math.max(now + REFIRE * 1000, going.shots[going.shots.length - 1] + 60);
+      going.shots.push(boom); return (boom - now) / 1000;
     }
-    if (!animArt.mt || !animArt.shot || !animArt.smoke) return 0;
-    const shots = [now];
+    if (!animArt.mt || !animArt.kick || !animArt.smoke) return 0;
+    const shots = [now + SHOT_AT * 1000];
     playAnim(mascot, animArt.mt, 640, 816, 76, 144, (ctx, t) => {
-      while (shots.length && t - shots[0] > 3400) shots.shift();
-      if (shots.length) drawShot(ctx, shots.map(s => (t - s) / 1000 - SHOT_AT));
+      while (shots.length && t - shots[0] > 3200) shots.shift();
+      if (shots.length) drawShot(ctx, shots.map(s => (t - s) / 1000));
       return shots.length > 0;
     }).shots = shots;
     return SHOT_AT;
@@ -1900,6 +1900,7 @@
   }
   let shots = 0;   // no reload wait: every click fires
 
+  let lastBoom = null;   // the last shot's volume: it fades under the next one, so fast firing doesn't pile up into distortion
   function gunshotSound(delay = 0) {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
@@ -1907,6 +1908,8 @@
     if (audio.state !== 'running') audio.resume().catch(() => {});   // iOS can also leave it 'interrupted'
     loadToasty();
     const t = audio.currentTime + delay;
+    if (lastBoom) lastBoom.gain.setTargetAtTime(0, t, 0.07);
+    const out = lastBoom = audio.createGain(); out.connect(audio.destination);
     // heavy black powder: a darker crack with a long rolling tail
     const len = Math.floor(audio.sampleRate * 1.7), buf = audio.createBuffer(1, len, audio.sampleRate), d = buf.getChannelData(0);
     for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
@@ -1916,13 +1919,13 @@
     const crack = audio.createGain();
     crack.gain.setValueAtTime(0.0001, t); crack.gain.exponentialRampToValueAtTime(0.55, t + 0.004);
     crack.gain.exponentialRampToValueAtTime(0.0001, t + 1.6);
-    noise.connect(tone).connect(crack).connect(audio.destination);
+    noise.connect(tone).connect(crack).connect(out);
     // the boom: a big low thump underneath
     const thump = audio.createOscillator(), tg = audio.createGain();
     thump.type = 'sine';
     thump.frequency.setValueAtTime(90, t); thump.frequency.exponentialRampToValueAtTime(28, t + 0.6);
     tg.gain.setValueAtTime(0.0001, t); tg.gain.exponentialRampToValueAtTime(0.9, t + 0.01); tg.gain.exponentialRampToValueAtTime(0.0001, t + 0.7);
-    thump.connect(tg).connect(audio.destination);
+    thump.connect(tg).connect(out);
     noise.start(t); noise.stop(t + 1.7); thump.start(t); thump.stop(t + 0.75);
   }
 
@@ -1940,10 +1943,9 @@
 
   mascot.addEventListener('click', () => {
     if (mascot.dataset.gone) return;   // taken by the UFO
-    // painted: the animation carries its own flash and smoke, and the boom lands on the flash (a click mid-recoil is ignored)
+    // painted: the animation carries its own flash and smoke, and the boom lands on the flash
     if (mascot.classList.contains('paint')) {
       const wait = fireShot();
-      if (wait < 0) return;
       gunshotSound(wait);
       if (++shots % 3 === 0) setTimeout(() => toastyPop('toasty'), wait * 1000 + 400);
       return;
