@@ -1459,7 +1459,7 @@
   const SVGNS = 'http://www.w3.org/2000/svg';
   const weaponOf = fig => WEAPONS[(fig.classList.contains('indian') ? 'in' : 'mt') + (fig.classList.contains('paint') ? 'Paint' : '')];
   function dropWeapon(fig) {
-    stopAnim(fig);   // back to his picture if he was mid-shot or raising his spear
+    stopAnim(fig);   // back to his picture if he was mid-shot or mid-stamp
     const w = weaponOf(fig), box = fig.closest('.mascot');
     const ov = document.createElementNS(SVGNS, 'svg');
     ov.setAttribute('viewBox', fig.getAttribute('viewBox')); ov.setAttribute('class', 'dropped'); ov.setAttribute('aria-hidden', 'true');
@@ -1664,7 +1664,7 @@
   // Click the Mountaineer: flintlock fires -- pan flash, muzzle flash, recoil, boom, then a drifting cloud of smoke
   const mascot = document.querySelector('.mascot svg');
   // The painted mascots' click animations (wide screens; art and motion from the Final-Mascot-Collection, shrunk to the pictures'
-  // size): the Mountaineer fires (trigger finger, recoil, flash, sparks, drifting smoke) and the Indian raises his spear.
+  // size): the Mountaineer fires (trigger finger, recoil, flash, sparks, drifting smoke) and the Indian stamps his spear.
   // Each plays on a canvas laid exactly over his picture, which is see-through meanwhile (so it still takes the clicks).
   // Fetched once the page has loaded; a click before that only makes the sound.
   const playing = new Map();   // mascot svg -> { cv, stop, ... } while his animation runs
@@ -1675,7 +1675,7 @@
     animArt.asked = true;
     const get = (key, src) => { const im = new Image(); im.src = src; im.decode().then(() => { animArt[key] = im; }).catch(() => {}); };
     get('mt', mascotArt[0]); get('ind', mascotArt[1]);
-    get('kick', 'img/mt-kick.webp?v=2'); get('smoke', 'img/mt-smoke.webp'); get('raise', 'img/in-raise.webp?v=2');
+    get('kick', 'img/mt-kick.webp?v=2'); get('smoke', 'img/mt-smoke.webp'); get('stamp', 'img/in-stamp.webp');
   }
   // a w x h canvas (picture pixels) whose point ox,oy is the top left corner of his 660 px tall picture; draw(ctx, now) paints a
   // frame and returns false when it's over
@@ -1807,33 +1807,52 @@
     return SHOT_AT;
   }
 
-  // The spear: 45 painted steps up at 50 a second, a third of a second at the top, and back down the same way.
-  // A click on the way down sends it back up from there.
-  const RAISE_MS = 880, HOLD_MS = 340;
-  function raiseSpear() {
-    const now = performance.now(), going = playing.get(indian);
-    const height = t => t < RAISE_MS ? t / RAISE_MS : t < RAISE_MS + HOLD_MS ? 1 : 1 - (t - RAISE_MS - HOLD_MS) / RAISE_MS;   // 0 to 1
-    if (going) {
-      const t = now - going.start;
-      if (t > RAISE_MS + HOLD_MS) going.start = now - Math.max(0, height(t)) * RAISE_MS;
-      return;
+  // The stamp: he lifts the spear (up to 13 painted steps) and slams its butt on the ground, his body giving a little with it.
+  // Every click is one slam; clicks in quick succession get quicker, lower ones.
+  const STAMP_AT = 0.5, STAMP_TOP = 13;   // seconds from the click to the slam
+  const smooth = u => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); };
+  const jolt = t => t <= 0 ? 0 : 1.95 * Math.exp(-8 * t) * Math.sin(15 * t);   // up to about 1 quickly, then a small swing past rest
+  const leanCv = document.createElement('canvas');
+  function drawStamp(ctx, n, lean, squash) {   // his picture's corner is at 20,238 on a 384 x 898 canvas
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, 384, 898);
+    ctx.drawImage(animArt.ind, 20, 238);
+    // the steps cover only his arm and the spear, so they fit under either hat; the middle piece starts 14 px in, to leave the
+    // front of the headdress or Santa hat alone
+    if (n > 0) for (const [x, y, hh] of [[0, 0, 280], [14, 280, 65], [0, 345, 527]]) {
+      const sx = (n - 1) % 7 * 144, sy = Math.floor((n - 1) / 7) * 872;
+      ctx.clearRect(218 + x, 2 + y, 146 - x, hh);
+      ctx.drawImage(animArt.stamp, sx + x, sy + y, 144 - x, hh, 218 + x, 2 + y, 144 - x, hh);
     }
-    if (!animArt.ind || !animArt.raise) return;
-    const p = playAnim(indian, animArt.ind, 344, 898, 0, 238, (ctx, t) => {
-      const going = playing.get(indian), h = going.start ? height(Math.max(0, t - going.start)) : 0;
-      if (h < 0) return false;
-      const n = Math.round(h * 44), sx = n % 15 * 144, sy = Math.floor(n / 15) * 872;
-      ctx.clearRect(0, 0, 344, 898);
-      ctx.drawImage(animArt.ind, 0, 238);
-      // the steps cover only his arm and the spear, so they fit under either hat; the middle piece starts 14 px in, to leave the
-      // front of the headdress or Santa hat alone
-      for (const [x, y, hh] of [[0, 0, 280], [14, 280, 65], [0, 345, 527]]) {
-        ctx.clearRect(198 + x, 2 + y, 146 - x, hh);
-        ctx.drawImage(animArt.raise, sx + x, sy + y, 144 - x, hh, 198 + x, 2 + y, 144 - x, hh);
+    if (Math.abs(lean) < .05 && Math.abs(squash - 1) < .0002) return;
+    leanCv.width = 384; leanCv.height = 898;   // leaning from the feet up, row by row, then squashed toward them
+    const c = leanCv.getContext('2d');
+    for (let y = 0; y < 898; y += 2) c.drawImage(ctx.canvas, 0, y, 384, 2, lean * smooth(1 - (y - 238) / 630), y, 384, 2);
+    ctx.clearRect(0, 0, 384, 898);
+    ctx.drawImage(leanCv, 0, 0, 384, 898, 0, 898 * (1 - squash), 384, 898 * squash);
+  }
+  function stampSpear() {   // returns the seconds until the slam
+    const now = performance.now(), going = playing.get(indian);
+    if (going) {
+      const last = going.hits[going.hits.length - 1].at, at = Math.max(now + 200, last + 160);
+      going.hits.push({ from: Math.max(now, last), at }); return (at - now) / 1000;
+    }
+    if (!animArt.ind || !animArt.stamp) return 0;
+    const hits = [{ from: now, at: now + STAMP_AT * 1000 }];
+    playAnim(indian, animArt.ind, 384, 898, 20, 238, (ctx, t) => {
+      while (hits.length > 1 && t - hits[0].at > 900) hits.shift();
+      if (t - hits[hits.length - 1].at > 800) return false;
+      let h = 0;
+      const next = hits.find(x => t < x.at);
+      if (next && t > next.from) {   // up, a moment at the top, and down hard in the last tenth of a second
+        const gap = (next.at - next.from) / 1000, u = (t - next.from) / 1000, down = Math.min(.1, gap * .4), top = Math.min(1, gap / STAMP_AT) ** .7;
+        h = top * (u < gap - down ? smooth(u / (gap - down - .04)) : 1 - ((u - gap + down) / down) ** 2);
       }
+      const hit = Math.min(1.2, hits.reduce((n, x) => n + jolt((t - x.at) / 1000), 0));
+      drawStamp(ctx, Math.round(h * STAMP_TOP), -7 * h + 4 * hit, 1 + .008 * h - .016 * hit);
       return true;
-    });
-    p.start = now;
+    }).hits = hits;
+    return STAMP_AT;
   }
   // One mascot per section: narrow screens -- the Mountaineer stands under the WVU cards, the Indian under the Sissonville
   // cards; wide screens (one box fixed on the mountains) -- the Indian once the Sissonville cards reach mid-screen, else the Mountaineer
@@ -2005,11 +2024,11 @@
   }
   indian.addEventListener('click', () => {
     if (indian.dataset.gone) return;   // taken by the UFO
-    // the painted chief (wide screens): he raises his spear to the drum
+    // the painted chief (wide screens): he stamps his spear on the ground, the drum on the slam
     if (indian.classList.contains('paint')) {
-      raiseSpear();
-      drumSound(0);
-      if (++stamps % 3 === 0) setTimeout(() => toastyPop('frosty'), 400);
+      const wait = stampSpear();
+      drumSound(wait);
+      if (++stamps % 3 === 0) setTimeout(() => toastyPop('frosty'), wait * 1000 + 400);
       return;
     }
     // up off the ground, then down hard with a little squash; the drum hits as he lands (0.22 s in)
