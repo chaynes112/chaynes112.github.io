@@ -1675,7 +1675,7 @@
     animArt.asked = true;
     const get = (key, src) => { const im = new Image(); im.src = src; im.decode().then(() => { animArt[key] = im; }).catch(() => {}); };
     get('mt', mascotArt[0]); get('ind', mascotArt[1]);
-    get('kick', 'img/mt-kick.webp'); get('smoke', 'img/mt-smoke.webp'); get('raise', 'img/in-raise.webp?v=2');
+    get('kick', 'img/mt-kick.webp?v=2'); get('smoke', 'img/mt-smoke.webp'); get('raise', 'img/in-raise.webp?v=2');
   }
   // a w x h canvas (picture pixels) whose point ox,oy is the top left corner of his 660 px tall picture; draw(ctx, now) paints a
   // frame and returns false when it's over
