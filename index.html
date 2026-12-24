@@ -10,7 +10,19 @@
 <link rel="apple-touch-icon" href="wvu-logo.png">
 <link rel="canonical" href="https://chuckhaynes.com/">
 <script>
-  // The painted mascots (wide screens), fetched early. Dec 20 through Dec 30 both wear Santa hats.
+  // The night sky (1672x941, covering the screen, top-aligned) is centered, except on squarish screens (an unfolded phone, a
+  // narrow window): there it slides right just enough that the whole moon shows, to the right of the north star. Upright phones
+  // use a picture without the moon. Gives the picture's left edge in CSS pixels.
+  window.skyLeft = (w = innerWidth, h = innerHeight) => {
+    const sc = Math.max(w / 1672, h / 941), mid = (w - 1672 * sc) / 2;
+    return w / h <= 0.8 ? mid : Math.min(0, Math.max(mid, 76 - 331 * sc));   // 331: the moon's left edge on the picture
+  };
+  const setSky = () => {   // 50%: centered
+    const x = skyLeft(), mid = (innerWidth - 1672 * Math.max(innerWidth / 1672, innerHeight / 941)) / 2;
+    document.documentElement.style.setProperty('--sky-x', x - mid < 1 ? '50%' : x + 'px');
+  };
+  setSky(); addEventListener('resize', setSky);
+  // The painted mascots, fetched early on wide screens, where they show right away. Dec 20 through Dec 30 both wear Santa hats.
   (function () { const d = new Date();
     window.santaHats = d.getMonth() === 11 && d.getDate() >= 20 && d.getDate() <= 30;
     window.mascotArt = santaHats ? ['img/mt-santa-rifle.webp?v=2', 'img/indian-santa-spear.webp?v=3'] : ['img/mt-coonskin.webp?v=5', 'img/indian-chief.webp?v=6'];
@@ -54,7 +66,7 @@
      edge; on a screen wider than the picture the buildings ride up a little against the hills. */
   body::before, #bg-wvu, #bg-sv { content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
                                   background-position: center bottom; background-size: cover; background-repeat: no-repeat; }
-  body::before { background-position: center top; }
+  body::before { background-position: var(--sky-x, 50%) top; }   /* --sky-x: see skyLeft in the head */
   body::before { background-color: var(--deep); background-image: url("img/bg-night.jpg"); }
   #bg-wvu { background-image: url("img/bg-wvu-layer.webp?v=2"); }
   #bg-sv { background-image: url("img/bg-sv-layer.webp?v=6"); opacity: 0; }
@@ -68,7 +80,7 @@
   }
   /* outside basketball season (Apr 16 - Nov 30; .hoops is set on <html> by the script at the end of <head>): the WVU layer is
      the full football stadium scene instead */
-  html:not(.hoops) #bg-wvu { background-color: var(--deep); background-image: url("img/bg-desktop.jpg"); background-position: center top; }
+  html:not(.hoops) #bg-wvu { background-color: var(--deep); background-image: url("img/bg-desktop.jpg"); background-position: var(--sky-x, 50%) top; }
   @media (max-aspect-ratio: 4/5) {
     html:not(.hoops) #bg-wvu { background-image: url("img/bg-mobile.jpg"); }
   }
@@ -79,9 +91,9 @@
   #meteor { position: fixed; inset: 0; z-index: 0; width: 100vw; height: 100vh; pointer-events: none; }
   /* stars only in the night sky above the tree line, never over the moon or a building (either one, so nothing changes as the
      buildings crossfade): the sky mask, placed like the night picture (top), minus the buildings' outlines, placed like them (bottom) */
-  #stars { -webkit-mask: url("img/stars-mask.png?v=5") center top / cover no-repeat, url("img/stars-cut.png") center bottom / cover no-repeat;
+  #stars { -webkit-mask: url("img/stars-mask.png?v=5") var(--sky-x, 50%) top / cover no-repeat, url("img/stars-cut.png") center bottom / cover no-repeat;
            -webkit-mask-composite: source-out;
-           mask: url("img/stars-mask.png?v=5") center top / cover no-repeat, url("img/stars-cut.png") center bottom / cover no-repeat;
+           mask: url("img/stars-mask.png?v=5") var(--sky-x, 50%) top / cover no-repeat, url("img/stars-cut.png") center bottom / cover no-repeat;
            mask-composite: subtract; }
   html:not(.hoops) #stars { -webkit-mask-image: url("img/stars-mask.png?v=5"), url("img/stars-cut-sv.png"); mask-image: url("img/stars-mask.png?v=5"), url("img/stars-cut-sv.png"); }
   @media (max-aspect-ratio: 4/5) {
@@ -312,11 +324,11 @@
   .games .team-logo { display: block; width: 100%; height: auto; filter: drop-shadow(0 4px 10px rgba(0,0,0,.45)); }
   /* Cartoon Mountaineer with the WVU cards, Sissonville Indian with the Sissonville cards: on narrow screens each stands
      under its own section; on wide ones one at a time stands on the mountains -- whichever section is on screen */
-  .mascot { position: relative; display: flex; width: 120px; margin: 2rem auto 0; pointer-events: none; }
+  .mascot { position: relative; display: flex; width: 170px; margin: 2rem auto 0; pointer-events: none; }
   .mascot[hidden], .mascot svg.off { display: none; }
-  /* wide screens never show the cartoons, not even for the moment before the script after them switches to the painted ones
+  /* the cartoons never show, not even for the moment before the script after them switches to the painted ones
      (same width as in paintMascots and place) */
-  @media (min-width: 1640px) { .mascot svg:not(.paint):not(.dropped) { visibility: hidden; } }
+  .mascot svg:not(.paint):not(.dropped) { visibility: hidden; }
   /* the weapon a mascot drops when the UFO's beam takes him (see dropWeapon), lying on the ground where he stood */
   .mascot svg.dropped { position: absolute; pointer-events: none; }
   .mascot svg.off + svg.dropped { display: none; }
@@ -331,7 +343,7 @@
   /* the painted Mountaineer: an image inside the cartoon's SVG (so clicks still reach the same handler), flipped through
      painted frames when he fires; the cartoon's own parts are hidden meanwhile */
   .mascot svg .painted { display: none; }
-  .mascot svg.paint .painted { display: inline; pointer-events: auto; cursor: default; }
+  .mascot svg.paint .painted { display: inline; pointer-events: auto; cursor: default; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
   .mascot svg.paint > ellipse, .mascot svg.paint .bob > :not(.ready):not(.smoke),
   .mascot svg.paint .recoil > :not(g), .mascot svg.paint .recoil > g > :not(.flash) { display: none; }
   .mascot svg.paint .bob, .mascot svg.paint .ready { animation: none; }
@@ -914,7 +926,7 @@
   <script>
     // Wide screens: switch to the painted mascots right here. The main script only runs once the MIDI library (from jsDelivr,
     // further down) has downloaded, which can take a few seconds on a refresh, and until then the cartoons would show.
-    // place() in the main script calls this again on resize (off on narrow screens: the cartoons).
+    // (The cartoons are no longer shown on any screen.)
     // The pictures are scaled so the two men match in height and build (eye to sole: Mountaineer 1401 picture px at
     // 0.14524 units/px, Indian 1354 px at 0.15028); the Indian's box is taller by his headdress.
     // Then the Mountaineer is stretched 3% taller, not wider, from the feet up (the transform on his picture): his hats sit lower,
@@ -928,7 +940,7 @@
       mt.setAttribute('viewBox', on ? '0 0 161 221.2' : '0 0 160 220');
       ind.setAttribute('viewBox', on ? '0 0 161 235.6' : '0 0 160 220');
     };
-    if (matchMedia('(min-width: 1640px)').matches) paintMascots(true);
+    paintMascots(true);
   </script>
   <script>
     // Wide screens, page reloaded (or back/forward) while the Indian was showing: show him right away. The browser only scrolls
@@ -1176,7 +1188,8 @@
   // a spot (CSS pixels) on a picture placed like the background: cover, centered, top-aligned (the sky) or bottom-aligned
   // (the buildings) -> [ix, iy] or null if off it
   function spot(pic, X, Y, bottom) {
-    const sc = Math.max(innerWidth / pic.w, innerHeight / pic.h), ix = Math.floor((X - (innerWidth - pic.w * sc) / 2) / sc);
+    const sc = Math.max(innerWidth / pic.w, innerHeight / pic.h), left = bottom || pic.w < 1672 ? (innerWidth - pic.w * sc) / 2 : skyLeft();
+    const ix = Math.floor((X - left) / sc);
     const iy = Math.floor((Y - (bottom ? innerHeight - pic.h * sc : 0)) / sc);
     return ix < 0 || ix >= pic.w || iy < 0 || iy >= pic.h ? null : [ix, iy];
   }
@@ -1292,7 +1305,7 @@
     const fetchPic = src => blobs[src] || (blobs[src] = fetch(src).then(r => { if (!r.ok) throw Error(r.status); return r.blob(); }));
     let turn = 0, flying = false;
     const place = () => {
-      const sc = Math.max(innerWidth / 1672, innerHeight / 941), ox = (innerWidth - 1672 * sc) / 2;
+      const sc = Math.max(innerWidth / 1672, innerHeight / 941), ox = skyLeft();
       return { sc, ox };
     };
     function size() {
@@ -1903,11 +1916,16 @@
       const release = () => setTimeout(() => { window.mascotHold = false; pick(); }, 300);
       if (document.readyState === 'complete') release(); else addEventListener('load', release);
     }
+    const nearMascot = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { nearMascot.disconnect(); loadAnims(); } }, { rootMargin: '100% 0px' });
     const place = () => {
-      // wide: the painted Mountaineer (loaded only here), framed by his own view box; narrow: the cartoon
+      // the painted mascots on every screen, each framed by his own view box
       // (pictures, classes and view boxes: paintMascots, in the script right after the mascots)
-      paintMascots(wide.matches);
-      if (wide.matches) { if (document.readyState === 'complete') loadAnims(); else addEventListener('load', loadAnims, { once: true }); }
+      paintMascots(true);
+      // the animations' pictures: right after the page has loaded on wide screens; elsewhere once a mascot is about a screen away
+      // (looked for from the first scroll, or 4 s after the load: until the cards fill in, the page is short and everything is near)
+      const watch = () => { nearMascot.observe(boxWvu); nearMascot.observe(boxSv); };
+      if (!wide.matches) { addEventListener('scroll', watch, { once: true, passive: true }); setTimeout(watch, 4000); }
+      else if (document.readyState === 'complete') loadAnims(); else addEventListener('load', loadAnims, { once: true });
       if (wide.matches) { boxSv.prepend(figWvu); boxWvu.hidden = true; pick(); }
       else { boxWvu.append(figWvu); boxWvu.hidden = false; figWvu.classList.remove('off'); figSv.classList.remove('off'); }
     };
