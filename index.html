@@ -11,14 +11,15 @@
 <link rel="canonical" href="https://chuckhaynes.com/">
 <script>
   // The night sky (1672x941, covering the screen, top-aligned) is centered, except on squarish screens (an unfolded phone, a
-  // narrow window): there it slides right just enough that the whole moon shows, to the right of the north star. Upright phones
-  // use a picture without the moon. Gives the picture's left edge in CSS pixels.
+  // narrow window): there it slides right just enough that the whole moon shows, and the north star moves into the corner,
+  // left of the moon (.star-corner). Upright phones use a picture without the moon. Gives the picture's left edge in CSS pixels.
   window.skyLeft = (w = innerWidth, h = innerHeight) => {
     const sc = Math.max(w / 1672, h / 941), mid = (w - 1672 * sc) / 2;
-    return w / h <= 0.8 ? mid : Math.min(0, Math.max(mid, 76 - 331 * sc));   // 331: the moon's left edge on the picture
+    return w / h <= 0.8 ? mid : Math.min(0, Math.max(mid, 40 - 331 * sc));   // 331: the moon's left edge on the picture
   };
   const setSky = () => {   // 50%: centered
-    const x = skyLeft(), mid = (innerWidth - 1672 * Math.max(innerWidth / 1672, innerHeight / 941)) / 2;
+    const x = skyLeft(), sc = Math.max(innerWidth / 1672, innerHeight / 941), mid = (innerWidth - 1672 * sc) / 2;
+    document.documentElement.classList.toggle('star-corner', innerWidth / innerHeight > 0.8 && mid + 331 * sc < 76);   // the moon would crowd the star's usual spot
     document.documentElement.style.setProperty('--sky-x', x - mid < 1 ? '50%' : x + 'px');
   };
   setSky(); addEventListener('resize', setSky);
@@ -108,6 +109,8 @@
   @keyframes north { 50% { opacity: .72; transform: scale(.9); } }
   #bare { position: fixed; z-index: 6; left: 22px; top: calc(22px + env(safe-area-inset-top, 0px)); width: 44px; height: 44px;
           padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: default; -webkit-tap-highlight-color: transparent; }
+  .star-corner #north { left: 2px; top: calc(5px + env(safe-area-inset-top, 0px)); }
+  .star-corner #bare { left: -9px; top: calc(-6px + env(safe-area-inset-top, 0px)); }
   #bare:focus { outline: none; }
   #bare:focus-visible { outline: 2px solid rgba(255, 224, 130, .7); }
   body > *:not(#bg-wvu, #bg-sv, #bg-shade, #bare, #north) { transition: opacity .4s ease; }
