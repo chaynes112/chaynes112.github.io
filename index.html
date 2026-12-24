@@ -1808,8 +1808,9 @@
   }
 
   // The stamp: he lifts the spear (up to 13 painted steps) and slams its butt on the ground, his body giving a little with it.
-  // Every click is one slam; clicks in quick succession get quicker, lower ones.
-  const STAMP_AT = 0.5, STAMP_TOP = 13;   // seconds from the click to the slam
+  // Every slam starts from the full height. Clicking again while he's at it makes the next one quicker, and one more click can wait
+  // its turn; clicks beyond that do nothing (he couldn't get the spear all the way up in between).
+  const STAMP_AT = 0.5, AGAIN_AT = 0.28, STAMP_TOP = 13;   // seconds from the click to the slam, and from one slam to the next
   const smooth = u => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); };
   const jolt = t => t <= 0 ? 0 : 1.95 * Math.exp(-8 * t) * Math.sin(15 * t);   // up to about 1 quickly, then a small swing past rest
   const leanCv = document.createElement('canvas');
@@ -1831,11 +1832,12 @@
     ctx.clearRect(0, 0, 384, 898);
     ctx.drawImage(leanCv, 0, 0, 384, 898, 0, 898 * (1 - squash), 384, 898 * squash);
   }
-  function stampSpear() {   // returns the seconds until the slam
+  function stampSpear() {   // returns the seconds until the slam, or -1 if the click is one too many
     const now = performance.now(), going = playing.get(indian);
     if (going) {
-      const last = going.hits[going.hits.length - 1].at, at = Math.max(now + 200, last + 160);
-      going.hits.push({ from: Math.max(now, last), at }); return (at - now) / 1000;
+      if (going.hits.filter(x => x.at > now).length > 1) return -1;
+      const from = Math.max(now, going.hits[going.hits.length - 1].at), at = from + AGAIN_AT * 1000;
+      going.hits.push({ from, at }); return (at - now) / 1000;
     }
     if (!animArt.ind || !animArt.stamp) return 0;
     const hits = [{ from: now, at: now + STAMP_AT * 1000 }];
@@ -1845,8 +1847,8 @@
       let h = 0;
       const next = hits.find(x => t < x.at);
       if (next && t > next.from) {   // up, a moment at the top, and down hard in the last tenth of a second
-        const gap = (next.at - next.from) / 1000, u = (t - next.from) / 1000, down = Math.min(.1, gap * .4), top = Math.min(1, gap / STAMP_AT) ** .7;
-        h = top * (u < gap - down ? smooth(u / (gap - down - .04)) : 1 - ((u - gap + down) / down) ** 2);
+        const gap = (next.at - next.from) / 1000, u = (t - next.from) / 1000, down = .1;
+        h = u < gap - down ? smooth(u / (gap - down - .04)) : 1 - ((u - gap + down) / down) ** 2;
       }
       const hit = Math.min(1.2, hits.reduce((n, x) => n + jolt((t - x.at) / 1000), 0));
       drawStamp(ctx, Math.round(h * STAMP_TOP), -7 * h + 4 * hit, 1 + .008 * h - .016 * hit);
@@ -2027,6 +2029,7 @@
     // the painted chief (wide screens): he stamps his spear on the ground, the drum on the slam
     if (indian.classList.contains('paint')) {
       const wait = stampSpear();
+      if (wait < 0) return;
       drumSound(wait);
       if (++stamps % 3 === 0) setTimeout(() => toastyPop('frosty'), wait * 1000 + 400);
       return;
