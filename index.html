@@ -1790,11 +1790,14 @@
       ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - c * (5 + 9 * e), y - n * (5 + 9 * e)); ctx.stroke();
     }
   }
-  // returns the seconds until the boom. Every click fires, even mid-kick: only the first of a run waits for the trigger finger
+  // returns the seconds until the boom, or -1 if the click is one too many. He fires again even mid-kick (only the first shot of a
+  // run waits for the trigger finger), but never closer than 0.14 s apart, so each shot has room for its full kick; two more clicks
+  // can wait their turn
   function fireShot() {
     const now = performance.now(), going = playing.get(mascot);
     if (going) {   // shots: the times of the booms
-      const boom = Math.max(now + REFIRE * 1000, going.shots[going.shots.length - 1] + 60);
+      if (going.shots.filter(b => b > now).length > 2) return -1;
+      const boom = Math.max(now + REFIRE * 1000, going.shots[going.shots.length - 1] + 140);
       going.shots.push(boom); return (boom - now) / 1000;
     }
     if (!animArt.mt || !animArt.kick || !animArt.smoke) return 0;
@@ -1967,6 +1970,7 @@
     // painted: the animation carries its own flash and smoke, and the boom lands on the flash
     if (mascot.classList.contains('paint')) {
       const wait = fireShot();
+      if (wait < 0) return;
       gunshotSound(wait);
       if (++shots % 3 === 0) setTimeout(() => toastyPop('toasty'), wait * 1000 + 400);
       return;
