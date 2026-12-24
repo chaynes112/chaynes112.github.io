@@ -1731,7 +1731,7 @@
     return { barrel, lock, sparks };
   })();
   function drawShot(ctx, ages, up) {   // up: how far he has the musket hoisted, 0 to 1   // ages: seconds since each shot's boom, newest last
-    const { mt, kick, hoist, smoke } = animArt, [kx, ky] = SHOT_K, X = 76, Y = 144;   // where his picture's corner is on the canvas
+    const { mt, kick, hoist, smoke } = animArt, [kx, ky] = SHOT_K, X = 76, Y = 304;   // where his picture's corner is on the canvas
     const cl = x => Math.max(0, Math.min(1, x)), mix = (a, b, t) => a + (b - a) * t, sm = (a, b, x) => { const f = cl((x - a) / (b - a)); return f * f * (3 - 2 * f); };
     const age = ages.findLast(a => a >= 0) ?? ages[0];   // the latest shot that has gone off (or the first, about to)
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -1790,7 +1790,7 @@
         const x = mix(mX, hX, away) + .71 * s.along * rel + s.side * .48 * rel + s.drift * a + Math.sin(s.phase + a * 2.3) * 14 * rel;
         const y = mix(mY, hY, away) - .7 * s.along * rel + s.side * .6 * rel - s.rise * a * .45 + Math.cos(s.phase + a * 1.9) * 13 * rel;
         // each puff fades out before the canvas's top and right edges
-        const e = sm(0, .075, a) * (1 - sm(.25, s.life, a)) * (.94 - .16 * rel) * sm(0, 78, y + 320) * sm(0, 95, 1448 - x);
+        const e = sm(0, .075, a) * (1 - sm(.25, s.life, a)) * (.94 - .16 * rel) * sm(0, 140, y + 695) * sm(0, 95, 1448 - x);
         puff(s, x, y, 3 + s.size * rel + s.growth * Math.pow(a, .85) * .55, s.alpha * e, a);
       }
       for (const s of shotBits.lock) {
@@ -1829,7 +1829,7 @@
     }
     if (!animArt.mt || !animArt.kick || !animArt.hoist || !animArt.smoke) return 0;
     const shots = [{ from: now, at: now + SHOT_AT * 1000, first: true }];
-    playAnim(mascot, animArt.mt, 640, 816, 76, 144, (ctx, t) => {
+    playAnim(mascot, animArt.mt, 640, 976, 76, 304, (ctx, t) => {
       while (shots.length && t - shots[0].at > 3200) shots.shift();
       if (!shots.length) return false;
       const next = shots.find(b => t < b.at), last = shots.findLast(b => t >= b.at);
