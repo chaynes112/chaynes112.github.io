@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24T14:47:46Z",
+ "updated": "2026-12-24T15:48:02Z",
  "manual": {
   "Rifle": [
    {
@@ -318,171 +318,6 @@
      ]
     ]
    }
-  ],
-  "Baseball": [
-   {
-    "date": "2027-02-19T17:00:00Z",
-    "where": "Charleston, SC",
-    "prefix": "at",
-    "us": {
-     "name": "West Virginia",
-     "short": "WVU",
-     "nick": "Mountaineers",
-     "logo": "WVU_CARD_LOGO",
-     "record": "0-0 (0-0)"
-    },
-    "them": {
-     "name": "College of Charleston",
-     "short": "COFC",
-     "nick": "Cougars",
-     "logo": "https://dxbhsrqyrr690.cloudfront.net/sidearm.nextgen.sites/wvuni.sidearmsports.com/images/logos/Charleston.png",
-     "record": "0-0 (0-0)"
-    },
-    "pairs": [
-     [
-      "Conference",
-      "Big 12",
-      "CAA"
-     ]
-    ],
-    "rows": [
-     [
-      "Venue",
-      "The Ballpark at Patriots Point"
-     ]
-    ],
-    "timeTBA": true
-   },
-   {
-    "date": "2027-02-20T17:00:00Z",
-    "where": "Charleston, SC",
-    "prefix": "at",
-    "us": {
-     "name": "West Virginia",
-     "short": "WVU",
-     "nick": "Mountaineers",
-     "logo": "WVU_CARD_LOGO",
-     "record": "0-0 (0-0)"
-    },
-    "them": {
-     "name": "College of Charleston",
-     "short": "COFC",
-     "nick": "Cougars",
-     "logo": "https://dxbhsrqyrr690.cloudfront.net/sidearm.nextgen.sites/wvuni.sidearmsports.com/images/logos/Charleston.png",
-     "record": "0-0 (0-0)"
-    },
-    "pairs": [
-     [
-      "Conference",
-      "Big 12",
-      "CAA"
-     ]
-    ],
-    "rows": [
-     [
-      "Venue",
-      "The Ballpark at Patriots Point"
-     ]
-    ],
-    "timeTBA": true
-   },
-   {
-    "date": "2027-02-21T17:00:00Z",
-    "where": "Charleston, SC",
-    "prefix": "at",
-    "us": {
-     "name": "West Virginia",
-     "short": "WVU",
-     "nick": "Mountaineers",
-     "logo": "WVU_CARD_LOGO",
-     "record": "0-0 (0-0)"
-    },
-    "them": {
-     "name": "College of Charleston",
-     "short": "COFC",
-     "nick": "Cougars",
-     "logo": "https://dxbhsrqyrr690.cloudfront.net/sidearm.nextgen.sites/wvuni.sidearmsports.com/images/logos/Charleston.png",
-     "record": "0-0 (0-0)"
-    },
-    "pairs": [
-     [
-      "Conference",
-      "Big 12",
-      "CAA"
-     ]
-    ],
-    "rows": [
-     [
-      "Venue",
-      "The Ballpark at Patriots Point"
-     ]
-    ],
-    "timeTBA": true
-   },
-   {
-    "date": "2027-02-25T23:30:00Z",
-    "where": "DeLand, FL",
-    "prefix": "vs",
-    "us": {
-     "name": "West Virginia",
-     "short": "WVU",
-     "nick": "Mountaineers",
-     "logo": "WVU_CARD_LOGO",
-     "record": "0-0 (0-0)"
-    },
-    "them": {
-     "name": "St. John's",
-     "short": "SJU",
-     "nick": "Red Storm",
-     "logo": "https://dxbhsrqyrr690.cloudfront.net/sidearm.nextgen.sites/wvuni.sidearmsports.com/images/logos/Saint_Johns.png",
-     "record": "0-0 (0-0)"
-    },
-    "pairs": [
-     [
-      "Conference",
-      "Big 12",
-      "Big East"
-     ]
-    ],
-    "rows": [
-     [
-      "Venue",
-      "Melching Field at Conrad Park"
-     ]
-    ]
-   },
-   {
-    "date": "2027-02-26T20:00:00Z",
-    "where": "Orlando, FL",
-    "prefix": "vs",
-    "us": {
-     "name": "West Virginia",
-     "short": "WVU",
-     "nick": "Mountaineers",
-     "logo": "WVU_CARD_LOGO",
-     "record": "0-0 (0-0)"
-    },
-    "them": {
-     "name": "Indiana State",
-     "short": "INST",
-     "nick": "Sycamores",
-     "logo": "https://dxbhsrqyrr690.cloudfront.net/sidearm.nextgen.sites/wvuni.sidearmsports.com/images/logos/Indiana_State.png",
-     "record": "0-0 (0-0)"
-    },
-    "pairs": [
-     [
-      "Conference",
-      "Big 12",
-      null
-     ]
-    ],
-    "rows": [
-     [
-      "Venue",
-      "ESPN Wide World of Sports Complex"
-     ]
-    ]
-   }
   ]
  },
  "soccerStandings": {
@@ -640,6 +475,17 @@
    "20261126": "Battle 4 Atlantis",
    "20270303": "Big 12 Tournament"
   },
+  "womens-college-volleyball": {
+   "20260828": "Country Roads Challenge",
+   "20260830": "Country Roads Challenge",
+   "20260904": "Sunshine State Classic",
+   "20260905": "Sunshine State Classic",
+   "20260910": "West Virginia Invitational",
+   "20260911": "West Virginia Invitational",
+   "20260917": "2026 UNT Invitational",
+   "20260918": "2026 UNT Invitational",
+   "20260919": "2026 UNT Invitational"
+  },
   "college-baseball": {
    "20270226": "Orlando Baseball Classic",
    "20270227": "Orlando Baseball Classic",
@@ -701,6 +547,25 @@
     [
      "WVU record",
      "10-5-5 (4-4-3)"
+    ]
+   ]
+  },
+  "Volleyball": {
+   "league": "womens-college-volleyball",
+   "last": "2026-11-27T20:00:00Z",
+   "result": "L 1-3",
+   "rows": [
+    [
+     "Last game",
+     "Regular-season finale"
+    ],
+    [
+     "Last opponent",
+     "Texas Tech"
+    ],
+    [
+     "WVU record",
+     "13-15 (6-12)"
     ]
    ]
   }
