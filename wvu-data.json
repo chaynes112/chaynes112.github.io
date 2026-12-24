@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23T23:30:46Z",
+ "updated": "2026-12-24T00:47:45Z",
  "manual": {
   "Rifle": [
    {
@@ -827,63 +827,6 @@
   "Boys Basketball": {
    "record": "2-4",
    "games": [
-    {
-     "date": "2026-12-23T00:00:00Z",
-     "prefix": "at",
-     "us": {
-      "name": "Sissonville",
-      "nick": "Indians",
-      "logo": "sissonville-logo.png",
-      "record": "2-4"
-     },
-     "them": {
-      "name": "Calvary Baptist Academy",
-      "nick": "Patriots",
-      "logo": null
-     },
-     "rows": [
-      [
-       "Venue",
-       "Calvary Baptist Academy"
-      ]
-     ],
-     "mp": {
-      "c": "8d046ba8-a5b5-41d1-9117-eac21d0a0ee9",
-      "s": "a5dadf08-21fb-4889-bd84-1d0c6816e29a"
-     },
-     "where": "Hurricane, WV",
-     "final": {
-      "us": 52,
-      "them": 55,
-      "result": "L"
-     },
-     "pairs": [
-      [
-       "Class",
-       "AA",
-       "Not WVSSAC"
-      ],
-      [
-       "Class rank",
-       {
-        "text": "#3",
-        "href": "https://www.maxpreps.com/wv/basketball/26-27/class/class-aa/rankings/1/?statedivisionid=b506937a-9aea-4034-8527-e7325e63af16"
-       },
-       "N/A"
-      ],
-      [
-       "State rank",
-       {
-        "text": "#17",
-        "href": "https://www.maxpreps.com/wv/basketball/rankings/1/"
-       },
-       {
-        "text": "#16",
-        "href": "https://www.maxpreps.com/wv/basketball/rankings/1/"
-       }
-      ]
-     ]
-    },
     {
      "date": "2027-01-06T00:00:00Z",
      "prefix": "vs",
@@ -1720,67 +1663,6 @@
   "Girls Basketball": {
    "record": "2-6",
    "games": [
-    {
-     "date": "2026-12-23T00:30:00Z",
-     "prefix": "at",
-     "us": {
-      "name": "Sissonville",
-      "nick": "Indians",
-      "logo": "sissonville-logo.png",
-      "record": "2-6"
-     },
-     "them": {
-      "name": "Wirt County",
-      "nick": "Tigers",
-      "logo": "https://image.maxpreps.io/school-mascot/1/d/2/1d21e70a-109d-47fb-9a6b-c6e1ba86949c.gif?version=637661619000000000&width=256&height=256",
-      "knockout": true
-     },
-     "rows": [
-      [
-       "Venue",
-       "Wirt County High School"
-      ]
-     ],
-     "mp": {
-      "c": "19743b1f-30a1-415e-a74c-68507cff4df5",
-      "s": "e3e91f97-0b3e-4627-9b25-52d957e3aad5"
-     },
-     "where": "Elizabeth, WV",
-     "final": {
-      "us": 30,
-      "them": 58,
-      "result": "L"
-     },
-     "pairs": [
-      [
-       "Class",
-       "AA",
-       "A"
-      ],
-      [
-       "Class rank",
-       {
-        "text": "#17",
-        "href": "https://www.maxpreps.com/wv/basketball/girls/26-27/class/class-aa/rankings/1/?statedivisionid=d1c65f64-660e-4228-988d-2f62fd0f0ada"
-       },
-       {
-        "text": "#5",
-        "href": "https://www.maxpreps.com/wv/basketball/girls/26-27/class/class-a/rankings/1/?statedivisionid=95ed6d98-b6cc-4648-b02f-70d3c0b61a2e"
-       }
-      ],
-      [
-       "State rank",
-       {
-        "text": "#64",
-        "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
-       },
-       {
-        "text": "#23",
-        "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
-       }
-      ]
-     ]
-    },
     {
      "date": "2026-12-30T00:00:00Z",
      "prefix": "at",
