@@ -1664,7 +1664,7 @@
   // Click the Mountaineer: flintlock fires -- pan flash, muzzle flash, recoil, boom, then a drifting cloud of smoke
   const mascot = document.querySelector('.mascot svg');
   // The painted mascots' click animations (wide screens; art and motion from the Final-Mascot-Collection, shrunk to the pictures'
-  // size): the Mountaineer fires (trigger finger, recoil, flash, sparks, drifting smoke) and the Indian stamps his spear.
+  // size): the Mountaineer hoists his musket and fires (recoil, flash, sparks, drifting smoke) and the Indian stamps his spear.
   // Each plays on a canvas laid exactly over his picture, which is see-through meanwhile (so it still takes the clicks).
   // Fetched once the page has loaded; a click before that only makes the sound.
   const playing = new Map();   // mascot svg -> { cv, stop, ... } while his animation runs
@@ -1675,7 +1675,7 @@
     animArt.asked = true;
     const get = (key, src) => { const im = new Image(); im.src = src; im.decode().then(() => { animArt[key] = im; }).catch(() => {}); };
     get('mt', mascotArt[0]); get('ind', mascotArt[1]);
-    get('kick', 'img/mt-kick.webp?v=2'); get('smoke', 'img/mt-smoke.webp'); get('stamp', 'img/in-stamp.webp');
+    get('kick', 'img/mt-kick.webp?v=2'); get('hoist', 'img/mt-hoist.webp'); get('smoke', 'img/mt-smoke.webp'); get('stamp', 'img/in-stamp.webp');
   }
   // a w x h canvas (picture pixels) whose point ox,oy is the top left corner of his 660 px tall picture; draw(ctx, now) paints a
   // frame and returns false when it's over
@@ -1717,9 +1717,9 @@
     ctx.drawImage(leanCv, 0, 0, w, h, 0, (top + 660) * (1 - squash), w, h * squash);
   }
 
-  // The shot, in the original art's pixels (K: to picture pixels): boom at SHOT_AT seconds (REFIRE after a click while he's
-  // still smoking), arms and musket back at rest 0.45 after it, smoke gone 3.2 after it. Firing again before the smoke clears adds to it.
-  const SHOT_AT = 0.23, REFIRE = 0.05, SHOT_K = [340 / 798, 660 / 1546];
+  // The shot, in the original art's pixels (K: to picture pixels): he hoists the musket, the boom comes SHOT_AT
+  // seconds after the click (REFIRE after the last one in a run) and slams it down; back at rest 0.45 later, smoke gone 3.2 later. Firing again before the smoke clears adds to it.
+  const SHOT_AT = 0.42, REFIRE = 0.3, SHOT_K = [340 / 798, 660 / 1546];
   const shotBits = (() => {
     let seed = 812857;
     const r = () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -1730,18 +1730,23 @@
     for (let j = 0; j < 19; j++) sparks.push({ speed: 165 + r() * 420, angle: -.775 + (r() - .5) * .77, life: .085 + r() * .14, size: 1.1 + r() * 2.4, delay: r() * .023 });
     return { barrel, lock, sparks };
   })();
-  function drawShot(ctx, ages) {   // ages: seconds since each shot's boom, newest last
-    const { mt, kick, smoke } = animArt, [kx, ky] = SHOT_K, X = 76, Y = 144;   // where his picture's corner is on the canvas
+  function drawShot(ctx, ages, up) {   // up: how far he has the musket hoisted, 0 to 1   // ages: seconds since each shot's boom, newest last
+    const { mt, kick, hoist, smoke } = animArt, [kx, ky] = SHOT_K, X = 76, Y = 144;   // where his picture's corner is on the canvas
     const cl = x => Math.max(0, Math.min(1, x)), mix = (a, b, t) => a + (b - a) * t, sm = (a, b, x) => { const f = cl((x - a) / (b - a)); return f * f * (3 - 2 * f); };
     const age = ages.findLast(a => a >= 0) ?? ages[0];   // the latest shot that has gone off (or the first, about to)
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
     ctx.drawImage(mt, X, Y);
     // recoil: a short push, then an eased return, blending between the 9 painted steps (0 is his resting picture)
-    // recoil: a hard knock, then his arms bring the musket back up (16 painted steps; the 18th cell is the area they cover)
-    // firing again mid-kick snaps the musket forward just before the next boom, so every shot shows its own full kick
-    const next = ages.find(a => a < 0), ahead = next === undefined ? 1 : Math.min(1, -next / REFIRE);
-    const k = age > 0 ? age / .07 * Math.exp(1 - age / .07) * ahead : 0, n = Math.round(k * 16);
+    // p: where the musket is, from hoisted (1) through rest (0) to kicked all the way back (-1). 14 painted steps up and 16 back;
+    // each sheet's last cell is the area its steps cover
+    const k = age > 0 ? age / .07 * Math.exp(1 - age / .07) : 0, p = up - k, n = Math.round(Math.max(0, -p) * 16), m = Math.round(Math.max(0, p) * 14);
+    if (m) {
+      const cell = i => ctx.drawImage(hoist, i % 5 * 420, Math.floor(i / 5) * 516, 420, 516, X - 46, Y - 50, 420, 516);
+      ctx.globalCompositeOperation = 'destination-out'; cell(14);
+      ctx.globalCompositeOperation = 'lighter'; cell(m - 1);
+      ctx.globalCompositeOperation = 'source-over';
+    }
     if (n) {
       const cell = i => ctx.drawImage(kick, i % 6 * 420, Math.floor(i / 6) * 476, 420, 476, X - 46, Y - 10, 420, 476);
       ctx.globalCompositeOperation = 'destination-out'; cell(17);
@@ -1749,11 +1754,10 @@
       ctx.globalCompositeOperation = 'source-over';
     }
     ctx.setTransform(kx, 0, 0, ky, X - 126 * kx, Y - 17 * ky);   // from here on: the original art's pixels
-    const tilt = -.0524 * k, tc = Math.cos(tilt), ts = Math.sin(tilt);   // it slides back along the barrel and the muzzle climbs, turning about his rear hand
-    const spot = (x, y) => [372 - 46 * k + tc * (x - 372) - ts * (y - 640), 640 + 44 * k + ts * (x - 372) + tc * (y - 640)];
+    const put = p => (x, y) => { const a = -.0524 * Math.abs(p), c = Math.cos(a), q = Math.sin(a), dx = p > 0 ? 24 * p : 46 * p, dy = p > 0 ? -62 * p : -44 * p;
+      return [372 + dx + c * (x - 372) - q * (y - 640), 640 + dy + q * (x - 372) + c * (y - 640)]; };
+    const spot = put(p), [hX, hY] = put(1)(910, 55), [gX, gY] = put(1)(371, 583);   // where the smoke starts: the musket held up
     let [mX, mY] = spot(910, 55), [lX, lY] = spot(371, 583);   // muzzle, lock
-    const flex = Math.round(12 * sm(-.16, -.015, age) * (1 - sm(.065, .23, age)));   // trigger finger
-    if (flex && !n) ctx.drawImage(smoke, 120 + flex * 40, 130, 34, 34, 365, 615, 80, 80);   // only while the musket is still: the finger pictures have coat and horn around them
     const glow = (x, y, rad, a, col) => {
       const g = ctx.createRadialGradient(x, y, 0, x, y, rad);
       g.addColorStop(0, `rgba(${col}, ${a})`); g.addColorStop(.25, `rgba(${col}, ${a * .39})`); g.addColorStop(1, `rgba(${col}, 0)`);
@@ -1764,9 +1768,9 @@
       glow(lX, lY, 132, .28 * Math.exp(-age * 30), '255, 165, 61'); glow(mX, mY, 210, .35 * Math.exp(-age * 26), '255, 207, 110');
       ctx.globalCompositeOperation = 'source-over';
     }
-    // his body gives too: forward a touch as he pulls the trigger, knocked back by the boom, then settling
+    // his body gives too: up and forward a touch with the hoist, knocked back by the boom, then settling
     const hit = Math.min(1.2, ages.reduce((n, t) => n + jolt(t), 0));
-    const lean = 3 * smooth((ages[0] + .23) / .15) * (1 - smooth(ages[0] / .06)) - 10 * hit, squash = 1 - .014 * hit;
+    const lean = 4 * up - 10 * hit, squash = 1 + .008 * up - .014 * hit;
     giveBody(ctx, Y, lean, squash);
     ctx.setTransform(kx, 0, 0, ky, X - 126 * kx, Y - 17 * ky);
     const given = (x, y) => [x + lean * leanAt((y - 17) * ky, 0) / kx, 1563 - (1563 - y) * squash];   // where that puts a spot (1563: his soles)
@@ -1783,8 +1787,8 @@
       for (const s of shotBits.barrel) {
         const a = t - s.birth; if (a < 0 || a > s.life) continue;
         const rel = 1 - Math.exp(-a * 3.8), away = sm(.06, .22, a);
-        const x = mix(mX, 910, away) + .71 * s.along * rel + s.side * .48 * rel + s.drift * a + Math.sin(s.phase + a * 2.3) * 14 * rel;
-        const y = mix(mY, 55, away) - .7 * s.along * rel + s.side * .6 * rel - s.rise * a * .45 + Math.cos(s.phase + a * 1.9) * 13 * rel;
+        const x = mix(mX, hX, away) + .71 * s.along * rel + s.side * .48 * rel + s.drift * a + Math.sin(s.phase + a * 2.3) * 14 * rel;
+        const y = mix(mY, hY, away) - .7 * s.along * rel + s.side * .6 * rel - s.rise * a * .45 + Math.cos(s.phase + a * 1.9) * 13 * rel;
         // each puff fades out before the canvas's top and right edges
         const e = sm(0, .075, a) * (1 - sm(.25, s.life, a)) * (.94 - .16 * rel) * sm(0, 78, y + 320) * sm(0, 95, 1448 - x);
         puff(s, x, y, 3 + s.size * rel + s.growth * Math.pow(a, .85) * .55, s.alpha * e, a);
@@ -1792,7 +1796,7 @@
       for (const s of shotBits.lock) {
         const a = t - s.birth; if (a < 0 || a > s.life) continue;
         const rel = 1 - Math.exp(-a * 4.5), away = sm(.06, .22, a);
-        puff(s, mix(lX, 371, away) + s.side * rel + Math.sin(s.phase + a * 2) * 11 * rel + a * 9, mix(lY, 583, away) - s.rise * a * 1.08 - 18 * rel,
+        puff(s, mix(lX, gX, away) + s.side * rel + Math.sin(s.phase + a * 2) * 11 * rel + a * 9, mix(lY, gY, away) - s.rise * a * 1.08 - 18 * rel,
              2 + s.size * rel + s.growth * a * .64, s.alpha * sm(0, .075, a) * (1 - sm(.22, s.life, a)), a);
       }
     }
@@ -1814,22 +1818,29 @@
       ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - c * (5 + 9 * e), y - n * (5 + 9 * e)); ctx.stroke();
     }
   }
-  // returns the seconds until the boom, or -1 if the click is one too many. He fires again even mid-kick (only the first shot of a
-  // run waits for the trigger finger), but never closer than 0.14 s apart, so each shot has room for its full kick; two more clicks
-  // can wait their turn
+  // returns the seconds until the boom, or -1 if the click is one too many: every shot gets its full hoist, so one more click can
+  // wait its turn and clicks beyond that do nothing
   function fireShot() {
     const now = performance.now(), going = playing.get(mascot);
-    if (going) {   // shots: the times of the booms
-      if (going.shots.filter(b => b > now).length > 2) return -1;
-      const boom = Math.max(now + REFIRE * 1000, going.shots[going.shots.length - 1] + 140);
-      going.shots.push(boom); return (boom - now) / 1000;
+    if (going) {   // shots: from (the hoist starts) and at (the boom)
+      if (going.shots.filter(b => b.at > now).length > 1) return -1;
+      const from = Math.max(now, going.shots[going.shots.length - 1].at), at = from + REFIRE * 1000;
+      going.shots.push({ from, at }); return (at - now) / 1000;
     }
-    if (!animArt.mt || !animArt.kick || !animArt.smoke) return 0;
-    const shots = [now + SHOT_AT * 1000];
+    if (!animArt.mt || !animArt.kick || !animArt.hoist || !animArt.smoke) return 0;
+    const shots = [{ from: now, at: now + SHOT_AT * 1000, first: true }];
     playAnim(mascot, animArt.mt, 640, 816, 76, 144, (ctx, t) => {
-      while (shots.length && t - shots[0] > 3200) shots.shift();
-      if (shots.length) drawShot(ctx, shots.map(s => (t - s) / 1000));
-      return shots.length > 0;
+      while (shots.length && t - shots[0].at > 3200) shots.shift();
+      if (!shots.length) return false;
+      const next = shots.find(b => t < b.at), last = shots.findLast(b => t >= b.at);
+      let up = 0;
+      if (next && t > next.from) {   // up, then a moment held there; in a run it waits for the last kick to land
+        const wait = next.first ? 0 : 50, hold = next.first ? 100 : 40;
+        up = smooth((t - next.from - wait) / (next.at - next.from - wait - hold));
+      }
+      if (last) up = Math.max(up, 1 - smooth((t - last.at) / 50));
+      drawShot(ctx, shots.map(b => (t - b.at) / 1000), up);
+      return true;
     }).shots = shots;
     return SHOT_AT;
   }
