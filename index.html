@@ -1700,6 +1700,23 @@
     return p;
   }
 
+  // Both men's bodies give a little with what they do: what's drawn so far leans (px at the head, none at the feet) and squashes
+  // toward the feet. top: where his 660 px tall picture starts on the canvas
+  const smooth = u => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); };
+  const jolt = t => t <= 0 ? 0 : 1.95 * Math.exp(-8 * t) * Math.sin(15 * t);   // up to about 1 quickly, then a small swing past rest
+  const leanAt = (y, top) => smooth(1 - (y - top) / 630);
+  const leanCv = document.createElement('canvas');
+  function giveBody(ctx, top, lean, squash) {
+    if (Math.abs(lean) < .05 && Math.abs(squash - 1) < .0002) return;
+    const { width: w, height: h } = ctx.canvas;
+    leanCv.width = w; leanCv.height = h;
+    const c = leanCv.getContext('2d');
+    for (let y = 0; y < h; y += 2) c.drawImage(ctx.canvas, 0, y, w, 2, lean * leanAt(y, top), y, w, 2);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    ctx.drawImage(leanCv, 0, 0, w, h, 0, (top + 660) * (1 - squash), w, h * squash);
+  }
+
   // The shot, in the original art's pixels (K: to picture pixels): boom at SHOT_AT seconds (REFIRE after a click while he's
   // still smoking), arms and musket back at rest 0.45 after it, smoke gone 3.2 after it. Firing again before the smoke clears adds to it.
   const SHOT_AT = 0.23, REFIRE = 0.05, SHOT_K = [340 / 798, 660 / 1546];
@@ -1734,7 +1751,7 @@
     ctx.setTransform(kx, 0, 0, ky, X - 126 * kx, Y - 17 * ky);   // from here on: the original art's pixels
     const tilt = -.0524 * k, tc = Math.cos(tilt), ts = Math.sin(tilt);   // it slides back along the barrel and the muzzle climbs, turning about his rear hand
     const spot = (x, y) => [372 - 46 * k + tc * (x - 372) - ts * (y - 640), 640 + 44 * k + ts * (x - 372) + tc * (y - 640)];
-    const [mX, mY] = spot(910, 55), [lX, lY] = spot(371, 583);   // muzzle, lock
+    let [mX, mY] = spot(910, 55), [lX, lY] = spot(371, 583);   // muzzle, lock
     const flex = Math.round(12 * sm(-.16, -.015, age) * (1 - sm(.065, .23, age)));   // trigger finger
     if (flex && !n) ctx.drawImage(smoke, 120 + flex * 40, 130, 34, 34, 365, 615, 80, 80);   // only while the musket is still: the finger pictures have coat and horn around them
     const glow = (x, y, rad, a, col) => {
@@ -1747,6 +1764,13 @@
       glow(lX, lY, 132, .28 * Math.exp(-age * 30), '255, 165, 61'); glow(mX, mY, 210, .35 * Math.exp(-age * 26), '255, 207, 110');
       ctx.globalCompositeOperation = 'source-over';
     }
+    // his body gives too: forward a touch as he pulls the trigger, knocked back by the boom, then settling
+    const hit = Math.min(1.2, ages.reduce((n, t) => n + jolt(t), 0));
+    const lean = 3 * smooth((ages[0] + .23) / .15) * (1 - smooth(ages[0] / .06)) - 10 * hit, squash = 1 - .014 * hit;
+    giveBody(ctx, Y, lean, squash);
+    ctx.setTransform(kx, 0, 0, ky, X - 126 * kx, Y - 17 * ky);
+    const given = (x, y) => [x + lean * leanAt((y - 17) * ky, 0) / kx, 1563 - (1563 - y) * squash];   // where that puts a spot (1563: his soles)
+    [mX, mY] = given(mX, mY); [lX, lY] = given(lX, lY);
     // many shots in a row: each one's smoke thinner, or it would build up into a solid white ball
     const thin = Math.max(1, ages.reduce((n, t) => n + sm(0, .3, t) * (1 - sm(2.4, 3.1, t)), 0)) ** -.75;
     const puff = (s, x, y, z, a, t) => {
@@ -1814,9 +1838,6 @@
   // Every slam starts from the full height. Clicking again while he's at it makes the next one quicker, and one more click can wait
   // its turn; clicks beyond that do nothing (he couldn't get the spear all the way up in between).
   const STAMP_AT = 0.5, AGAIN_AT = 0.28, STAMP_TOP = 13;   // seconds from the click to the slam, and from one slam to the next
-  const smooth = u => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); };
-  const jolt = t => t <= 0 ? 0 : 1.95 * Math.exp(-8 * t) * Math.sin(15 * t);   // up to about 1 quickly, then a small swing past rest
-  const leanCv = document.createElement('canvas');
   function drawStamp(ctx, n, lean, squash) {   // his picture's corner is at 20,238 on a 384 x 898 canvas
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, 384, 898);
@@ -1828,12 +1849,7 @@
       ctx.clearRect(218 + x, 2 + y, 146 - x, hh);
       ctx.drawImage(animArt.stamp, sx + x, sy + y, 144 - x, hh, 218 + x, 2 + y, 144 - x, hh);
     }
-    if (Math.abs(lean) < .05 && Math.abs(squash - 1) < .0002) return;
-    leanCv.width = 384; leanCv.height = 898;   // leaning from the feet up, row by row, then squashed toward them
-    const c = leanCv.getContext('2d');
-    for (let y = 0; y < 898; y += 2) c.drawImage(ctx.canvas, 0, y, 384, 2, lean * smooth(1 - (y - 238) / 630), y, 384, 2);
-    ctx.clearRect(0, 0, 384, 898);
-    ctx.drawImage(leanCv, 0, 0, 384, 898, 0, 898 * (1 - squash), 384, 898 * squash);
+    giveBody(ctx, 238, lean, squash);
   }
   function stampSpear() {   // returns the seconds until the slam, or -1 if the click is one too many
     const now = performance.now(), going = playing.get(indian);
