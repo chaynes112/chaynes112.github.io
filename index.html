@@ -419,12 +419,12 @@
   </g>
   <circle cx="50" cy="50" r="4.6" fill="#ffe27a"/><circle cx="50" cy="50" r="3" fill="#fffdf0"/>
 </svg>
-<button id="bare" type="button" aria-pressed="false" aria-label="Hide everything but the background" title="Hide everything but the background"></button>
+<button id="bare" type="button" aria-pressed="false" aria-label="Hide everything but the background"></button>
 <script>
   document.getElementById('bare').addEventListener('click', e => {
     const on = document.documentElement.classList.toggle('bare'), b = e.currentTarget;
     b.setAttribute('aria-pressed', on);
-    b.title = on ? 'Show everything' : 'Hide everything but the background'; b.setAttribute('aria-label', b.title);
+    b.setAttribute('aria-label', on ? 'Show everything' : 'Hide everything but the background');
   });
 </script>
 <button id="egg" type="button" tabindex="-1" aria-hidden="true"></button>
