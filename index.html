@@ -2545,7 +2545,7 @@
     }
   }
   // The sheet: a row per color, holding a soft glow, a spark (bright center in its halo), a hot spark and a streak, plus one
-  // puff of smoke. Everything in the fireworks is one of these pictures, moved, sized, turned and faded.
+  // puff of smoke and, for the colors words are spelled in, four letter sparks (fwStar). Everything in the fireworks is one of these pictures, moved, sized, turned and faded.
   const FW_ROW = 56, FW_COLORS = ['#ff2a2a', '#ff7a00', '#ffe600', '#22dd22', '#1e6bff', '#9b30ff', '#ff3fa4', '#c8ccd4', '#ffc21a'];
   const fwRows = new Map();
   let fwSheet = null, fwSheetNew = false;   // fwSheetNew: changed since it was last sent to the graphics card
@@ -2579,6 +2579,39 @@
     q.fillStyle = tint(.17, 1); q.fillRect(120, y + 11, 30, 2);               // streak, with a clear pixel above and below
     fwRows.set(color, y); fwSheetNew = true;
     return y;
+  }
+  // The sparks letters are made of: four kinds, from an ember to a white-hot starlet with a glint. Returns the kind's spot on
+  // the sheet (44 px wide), under the smoke.
+  const fwStars = new Map();
+  function fwStar(color, kind) {
+    if (!fwStars.has(color)) {
+      fwRow(color);
+      if (fwStars.size >= 9) color = fwStars.keys().next().value;   // sheet full (the site spells in 3 colors)
+      else {
+        const y0 = 104 + fwStars.size * 96, q = fwSheet.getContext('2d');
+        const hex = /^#[0-9a-f]{6}$/i.test(color) ? color : '#ffc21a';
+        const rgb = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+        const tint = (white, a) => `rgba(${rgb.map(v => Math.round(v + (255 - v) * white)).join(',')},${a})`;
+        [.16, .35, .79, .98].forEach((w, k) => {
+          const hot = k >= 2, grad = q.createRadialGradient(32, 32, 0, 32, 32, 32);
+          grad.addColorStop(0, tint(w, 1)); grad.addColorStop(.105, tint(w * .92, 1));
+          grad.addColorStop(.20, tint(hot ? .51 : .10, .94)); grad.addColorStop(.29, tint(hot ? .16 : .025, .62));
+          grad.addColorStop(.42, tint(0, .23)); grad.addColorStop(.63, tint(0, .075)); grad.addColorStop(1, tint(0, 0));
+          q.save(); q.translate(162 + k % 2 * 48, y0 + 2 + (k >> 1) * 48); q.scale(44 / 64, 44 / 64);
+          q.globalCompositeOperation = 'lighter'; q.fillStyle = grad; q.fillRect(0, 0, 64, 64);
+          if (k === 3) {   // the glint: a long and a short streak, crossed
+            const streak = q.createLinearGradient(8, 32, 56, 32);
+            streak.addColorStop(0, tint(.8, 0)); streak.addColorStop(.44, tint(.96, .42)); streak.addColorStop(.5, 'rgba(255,255,255,.97)');
+            streak.addColorStop(.56, tint(.96, .42)); streak.addColorStop(1, tint(.8, 0));
+            q.fillStyle = streak; q.translate(32, 32); q.rotate(Math.PI * .27); q.translate(-32, -32); q.fillRect(8, 31, 48, 2);
+            q.translate(32, 32); q.rotate(Math.PI * .5); q.translate(-32, -32); q.fillRect(16, 31, 32, 2);
+          }
+          q.restore();
+        });
+        fwStars.set(color, y0); fwSheetNew = true;
+      }
+    }
+    return [162 + kind % 2 * 48, fwStars.get(color) + 2 + (kind >> 1) * 48];
   }
   // The stage: one full-screen canvas and one loop shared by every show that is up, so several clicks in a row don't pile up
   // layers. The graphics card (WebGL) draws all the pictures in one go; without it, the plain canvas draws them one by one.
@@ -2641,6 +2674,7 @@
       const cv = document.createElement('canvas');
       cv.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;z-index:4;pointer-events:none';
       [...FW_COLORS, RED, GREEN, '#ffba63', '#fff2cc'].forEach(fwRow);
+      [GOLD, RED, GREEN].forEach(c => fwStar(c, 0));
       const st = fwStage = { cv, shows: new Set(), paint: fwPainter(cv) };
       // the graphics card dropped it (sleep, driver restart): start over with a new stage next time
       cv.addEventListener('webglcontextlost', () => { if (fwStage === st) fwStage = null; });
@@ -2731,7 +2765,7 @@
         const total = m.measureText(w.text).width, edges = chars.map((_, i) => m.measureText(w.text.slice(0, i + 1)).width);
         centers = edges.map((e, i) => cx - total / 2 + ((i ? edges[i - 1] : 0) + e) / 2);
       }
-      const step = Math.max(1.85, Math.min(5.1, fs / 21)), th = Math.ceil(fs * 1.1), top = cy - th / 2;
+      const step = Math.max(1.03, Math.min(2.65, fs / 36)), th = Math.ceil(fs * 1.1), top = cy - th / 2;
       const letters = chars.map((ch, k) => {
         const c = document.createElement('canvas'), x = c.getContext('2d', { willReadFrequently: true });
         x.font = FONT(fs);
@@ -2755,7 +2789,7 @@
         const px = x.getImageData(0, 0, lw, th).data, pts = [], left = centers[k] - lw / 2;
         // Irregular sampling of the glyph mask makes points read as glowing stars, not a dot-matrix sign.
         for (let y = Math.floor(y0); y < th; y += step) for (let i = Math.floor(x0); i < lw; i += step) {
-          const xx = i + (Math.random() - .5) * step * .86, yy = y + (Math.random() - .5) * step * .86;
+          const xx = i + (Math.random() - .5) * step * .96, yy = y + (Math.random() - .5) * step * .96;
           const ix = Math.round(xx), iy = Math.round(yy);
           if (ix >= 0 && iy >= 0 && ix < lw && iy < th && px[(iy * lw + ix) * 4 + 3] > 126) pts.push([left + xx, top + yy]);
         }
@@ -2765,7 +2799,7 @@
         return { cx: centers[k], pts };
       });
       // smaller dots on smaller letters; outline (white) only where the word is stacked over the logo (phones) and asks for one
-      return { cy, letters: letters.filter(l => l.pts.length), dot: Math.min(2.3, step * .53), outline: stacked ? w.phoneOutline || null : null };
+      return { cy, letters: letters.filter(l => l.pts.length), dot: Math.max(.68, Math.min(2.12, step * .77)), outline: stacked ? w.phoneOutline || null : null };
     };
     // All particles are rendered from their actual age; no retained canvas buffer or ghost images.
     const clamp = (v, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, v));
@@ -2846,15 +2880,26 @@
       flashes.push({ x: r.x, y: r.top, born: now, color: r.color, scale: viewportScale(), word: !!r.pts });
     };
     const burstLetter = (r, now) => {
+      // Most of a letter's hundreds of stars are dealt into six layers that each move and twinkle as one; a few of the
+      // brightest stay on their own, with a streak behind them.
+      const layers = Array.from({ length: 6 }, () => []);
       for (const [tx, ty] of r.pts) {
-        const f = rand(0, TAU), jitter = Math.max(.3, r.dot * .61);
-        const tone = rand(.68, 1), hot = Math.random(), settle = FORM * rand(.76, 1.12);
-        sparks.push({ kind: 'letter', born: now, ox: r.x, oy: r.top,
-          tx: tx + rand(-jitter, jitter), ty: ty + rand(-jitter, jitter),
-          settle, hold: FORM + HOLD + rand(-.15, .29), end: FORM + HOLD + rand(.85, 1.85),
-          color: r.color, size: r.dot * rand(.43, .86), tone, hot, f, flutter: rand(9, 25),
-          vx: rand(-10, 10), vy: rand(-4, 7), gravity: rand(15, 39), outline: r.outline });
+        const f = rand(0, TAU), jitter = Math.max(.22, r.dot * .31), hot = Math.random();
+        const kind = hot > .94 ? 3 : hot > .73 ? 2 : hot > .34 ? 1 : 0, size = r.dot * rand(.68, 1.15) * (kind === 3 ? 1.20 : 1);
+        const x = tx + rand(-jitter, jitter), y = ty + rand(-jitter, jitter), tone = rand(.82, 1);
+        const spot = fwStar(r.color, kind), wide = Math.max(2.6, size * [5.9, 5.9, 7.0, 8.1][kind]);
+        if (hot > .982 || (hot > .73 && Math.random() < .045)) {
+          sparks.push({ kind: 'letter', born: now, ox: r.x, oy: r.top, tx: x, ty: y, settle: FORM * rand(.83, 1.13),
+            hold: FORM + HOLD + rand(-.12, .35), end: FORM + HOLD + rand(.86, 1.85), color: r.color, size, wide, spot, tone, hot, f,
+            flutter: rand(11, 29), vx: rand(-10, 10), vy: rand(-4, 7), gravity: rand(15, 39), outline: r.outline });
+        } else {
+          const wave = .5 + .5 * Math.sin(f);
+          layers[Math.floor(rand(0, 6))].push(x - r.x, y - r.top, wide * (.96 + .13 * wave), tone * (.73 + .24 * wave), ...spot);
+        }
       }
+      for (const stars of layers) if (stars.length) sparks.push({ kind: 'layer', born: now, ox: r.x, oy: r.top, stars: new Float32Array(stars),
+        settle: FORM * rand(.79, 1.14), hold: FORM + HOLD + rand(-.13, .27), end: FORM + HOLD + rand(.86, 1.85),
+        f: rand(0, TAU), flutter: rand(6, 12), vx: rand(-8, 8), vy: rand(-3, 5), gravity: rand(14, 34) });
       addFlash(r, now);
       wordBusyUntil = Math.max(wordBusyUntil === Infinity ? 0 : wordBusyUntil, now + (FORM + HOLD) * 1000);
       if (r.loud) fwSound('burst', r.x);
@@ -2862,7 +2907,7 @@
     const burst = (r, now) => {
       if (r.pts) return burstLetter(r, now);
       addFlash(r, now);
-      const v = viewportScale(), n = Math.round(rand(166, 222) * Math.max(.73, Math.min(v, 1.15)));
+      const v = viewportScale(), n = Math.round(rand(228, 294) * Math.max(.73, Math.min(v, 1.15)));
       const velocity = rand(194, 305) * v, phase = rand(0, TAU);
       // Project a three-dimensional spherical shell onto the sky. Stars travel outward, slow
       // through drag, and fall under gravity. The shell has a slightly irregular real-world edge.
@@ -2894,22 +2939,48 @@
       const d = (1 - Math.exp(-s.drag * age)) / s.drag;
       return [s.ox + s.vx * d, s.oy + s.vy * d + s.gravity / s.drag * (age - d)];
     };
+    const drawLayer = (s, age) => {
+      const q = clamp(age / s.settle), z = (1 - Math.pow(1 - q, 3)) * (1 + Math.sin(Math.PI * q) * .065);
+      if (z <= .001) return;
+      const after = Math.max(0, age - s.settle), fall = Math.max(0, age - s.hold), stars = s.stars;
+      const x = s.ox + Math.sin(s.f + after * 2.8) * Math.min(after * .55, 1.10) + s.vx * fall * .65;
+      const y = s.oy + Math.min(after, 2.2) * 1.25 + s.vy * fall + s.gravity * fall * fall * .4;
+      const a = smooth(0, .046, age) * Math.pow(1 - smooth(s.hold, s.end, age), .80) * (.78 + .22 * Math.pow(.5 + .5 * Math.sin(s.f + age * s.flutter), 2));
+      if (a < .004) return;
+      for (let i = 0; i < stars.length; i += 6) {
+        const d = stars[i + 2] * z;
+        put(stars[i + 4], stars[i + 5], 44, 44, x + stars[i] * z, y + stars[i + 1] * z, d, d, stars[i + 3] * a);
+      }
+    };
+    const drawLetter = (s, age) => {
+      const wave = .5 + .5 * Math.sin(s.f + age * s.flutter);
+      const alpha = smooth(0, .043, age) * Math.pow(1 - smooth(s.hold, s.end, age), .80) * s.tone * (.72 + .28 * wave * wave);
+      if (alpha < .012) return;
+      const [x, y] = sparkPos(s, age);
+      if (s.hot > .76 && (age < s.settle + .05 || age > s.hold + .09)) {
+        const [px, py] = sparkPos(s, age - .048), speed = Math.hypot(x - px, y - py), k = Math.min(1, 9 / speed);
+        if (speed > .72) line(x - (x - px) * k, y - (y - py) * k, x, y, Math.max(.42, s.size * .58), alpha * .63, s.color);
+      }
+      if (s.outline && s.hot > .75) glow(x, y, s.size * 3.1, alpha * .25, '#ffffff');
+      const d = s.wide * (.96 + .13 * wave);
+      put(s.spot[0], s.spot[1], 44, 44, x, y, d, d, clamp(alpha));
+    };
     const drawStar = (s, age) => {
-      const letter = s.kind === 'letter', fadeStart = letter ? s.hold : s.end * .42;
-      const fade = Math.pow(1 - smooth(fadeStart, s.end, age), letter ? .82 : 1.1);
+      if (s.kind === 'layer') return drawLayer(s, age);
+      if (s.kind === 'letter') return drawLetter(s, age);
+      const fade = Math.pow(1 - smooth(s.end * .42, s.end, age), 1.1);
       const ignite = smooth(0, .052, age), flicker = .68 + .32 * Math.pow(.5 + .5 * Math.sin(s.f + age * s.flutter), 2);
       const alpha = ignite * fade * s.tone * flicker;
       if (alpha < .015) return;
-      const [x, y] = sparkPos(s, age), [px, py] = sparkPos(s, age - (letter ? .055 : .115));
+      const [x, y] = sparkPos(s, age), [px, py] = sparkPos(s, age - .115);
       const speed = Math.hypot(x - px, y - py);
-      // Short graded streaks follow the individual moving sparks, not old copies of the text.
+      // Short graded streaks follow the individual moving sparks.
       if (speed > .55) {
-        const max = letter ? 12 : 29, f = Math.min(1, max / speed), tx = x - (x - px) * f, ty = y - (y - py) * f;
-        line(tx, ty, (tx + x) / 2, (ty + y) / 2, Math.max(.42, s.size * .55), alpha * (letter ? .32 : .48), s.color);
-        line((tx + x) / 2, (ty + y) / 2, x, y, Math.max(.55, s.size * (letter ? .83 : .94)), alpha * (letter ? .73 : .91), s.color);
+        const f = Math.min(1, 29 / speed), tx = x - (x - px) * f, ty = y - (y - py) * f;
+        line(tx, ty, (tx + x) / 2, (ty + y) / 2, Math.max(.42, s.size * .55), alpha * .48, s.color);
+        line((tx + x) / 2, (ty + y) / 2, x, y, Math.max(.55, s.size * .94), alpha * .91, s.color);
       }
-      const hot = s.hot > (letter ? .83 : .64), radius = Math.max(.42, s.size);
-      if (s.outline && letter) glow(x, y, radius * 3.5, alpha * .31, '#ffffff');
+      const hot = s.hot > .64, radius = Math.max(.42, s.size);
       star(x, y, radius, alpha * (hot ? .98 : .83), s.color, hot);
     };
     const drawFlash = (b, age) => {
