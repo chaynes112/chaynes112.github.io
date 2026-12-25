@@ -12,9 +12,8 @@
 <script>
   // Where the night sky (1672x941, top-aligned, covering the screen) goes, as skyNow: sc, its scale, and x, its left edge in CSS
   // pixels. Centered, except on squarish screens (an unfolded phone, a narrow window), where it slides right just enough that the
-  // whole moon shows, and the north star moves into the corner, left of the moon (.star-corner). Upright phones have no room for
-  // the moon left of the Flying WV, so there it slides (and grows, if need be) until the moon is in the open sky right of the
-  // logo, and the green easter-egg star moves from 12% down the screen (eggY) to just under the moon.
+  // whole moon shows, and the north star moves into the corner, left of the moon (.star-corner). On upright phones
+  // the moon sits right up against the Flying WV, so the star still has the corner to itself.
   const setSky = () => {
     const w = innerWidth, up = w / innerHeight <= 0.8, root = document.documentElement;
     let h = innerHeight;
@@ -23,15 +22,12 @@
       d.style.cssText = 'position:absolute;visibility:hidden;width:0;height:100lvh'; h = Math.max(h, d.offsetHeight); d.remove();
     }
     const cover = Math.max(w / 1672, h / 941), mid = (w - 1672 * cover) / 2, logo = Math.min(220, w / 2);   // logo: the Flying WV's width
-    let sc = cover, x = Math.min(0, Math.max(mid, 40 - 331 * sc));   // 331: the moon's left edge on the picture; 377.5, 73: its center; 46: its radius
-    const right = up && (w - logo) / 2 - 8 < 40 + 93 * sc;
-    if (right) { sc = Math.max(sc, ((w + logo) / 2 + 6) / 331); x = Math.min(0, (w * 3 + logo) / 4 - 377.5 * sc); }
+    const sc = cover, gap = (w - logo) / 2;   // gap: the open sky left of the logo
+    let x = Math.min(0, Math.max(mid, 40 - 331 * sc));   // 331: the moon's left edge on the picture; 377.5: its center; 46: its radius
+    if (up && gap - 8 < 40 + 93 * sc) x = Math.max(gap - 4 - 46.5 * sc, 46.5 * sc + 1) - 377.5 * sc;
     window.skyNow = { sc, x };
-    window.eggY = right ? Math.max(innerHeight * 0.17, 119 * sc + 35) : innerHeight * 0.12;
     root.classList.toggle('star-corner', x + 331 * sc < 76);   // the moon would crowd the star's usual spot
-    root.style.setProperty('--sky-x', x - mid < 1 && !right ? '50%' : x + 'px');
-    root.style.setProperty('--sky-size', right ? `${1672 * sc}px ${941 * sc}px` : 'cover');
-    root.style.setProperty('--egg-y', right ? eggY + 'px' : '12vh');
+    root.style.setProperty('--sky-x', x - mid < 1 ? '50%' : x + 'px');
   };
   setSky(); addEventListener('resize', setSky);
   // The painted mascots, fetched early on wide screens, where they show right away. Dec 20 through Dec 30 both wear Santa hats.
@@ -78,7 +74,7 @@
      edge; on a screen wider than the picture the buildings ride up a little against the hills. */
   body::before, #bg-wvu, #bg-sv { content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
                                   background-position: center bottom; background-size: cover; background-repeat: no-repeat; }
-  body::before { background-position: var(--sky-x, 50%) top; background-size: var(--sky-size, cover); }   /* see setSky in the head */
+  body::before { background-position: var(--sky-x, 50%) top; }   /* see setSky in the head */
   body::before { background-color: var(--deep); background-image: url("img/bg-night.jpg"); }
   #bg-wvu { background-image: url("img/bg-wvu-layer.webp?v=2"); }
   #bg-sv { background-image: url("img/bg-sv-layer.webp?v=6"); opacity: 0; }
@@ -102,17 +98,17 @@
   #meteor { position: fixed; inset: 0; z-index: 0; width: 100vw; height: 100vh; pointer-events: none; }
   /* stars only in the night sky above the tree line, never over the moon or a building (either one, so nothing changes as the
      buildings crossfade): the sky mask, placed like the night picture (top), minus the buildings' outlines, placed like them (bottom) */
-  #stars { -webkit-mask: url("img/stars-mask.png?v=5") var(--sky-x, 50%) top / var(--sky-size, cover) no-repeat, url("img/stars-cut.png") center bottom / cover no-repeat;
+  #stars { -webkit-mask: url("img/stars-mask.png?v=5") var(--sky-x, 50%) top / cover no-repeat, url("img/stars-cut.png") center bottom / cover no-repeat;
            -webkit-mask-composite: source-out;
-           mask: url("img/stars-mask.png?v=5") var(--sky-x, 50%) top / var(--sky-size, cover) no-repeat, url("img/stars-cut.png") center bottom / cover no-repeat;
+           mask: url("img/stars-mask.png?v=5") var(--sky-x, 50%) top / cover no-repeat, url("img/stars-cut.png") center bottom / cover no-repeat;
            mask-composite: subtract; }
   html:not(.hoops) #stars { -webkit-mask-image: url("img/stars-mask.png?v=5"), url("img/stars-cut-sv.png"); mask-image: url("img/stars-mask.png?v=5"), url("img/stars-cut-sv.png"); }
   @media (max-aspect-ratio: 4/5) {
     #stars { -webkit-mask-image: url("img/stars-mask.png?v=5"), url("img/stars-cut-mobile.png"); mask-image: url("img/stars-mask.png?v=5"), url("img/stars-cut-mobile.png"); }
     /* the stadium picture isn't slid over like the night sky: only where both are open sky */
-    html:not(.hoops) #stars { -webkit-mask: url("img/stars-mask.png?v=5") var(--sky-x, 50%) top / var(--sky-size, cover) no-repeat, url("img/stars-mask-mobile.png?v=5") center top / cover no-repeat, url("img/stars-cut-sv-mobile.png") center bottom / cover no-repeat;
+    html:not(.hoops) #stars { -webkit-mask: url("img/stars-mask.png?v=5") var(--sky-x, 50%) top / cover no-repeat, url("img/stars-mask-mobile.png?v=5") center top / cover no-repeat, url("img/stars-cut-sv-mobile.png") center bottom / cover no-repeat;
                               -webkit-mask-composite: source-in, source-out;
-                              mask: url("img/stars-mask.png?v=5") var(--sky-x, 50%) top / var(--sky-size, cover) no-repeat, url("img/stars-mask-mobile.png?v=5") center top / cover no-repeat, url("img/stars-cut-sv-mobile.png") center bottom / cover no-repeat;
+                              mask: url("img/stars-mask.png?v=5") var(--sky-x, 50%) top / cover no-repeat, url("img/stars-mask-mobile.png?v=5") center top / cover no-repeat, url("img/stars-cut-sv-mobile.png") center bottom / cover no-repeat;
                               mask-composite: intersect, subtract; }
   }
   /* the north star (top left, always in the same spot): clicking it hides everything but the background pictures, and back.
@@ -363,11 +359,11 @@
   }
   @media (min-width: 1640px) and (max-width: 1699px) { .music { padding-inline: .55rem; gap: .4rem; } }
   /* Easter egg: one star (top right) launches a UFO. The hotspot is invisible and keeps the normal cursor. */
-  #egg { position: fixed; z-index: 3; left: calc(90vw - 16px); top: calc(var(--egg-y, 12vh) - 16px); width: 32px; height: 32px;
+  #egg { position: fixed; z-index: 3; left: calc(90vw - 16px); top: calc(12vh - 16px); width: 32px; height: 32px;
          padding: 0; border: 0; background: transparent; cursor: default; -webkit-tap-highlight-color: transparent; }
   #egg:focus { outline: none; }
   /* Bigger hidden target for fingers on touch screens (still centered on the star) */
-  @media (pointer: coarse) { #egg { left: calc(90vw - 26px); top: calc(var(--egg-y, 12vh) - 26px); width: 52px; height: 52px; } }
+  @media (pointer: coarse) { #egg { left: calc(90vw - 26px); top: calc(12vh - 26px); width: 52px; height: 52px; } }
   #ufo { position: fixed; z-index: 1; left: 0; top: 0; width: 195px; pointer-events: none; will-change: transform;
          filter: drop-shadow(0 0 12px rgba(120, 255, 200, .55)); }
   /* the saucer picture, 292.5 px wide, centered on the 195x96 box the flight paths are worked out for, its underside at y 72
@@ -690,7 +686,7 @@
     mc.width = c.width; mc.height = c.height;
     // no star lands near the easter-egg star (the one that glows green) or the north star: [x, y, how far to stay away], CSS pixels
     const b = document.getElementById('bare').getBoundingClientRect();
-    const keep = [[innerWidth * 0.9, eggY, 50], [b.left + b.width / 2, b.top + b.height / 2, 65]];
+    const keep = [[innerWidth * 0.9, innerHeight * 0.12, 50], [b.left + b.width / 2, b.top + b.height / 2, 65]];
     const spotFor = () => {
       for (;;) {
         const X = Math.random() * innerWidth, Y = Math.random() * innerHeight * 0.75;
@@ -814,8 +810,8 @@
       x.beginPath(); x.arc(s.x, s.y, s.r, 0, Math.PI * 2); x.fill();
     }
     drawMeteor(t);
-    // The easter-egg star: same look as the rest, always at 90% across and eggY down, under the #egg hotspot
-    const ex = innerWidth * 0.9 * devicePixelRatio, ey = eggY * devicePixelRatio;
+    // The easter-egg star: same look as the rest, always at 90% across and 12% down, under the #egg hotspot
+    const ex = innerWidth * 0.9 * devicePixelRatio, ey = innerHeight * 0.12 * devicePixelRatio;
     drawEggGlow(t, ex, ey);
     x.globalAlpha = 0.55 + 0.45 * Math.abs(Math.sin(t / 1400 + 1.3));
     x.fillStyle = '#ffffff';
@@ -1045,7 +1041,7 @@
       return at(v * v * a[0] + 2 * v * u * c[0] + u * u * b[0], v * v * a[1] + 2 * v * u * c[1] + u * u * b[1], sc(u), rot(u), o0 + (o1 - o0) * i / 24, 'linear');
     });
     const smooth = u => u * u * (3 - 2 * u), speedUp = u => u * u;
-    const w = innerWidth, sx = w * 0.9 - 97.5, sy = eggY - 48;
+    const w = innerWidth, sx = w * 0.9 - 97.5, sy = innerHeight * 0.12 - 48;
     const m = fig.getBoundingClientRect(), mx = m.left + m.width / 2, my = m.top + m.height / 2;
     const ux = Math.min(Math.max(mx - 97.5, 0), w - 195), uy = Math.max(10, m.top - Math.max(160, m.height * 1.3) - 22);   // hover spot (UFO's top left)
     const cx = ux + 97.5, under = uy + 66;   // middle of the saucer's underside
@@ -1106,7 +1102,7 @@
     ufoSound(ms, fig ? Math.max(-0.8, Math.min(0.8, (fr.left + fr.width / 2) / innerWidth * 2 - 1)) : null);
     if (fig) setTimeout(() => playClip('threed'), ms - 150);   // "3D!" (sound only) as the warble fades out, no gap -- only when he's taken
     if (fig) { abduct(fig); return; }
-    const w = innerWidth, sx = w * 0.9 - 97.5, sy = eggY - 48, y = innerHeight * 0.2;
+    const w = innerWidth, sx = w * 0.9 - 97.5, sy = innerHeight * 0.12 - 48, y = innerHeight * 0.2;
     const at = (px, py, s, r) => ({ transform: `translate(${px}px, ${py}px) scale(${s}) rotate(${r}deg)` });
     ufo.animate([
       at(sx, sy, 0.05, 0),
