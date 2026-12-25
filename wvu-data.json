@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-25T14:47:44Z",
+ "updated": "2026-12-25T19:47:43Z",
  "manual": {
   "Rifle": [
    {
@@ -658,25 +658,6 @@
   }
  },
  "ended": {
-  "Football": {
-   "league": "college-football",
-   "last": "2026-11-28T02:00:00Z",
-   "result": "L 28-52",
-   "rows": [
-    [
-     "Last game",
-     "Regular-season finale"
-    ],
-    [
-     "Last opponent",
-     "#2 Utah"
-    ],
-    [
-     "WVU record",
-     "5-7 (2-7)"
-    ]
-   ]
-  },
   "Men's Soccer": {
    "league": "usa.ncaa.m.1",
    "last": "2026-11-22T20:00:00Z",
