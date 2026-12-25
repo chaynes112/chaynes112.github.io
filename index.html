@@ -26,7 +26,7 @@
   // The painted mascots, fetched early on wide screens, where they show right away. Dec 20 through Dec 30 both wear Santa hats.
   (function () { const d = new Date();
     window.santaHats = d.getMonth() === 11 && d.getDate() >= 20 && d.getDate() <= 30;
-    window.mascotArt = santaHats ? ['img/mt-santa-rifle.webp?v=4', 'img/indian-santa-spear.webp?v=3'] : ['img/mt-coonskin.webp?v=7', 'img/indian-chief.webp?v=6'];
+    window.mascotArt = santaHats ? ['img/mt-santa-rifle.webp?v=5', 'img/indian-santa-spear.webp?v=3'] : ['img/mt-coonskin.webp?v=8', 'img/indian-chief.webp?v=6'];
     for (const href of mascotArt) document.head.append(Object.assign(document.createElement('link'), { rel: 'preload', as: 'image', media: '(min-width: 1640px)', href })); })();
 </script>
 <meta property="og:type" content="website">
@@ -987,7 +987,7 @@
   // For each (view box units, degrees): the weapon's middle c, how far it turns to lie flat, and where that middle ends up --
   // x so the weapon lies centered under him, y so its underside rests on the ground at his feet.
   const WEAPONS = {
-    mt: { empty: santaHats ? 'img/mt-santa.webp' : 'img/mt-coonskin-empty.webp', pic: 'img/mt-rifle.webp?v=3', c: [70.5, 80.3], turn: 50, at: [65.6, 209] },
+    mt: { empty: santaHats ? 'img/mt-santa.webp' : 'img/mt-coonskin-empty.webp', pic: 'img/mt-rifle.webp?v=4', c: [70.5, 80.3], turn: 50, at: [65.6, 209] },
     in: { empty: santaHats ? 'img/indian-santa.webp?v=2' : 'img/indian-chief-empty.webp?v=2', pic: 'img/indian-spear.webp?v=4', c: [120, 90.9], turn: 82, at: [103.8, 218.5] },
   };
   const SVGNS = 'http://www.w3.org/2000/svg';
@@ -1202,7 +1202,7 @@
     animArt.asked = true;
     const get = (key, src) => { const im = new Image(); im.src = src; im.decode().then(() => { animArt[key] = im; }).catch(() => {}); };
     get('mt', mascotArt[0]); get('ind', mascotArt[1]);
-    get('kick', 'img/mt-kick.webp?v=4'); get('hoist', 'img/mt-hoist.webp?v=3'); get('finger', 'img/mt-finger.webp?v=2'); get('smoke', 'img/mt-smoke.webp'); get('stamp', 'img/in-stamp.webp');
+    get('kick', 'img/mt-kick.webp?v=5'); get('hoist', 'img/mt-hoist.webp?v=4'); get('finger', 'img/mt-finger.webp?v=3'); get('smoke', 'img/mt-smoke.webp'); get('stamp', 'img/in-stamp.webp');
   }
   // a w x h canvas (picture pixels) whose point ox,oy is the top left corner of his 660 px tall picture; draw(ctx, now) paints a
   // frame and returns false when it's over
@@ -1259,7 +1259,7 @@
   })();
   // ages: seconds since each shot's boom, newest last; up: how far he has the musket hoisted, 0 to 1; trigger: where his finger is,
   // from around the stock with the others, below the guard (0, his resting picture), to on the trigger (1, as in the hoist and kick sheets)
-  function drawShot(ctx, ages, up, trigger) {
+  function drawShot(ctx, ages, up, trigger, pull = 0) {
     const { mt, kick, hoist, finger, smoke } = animArt, [kx, ky] = SHOT_K, X = 76, Y = 304;   // where his picture's corner is on the canvas
     const cl = x => Math.max(0, Math.min(1, x)), mix = (a, b, t) => a + (b - a) * t, sm = (a, b, x) => { const f = cl((x - a) / (b - a)); return f * f * (3 - 2 * f); };
     const age = ages.findLast(a => a >= 0) ?? ages[0];   // the latest shot that has gone off (or the first, about to)
@@ -1285,11 +1285,11 @@
     ctx.setTransform(kx, 0, 0, ky, X - 126 * kx, Y - 17 * ky);   // from here on: the original art's pixels
     const put = p => (x, y) => { const a = -.0524 * Math.abs(p), c = Math.cos(a), q = Math.sin(a), dx = p > 0 ? 24 * p : 46 * p, dy = p > 0 ? -62 * p : -44 * p;
       return [372 + dx + c * (x - 372) - q * (y - 640), 640 + dy + q * (x - 372) + c * (y - 640)]; };
-    const f = Math.round(trigger * 12);
-    if (m || n ? f < 12 : f) {   // his finger on its way (13 steps), moving with the musket; second row: for when it is still
+    const f = Math.round(trigger * 12), g = f < 12 ? f : 12 + Math.round(pull * 4);
+    if (m || n ? g !== 12 : g) {   // his finger on its way (13 steps) and pulling the trigger (4 more), moving with the musket; second row: for when it is still
       const q = m ? m / 14 : -n / 16;
       ctx.save(); ctx.translate(...put(q)(372, 640)); ctx.rotate(-.0524 * Math.abs(q)); ctx.imageSmoothingQuality = 'high';
-      ctx.drawImage(finger, f * 86, m || n ? 0 : 59, 86, 59, 362 - 372, 613 - 640, 86, 59); ctx.restore();
+      ctx.drawImage(finger, g * 76, m || n ? 0 : 59, 76, 59, 362 - 372, 613 - 640, 76, 59); ctx.restore();
     }
     const spot = put(p), [hX, hY] = put(1)(910, 55), [gX, gY] = put(1)(371, 583);   // where the smoke starts: the musket held up
     let [mX, mY] = spot(910, 55), [lX, lY] = spot(371, 583);   // muzzle, lock
@@ -1368,14 +1368,15 @@
       while (shots.length && t - shots[0].at > 3200) shots.shift();
       if (!shots.length) return false;
       const next = shots.find(b => t < b.at), last = shots.findLast(b => t >= b.at);
+      const pull = Math.max(0, ...shots.map(b => smooth((t - b.at + 110) / 80) * (1 - smooth((t - b.at - 90) / 90))));   // pulled a split second before each boom, then let go
       let up = 0, trigger = last ? 1 - smooth((t - last.at - 350) / 250) : 0;   // his finger comes off once the kick has settled
       if (next && t > next.from) {   // up, then a moment held there; in a run it waits for the last kick to land
         const wait = next.first ? 0 : 50, hold = next.first ? 100 : 40;
         up = smooth((t - next.from - wait) / (next.at - next.from - wait - hold));
-        trigger = Math.max(trigger, smooth(((t - next.from) / (next.at - next.from) - .3) / .5));   // and goes to the trigger on the way up
+        trigger = Math.max(trigger, smooth(((t - next.from) / (next.at - next.from) - .2) / .42));   // and goes to the trigger on the way up
       }
       if (last) up = Math.max(up, 1 - smooth((t - last.at) / 50));
-      drawShot(ctx, shots.map(b => (t - b.at) / 1000), up, trigger);
+      drawShot(ctx, shots.map(b => (t - b.at) / 1000), up, trigger, pull);
       return true;
     }).shots = shots;
     return SHOT_AT;
