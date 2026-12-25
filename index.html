@@ -26,7 +26,7 @@
   // The painted mascots, fetched early on wide screens, where they show right away. Dec 20 through Dec 30 both wear Santa hats.
   (function () { const d = new Date();
     window.santaHats = d.getMonth() === 11 && d.getDate() >= 20 && d.getDate() <= 30;
-    window.mascotArt = santaHats ? ['img/mt-santa-rifle.webp?v=3', 'img/indian-santa-spear.webp?v=3'] : ['img/mt-coonskin.webp?v=6', 'img/indian-chief.webp?v=6'];
+    window.mascotArt = santaHats ? ['img/mt-santa-rifle.webp?v=4', 'img/indian-santa-spear.webp?v=3'] : ['img/mt-coonskin.webp?v=7', 'img/indian-chief.webp?v=6'];
     for (const href of mascotArt) document.head.append(Object.assign(document.createElement('link'), { rel: 'preload', as: 'image', media: '(min-width: 1640px)', href })); })();
 </script>
 <meta property="og:type" content="website">
@@ -1202,7 +1202,7 @@
     animArt.asked = true;
     const get = (key, src) => { const im = new Image(); im.src = src; im.decode().then(() => { animArt[key] = im; }).catch(() => {}); };
     get('mt', mascotArt[0]); get('ind', mascotArt[1]);
-    get('kick', 'img/mt-kick.webp?v=4'); get('hoist', 'img/mt-hoist.webp?v=3'); get('finger', 'img/mt-finger.webp'); get('smoke', 'img/mt-smoke.webp'); get('stamp', 'img/in-stamp.webp');
+    get('kick', 'img/mt-kick.webp?v=4'); get('hoist', 'img/mt-hoist.webp?v=3'); get('finger', 'img/mt-finger.webp?v=2'); get('smoke', 'img/mt-smoke.webp'); get('stamp', 'img/in-stamp.webp');
   }
   // a w x h canvas (picture pixels) whose point ox,oy is the top left corner of his 660 px tall picture; draw(ctx, now) paints a
   // frame and returns false when it's over
@@ -1289,7 +1289,7 @@
     if (m || n ? f < 12 : f) {   // his finger on its way (13 steps), moving with the musket; second row: for when it is still
       const q = m ? m / 14 : -n / 16;
       ctx.save(); ctx.translate(...put(q)(372, 640)); ctx.rotate(-.0524 * Math.abs(q)); ctx.imageSmoothingQuality = 'high';
-      ctx.drawImage(finger, f * 87, m || n ? 0 : 57, 87, 57, 362 - 372, 613 - 640, 87, 57); ctx.restore();
+      ctx.drawImage(finger, f * 86, m || n ? 0 : 59, 86, 59, 362 - 372, 613 - 640, 86, 59); ctx.restore();
     }
     const spot = put(p), [hX, hY] = put(1)(910, 55), [gX, gY] = put(1)(371, 583);   // where the smoke starts: the musket held up
     let [mX, mY] = spot(910, 55), [lX, lY] = spot(371, 583);   // muzzle, lock
