@@ -33,7 +33,7 @@
   // The painted mascots, fetched early on wide screens, where they show right away. Dec 20 through Dec 30 both wear Santa hats.
   (function () { const d = new Date();
     window.santaHats = d.getMonth() === 11 && d.getDate() >= 20 && d.getDate() <= 30;
-    window.mascotArt = santaHats ? ['img/mt-santa-rifle.webp?v=5', 'img/indian-santa-spear.webp?v=3'] : ['img/mt-coonskin.webp?v=8', 'img/indian-chief.webp?v=6'];
+    window.mascotArt = santaHats ? ['img/mt-santa-rifle.webp?v=6', 'img/indian-santa-spear.webp?v=3'] : ['img/mt-coonskin.webp?v=9', 'img/indian-chief.webp?v=6'];
     for (const href of mascotArt) document.head.append(Object.assign(document.createElement('link'), { rel: 'preload', as: 'image', media: '(min-width: 1640px)', href })); })();
 </script>
 <meta property="og:type" content="website">
@@ -996,7 +996,7 @@
   // For each (view box units, degrees): the weapon's middle c, how far it turns to lie flat, and where that middle ends up --
   // x so the weapon lies centered under him, y so its underside rests on the ground at his feet.
   const WEAPONS = {
-    mt: { empty: santaHats ? 'img/mt-santa.webp' : 'img/mt-coonskin-empty.webp', pic: 'img/mt-rifle.webp?v=4', c: [70.5, 80.3], turn: 50, at: [65.6, 209] },
+    mt: { empty: santaHats ? 'img/mt-santa.webp?v=2' : 'img/mt-coonskin-empty.webp?v=2', pic: 'img/mt-rifle.webp?v=4', c: [70.5, 80.3], turn: 50, at: [65.6, 209] },
     in: { empty: santaHats ? 'img/indian-santa.webp?v=2' : 'img/indian-chief-empty.webp?v=2', pic: 'img/indian-spear.webp?v=4', c: [120, 90.9], turn: 82, at: [103.8, 218.5] },
   };
   const SVGNS = 'http://www.w3.org/2000/svg';
@@ -1268,7 +1268,8 @@
   })();
   // ages: seconds since each shot's boom, newest last; up: how far he has the musket hoisted, 0 to 1; trigger: where his finger is,
   // from around the stock with the others, below the guard (0, his resting picture), to on the trigger (1, as in the hoist and kick sheets)
-  function drawShot(ctx, ages, up, trigger, pull = 0) {
+  // rise: how far along the next hoist is, which uses up what's left of the last kick, so every shot in a run gets as high as the first
+  function drawShot(ctx, ages, up, trigger, pull = 0, rise = 0) {
     const { mt, kick, hoist, finger, smoke } = animArt, [kx, ky] = SHOT_K, X = 76, Y = 304;   // where his picture's corner is on the canvas
     const cl = x => Math.max(0, Math.min(1, x)), mix = (a, b, t) => a + (b - a) * t, sm = (a, b, x) => { const f = cl((x - a) / (b - a)); return f * f * (3 - 2 * f); };
     const age = ages.findLast(a => a >= 0) ?? ages[0];   // the latest shot that has gone off (or the first, about to)
@@ -1278,7 +1279,7 @@
     // recoil: a short push, then an eased return, blending between the 9 painted steps (0 is his resting picture)
     // p: where the musket is, from hoisted (1) through rest (0) to kicked all the way back (-1). 14 painted steps up and 16 back;
     // each sheet's last cell is the area its steps cover
-    const k = age > 0 ? age / .07 * Math.exp(1 - age / .07) : 0, p = up - k, n = Math.round(Math.max(0, -p) * 16), m = Math.round(Math.max(0, p) * 14);
+    const k = age > 0 ? age / .07 * Math.exp(1 - age / .07) * (1 - rise * rise) : 0, p = up - k, n = Math.round(Math.max(0, -p) * 16), m = Math.round(Math.max(0, p) * 14);
     if (m) {
       const cell = i => ctx.drawImage(hoist, i % 5 * 420, Math.floor(i / 5) * 516, 420, 516, X - 46, Y - 50, 420, 516);
       ctx.globalCompositeOperation = 'destination-out'; cell(14);
@@ -1384,8 +1385,9 @@
         up = smooth((t - next.from - wait) / (next.at - next.from - wait - hold));
         trigger = Math.max(trigger, smooth(((t - next.from) / (next.at - next.from) - .2) / .42));   // and goes to the trigger on the way up
       }
+      const rise = up;
       if (last) up = Math.max(up, 1 - smooth((t - last.at) / 50));
-      drawShot(ctx, shots.map(b => (t - b.at) / 1000), up, trigger, pull);
+      drawShot(ctx, shots.map(b => (t - b.at) / 1000), up, trigger, pull, rise);
       return true;
     }).shots = shots;
     return SHOT_AT;
