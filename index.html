@@ -352,6 +352,10 @@
   }
   /* each mascot is a painted picture inside an SVG; clicking it plays his animation (the cursor stays an arrow) */
   .mascot svg .painted { pointer-events: auto; cursor: default; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  /* the Borg (see assimilate) once he has turned to face you: a second picture shows, the first still takes the clicks */
+  .mascot svg .borg-on { opacity: 0; pointer-events: none; }
+  .mascot svg.turned .borg-on { opacity: 1; }
+  .mascot svg.turned .painted { opacity: 0 !important; }
   /* Country Roads button centered in the strip between the cards and the right edge; up to 1699px the strip is only
      180-210px wide, so the button's side padding is trimmed there so it fits without touching the cards */
   @media (min-width: 1640px) {
@@ -1072,8 +1076,10 @@
     const S = ABDUCT_MS / 1000;
     // he drops his weapon just after the beam hits him (39%); the pictures for that are fetched now
     const wp = weaponOf(fig);
-    [wp.empty, wp.pic].forEach(u => { new Image().src = u; });
-    setTimeout(() => dropWeapon(fig), 0.39 * ABDUCT_MS);
+    if (!fig.dataset.borg) {   // the Borg has none
+      [wp.empty, wp.pic].forEach(u => { new Image().src = u; });
+      setTimeout(() => dropWeapon(fig), 0.39 * ABDUCT_MS);
+    }
     beamSound(0.38 * S, 0.36 * S, 0.05 * S, 0.27 * S, cx);
     // the mascot floats up the beam, turning and shrinking, into the saucer (43% to 70%); his box drops under the UFO meanwhile
     const mover = fig, box = fig.closest('.mascot'), dx = cx - mx, dy = under - 8 - my;
@@ -1532,11 +1538,89 @@
 
   mascot.addEventListener('click', () => {
     if (mascot.dataset.gone) return;   // taken by the UFO
+    if (mascot.dataset.borg) { turnBorg(); return; }
     // the animation carries its own flash and smoke, and the boom lands on the flash; every third shot brings out Toasty
     const wait = fireShot();
     if (wait < 0) return;
     gunshotSound(wait);
     if (++shots % 3 === 0) setTimeout(() => toastyPop('toasty'), wait * 1000 + 400);
+  });
+
+  // Easter egg: hide and show the page with the north star three times (six clicks), and it comes back with the Mountaineer turned
+  // into a Borg, until the page is reloaded. Click him: his head turns to face you, his red eye light sweeping around with it, and
+  // stays that way; click again and he turns back. (Art and motion from Borg-Locutus-Pale-Easter-Egg, sized to the Mountaineer.)
+  const BORG_MS = 80, BORG_LAST = 15;   // his head: 16 painted steps, 156 x 138 each, at 74,0 on his 340 x 660 picture
+  const BORG_EYE = [[443.1, 124.3], [434.1, 127.2], [426.2, 128.4], [418.7, 127.6], [413.9, 127.3], [411.2, 126.9], [407.2, 127.1], [402.1, 127.3], [398.8, 128.4], [398.4, 127.8], [397.5, 128.3]];
+  const BORG_YAW = [1, .96, .87, .76, .61, .45, .28, .14, .06, .02, 0];   // how far to the side he's still looking at each step
+  const borgArt = {};
+  function borgGlow(ctx, p, n, yaw) {   // the eye light, in the original art's pixels: a beam to the side, a flare once it points at you
+    const [x, y] = BORG_EYE[Math.min(n, 10)], facing = 1 - yaw;
+    const fade = (g, stops) => { for (const [at, rgb, a] of stops) g.addColorStop(at, `rgba(${rgb}, ${a * p})`); return g; };
+    ctx.save();
+    ctx.setTransform(.4311, 0, 0, .43306, -53.15, -7.08);
+    ctx.globalCompositeOperation = 'screen';
+    if (yaw > .006) {
+      const len = 1650 * yaw, spread = 57 * Math.sqrt(yaw);
+      const cone = (from, to, stops) => {
+        ctx.fillStyle = fade(ctx.createLinearGradient(0, 0, len, 0), stops);
+        ctx.beginPath(); ctx.moveTo(0, -from); ctx.lineTo(len, -to); ctx.lineTo(len, to); ctx.lineTo(0, from); ctx.fill();
+      };
+      ctx.save(); ctx.translate(x, y); ctx.rotate(-.025 * yaw);
+      for (let i = 0; i < 7; i++) {
+        const o = (.1 + i * .008) * Math.min(1, yaw * 4);
+        cone(2.3, spread * (1 - i * .127), [[0, '255, 65, 35', o * .75], [.12, '255, 28, 18', o], [.42, '255, 18, 12', o * .68], [.77, '230, 8, 9', o * .22], [1, '215, 0, 0', 0]]);
+      }
+      cone(1.5, spread * .18, [[0, '255, 175, 135', .74], [.1, '255, 65, 42', .29], [.43, '255, 35, 15', .13], [1, '255, 8, 0', 0]]);
+      ctx.restore();
+    }
+    const disc = (r, stops) => { ctx.fillStyle = fade(ctx.createRadialGradient(x, y, 0, x, y, r), stops); ctx.fillRect(x - r, y - r, r * 2, r * 2); };
+    disc(31 + 24 * facing, [[0, '255, 190, 155', .94], [.13, '255, 60, 38', .8], [.32, '250, 12, 18', .58], [.65, '210, 0, 12', .15], [1, '200, 0, 0', 0]]);
+    const half = 24 + 55 * facing, k = .23 + .77 * facing;
+    ctx.fillStyle = fade(ctx.createLinearGradient(x - half, y, x + half, y), [[0, '255, 10, 0', 0], [.24, '255, 35, 18', .17 * k], [.5, '255, 235, 210', .92 * k], [.76, '255, 35, 18', .17 * k], [1, '255, 10, 0', 0]]);
+    ctx.beginPath(); ctx.ellipse(x, y, half, 1.7 + 1.2 * facing, 0, 0, Math.PI * 2); ctx.fill();
+    disc(7 + 2 * facing, [[0, '255, 255, 255', 1], [.45, '255, 225, 216', .96], [1, '255, 50, 25', 0]]);
+    ctx.restore();
+  }
+  function drawBorg(ctx, ms) {   // ms into the turn; the light comes on at 280
+    const u = Math.max(0, Math.min(BORG_LAST, ms / BORG_MS)), n = Math.floor(u), yaw = i => BORG_YAW[Math.min(i, 10)];
+    ctx.clearRect(0, 0, ctx.canvas.width, 660);
+    ctx.drawImage(borgArt.body, 0, 0);
+    ctx.clearRect(74, 0, 156, 138);
+    ctx.drawImage(borgArt.turn, n % 4 * 156, Math.floor(n / 4) * 138, 156, 138, 74, 0, 156, 138);
+    if (ms >= 280) borgGlow(ctx, .68 + .32 * smooth((ms - 280) / 110), n, yaw(n) + (yaw(n + 1) - yaw(n)) * (u - n));
+  }
+  function turnBorg() {
+    if (playing.has(mascot)) return;   // mid-turn
+    const back = mascot.classList.contains('turned'), t0 = performance.now(), all = BORG_MS * BORG_LAST;
+    playAnim(mascot, borgArt.body, 680, 660, 0, 0, (ctx, now) => {
+      const t = Math.max(0, now - t0);
+      if (t >= all) { mascot.classList.toggle('turned', !back); return false; }
+      drawBorg(ctx, back ? all - t : t);
+      return true;
+    });
+    mascot.classList.remove('turned');   // his canvas is up now
+  }
+  const loadBorg = () => borgArt.ready ||= Promise.all([['body', 'img/borg.webp'], ['turn', 'img/borg-turn.webp']].map(([key, src]) => {
+    const im = borgArt[key] = new Image(); im.src = src; return im.decode();
+  }));
+  function assimilate() {
+    if (mascot.dataset.gone && flying) { setTimeout(assimilate, 500); return; }   // the UFO is taking him right now
+    stopAnim(mascot);
+    if (mascot.dataset.gone) {   // already taken: the Borg stands where he was
+      delete mascot.dataset.gone; mascot.style.visibility = '';
+      mascot.getAnimations().forEach(a => a.cancel());
+    }
+    const pic = mascot.querySelector('.painted'), on = pic.cloneNode(), cv = document.createElement('canvas');
+    cv.width = 340; cv.height = 660;
+    drawBorg(cv.getContext('2d'), BORG_MS * BORG_LAST);   // facing you, light on
+    on.setAttribute('class', 'borg-on'); on.setAttribute('href', cv.toDataURL());
+    pic.setAttribute('href', borgArt.body.src); pic.after(on);
+    mascot.dataset.borg = '1';
+  }
+  let starClicks = 0;
+  document.getElementById('bare').addEventListener('click', () => {
+    if (++starClicks === 3) loadBorg().catch(() => {});
+    if (starClicks === 6) loadBorg().then(assimilate, () => {});
   });
 
   // Click the Indian: he stamps his spear on the ground -- a deep war-drum boom.
