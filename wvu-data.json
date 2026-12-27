@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-26T20:28:18Z",
+ "updated": "2026-12-27T00:04:49Z",
  "manual": {
   "Rifle": [
    {
@@ -614,12 +614,6 @@
   "usa.ncaa.w.1": {}
  },
  "gameNotes": {
-  "usa.ncaa.m.1": {
-   "20261108": "Sun Belt Championship",
-   "20261111": "Sun Belt Championship",
-   "20261115": "Sun Belt Championship",
-   "20261122": "NCAA Tournament"
-  },
   "usa.ncaa.w.1": {
    "20261109": "Big 12 Tournament",
    "20261120": "NCAA Tournament",
@@ -674,25 +668,6 @@
     [
      "WVU record",
      "5-7 (2-7)"
-    ]
-   ]
-  },
-  "Men's Soccer": {
-   "league": "usa.ncaa.m.1",
-   "last": "2026-11-22T20:00:00Z",
-   "result": "L 0-1",
-   "rows": [
-    [
-     "Last game",
-     "NCAA Tournament"
-    ],
-    [
-     "Last opponent",
-     "#5 Washington"
-    ],
-    [
-     "WVU record",
-     "13-3-4 (6-1-2)"
     ]
    ]
   },
