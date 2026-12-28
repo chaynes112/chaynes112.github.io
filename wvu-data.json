@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-28T12:28:30Z",
+ "updated": "2026-12-28T12:47:47Z",
  "manual": {
   "Rifle": [
    {
@@ -1694,7 +1694,36 @@
       "c": "55e9b82f-a762-4e57-b46e-9c0d39d28d35",
       "s": "e3e91f97-0b3e-4627-9b25-52d957e3aad5"
      },
-     "where": "Point Pleasant, WV"
+     "where": "Point Pleasant, WV",
+     "pairs": [
+      [
+       "Class",
+       "AA",
+       "AAA"
+      ],
+      [
+       "Class rank",
+       {
+        "text": "#19",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/26-27/class/class-aa/rankings/1/?statedivisionid=d1c65f64-660e-4228-988d-2f62fd0f0ada"
+       },
+       {
+        "text": "#25",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/26-27/class/class-aaa/rankings/1/?statedivisionid=4627f2ed-2ea4-4c2f-b154-a2b41dd78c67"
+       }
+      ],
+      [
+       "State rank",
+       {
+        "text": "#68",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
+       },
+       {
+        "text": "#88",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
+       }
+      ]
+     ]
     },
     {
      "date": "2027-01-03T00:00:00Z",
@@ -1721,7 +1750,36 @@
       "c": "f8c7c5dc-a20e-4989-be8f-05f1aa65652d",
       "s": "e3e91f97-0b3e-4627-9b25-52d957e3aad5"
      },
-     "where": "Charleston, WV"
+     "where": "Charleston, WV",
+     "pairs": [
+      [
+       "Class",
+       "AA",
+       "AAA"
+      ],
+      [
+       "Class rank",
+       {
+        "text": "#19",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/26-27/class/class-aa/rankings/1/?statedivisionid=d1c65f64-660e-4228-988d-2f62fd0f0ada"
+       },
+       {
+        "text": "#14",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/26-27/class/class-aaa/rankings/1/?statedivisionid=4627f2ed-2ea4-4c2f-b154-a2b41dd78c67"
+       }
+      ],
+      [
+       "State rank",
+       {
+        "text": "#68",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
+       },
+       {
+        "text": "#52",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
+       }
+      ]
+     ]
     },
     {
      "date": "2027-01-05T23:00:00Z",
@@ -1749,7 +1807,36 @@
       "c": "9719703a-06a2-428f-99b5-5c8f5c261eaf",
       "s": "e3e91f97-0b3e-4627-9b25-52d957e3aad5"
      },
-     "where": "Shady Spring, WV"
+     "where": "Shady Spring, WV",
+     "pairs": [
+      [
+       "Class",
+       "AA",
+       "AAA"
+      ],
+      [
+       "Class rank",
+       {
+        "text": "#19",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/26-27/class/class-aa/rankings/1/?statedivisionid=d1c65f64-660e-4228-988d-2f62fd0f0ada"
+       },
+       {
+        "text": "#22",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/26-27/class/class-aaa/rankings/1/?statedivisionid=4627f2ed-2ea4-4c2f-b154-a2b41dd78c67"
+       }
+      ],
+      [
+       "State rank",
+       {
+        "text": "#68",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
+       },
+       {
+        "text": "#75",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
+       }
+      ]
+     ]
     },
     {
      "date": "2027-01-08T00:00:00Z",
@@ -1776,7 +1863,31 @@
       "c": "61aa3c31-83ab-4c69-97b3-a10820c5f32c",
       "s": "e3e91f97-0b3e-4627-9b25-52d957e3aad5"
      },
-     "where": "Charleston, WV"
+     "where": "Charleston, WV",
+     "pairs": [
+      [
+       "Class",
+       "AA",
+       "AA"
+      ],
+      [
+       "Class rank",
+       {
+        "text": "#19",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/26-27/class/class-aa/rankings/1/?statedivisionid=d1c65f64-660e-4228-988d-2f62fd0f0ada"
+       },
+       "*N/A"
+      ],
+      [
+       "State rank",
+       {
+        "text": "#68",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
+       },
+       "*N/A"
+      ]
+     ],
+     "footnote": "*Ranks require a minimum of 5 games played"
     },
     {
      "date": "2027-01-13T00:00:00Z",
@@ -1803,7 +1914,36 @@
       "c": "12835983-cc23-4785-8235-82b02c1e3248",
       "s": "e3e91f97-0b3e-4627-9b25-52d957e3aad5"
      },
-     "where": "Hamlin, WV"
+     "where": "Hamlin, WV",
+     "pairs": [
+      [
+       "Class",
+       "AA",
+       "AAA"
+      ],
+      [
+       "Class rank",
+       {
+        "text": "#19",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/26-27/class/class-aa/rankings/1/?statedivisionid=d1c65f64-660e-4228-988d-2f62fd0f0ada"
+       },
+       {
+        "text": "#27",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/26-27/class/class-aaa/rankings/1/?statedivisionid=4627f2ed-2ea4-4c2f-b154-a2b41dd78c67"
+       }
+      ],
+      [
+       "State rank",
+       {
+        "text": "#68",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
+       },
+       {
+        "text": "#93",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
+       }
+      ]
+     ]
     },
     {
      "date": "2027-01-15T00:00:00Z",
@@ -1830,7 +1970,36 @@
       "c": "baa4aa1b-7557-42dc-ae1f-19e230fd760c",
       "s": "e3e91f97-0b3e-4627-9b25-52d957e3aad5"
      },
-     "where": "Madison, WV"
+     "where": "Madison, WV",
+     "pairs": [
+      [
+       "Class",
+       "AA",
+       "AA"
+      ],
+      [
+       "Class rank",
+       {
+        "text": "#19",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/26-27/class/class-aa/rankings/1/?statedivisionid=d1c65f64-660e-4228-988d-2f62fd0f0ada"
+       },
+       {
+        "text": "#15",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/26-27/class/class-aa/rankings/1/?statedivisionid=d1c65f64-660e-4228-988d-2f62fd0f0ada"
+       }
+      ],
+      [
+       "State rank",
+       {
+        "text": "#68",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
+       },
+       {
+        "text": "#54",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
+       }
+      ]
+     ]
     },
     {
      "date": "2027-01-21T00:00:00Z",
@@ -1856,7 +2025,36 @@
       "c": "4e822313-c260-4e97-9a9b-474da4e4ba35",
       "s": "e3e91f97-0b3e-4627-9b25-52d957e3aad5"
      },
-     "where": "Charleston, WV"
+     "where": "Charleston, WV",
+     "pairs": [
+      [
+       "Class",
+       "AA",
+       "AAA"
+      ],
+      [
+       "Class rank",
+       {
+        "text": "#19",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/26-27/class/class-aa/rankings/1/?statedivisionid=d1c65f64-660e-4228-988d-2f62fd0f0ada"
+       },
+       {
+        "text": "#6",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/26-27/class/class-aaa/rankings/1/?statedivisionid=4627f2ed-2ea4-4c2f-b154-a2b41dd78c67"
+       }
+      ],
+      [
+       "State rank",
+       {
+        "text": "#68",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
+       },
+       {
+        "text": "#30",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
+       }
+      ]
+     ]
     },
     {
      "date": "2027-01-23T22:00:00Z",
@@ -1882,7 +2080,36 @@
       "c": "c9abf495-4072-4523-9165-18fadffdd573",
       "s": "e3e91f97-0b3e-4627-9b25-52d957e3aad5"
      },
-     "where": "Wayne, WV"
+     "where": "Wayne, WV",
+     "pairs": [
+      [
+       "Class",
+       "AA",
+       "AA"
+      ],
+      [
+       "Class rank",
+       {
+        "text": "#19",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/26-27/class/class-aa/rankings/1/?statedivisionid=d1c65f64-660e-4228-988d-2f62fd0f0ada"
+       },
+       {
+        "text": "#8",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/26-27/class/class-aa/rankings/1/?statedivisionid=d1c65f64-660e-4228-988d-2f62fd0f0ada"
+       }
+      ],
+      [
+       "State rank",
+       {
+        "text": "#68",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
+       },
+       {
+        "text": "#18",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
+       }
+      ]
+     ]
     },
     {
      "date": "2027-01-26T00:00:00Z",
@@ -1909,7 +2136,36 @@
       "c": "6b3db100-26e1-4876-9fa7-27e82950cf21",
       "s": "e3e91f97-0b3e-4627-9b25-52d957e3aad5"
      },
-     "where": "Poca, WV"
+     "where": "Poca, WV",
+     "pairs": [
+      [
+       "Class",
+       "AA",
+       "AA"
+      ],
+      [
+       "Class rank",
+       {
+        "text": "#19",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/26-27/class/class-aa/rankings/1/?statedivisionid=d1c65f64-660e-4228-988d-2f62fd0f0ada"
+       },
+       {
+        "text": "#24",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/26-27/class/class-aa/rankings/1/?statedivisionid=d1c65f64-660e-4228-988d-2f62fd0f0ada"
+       }
+      ],
+      [
+       "State rank",
+       {
+        "text": "#68",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
+       },
+       {
+        "text": "#85",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
+       }
+      ]
+     ]
     },
     {
      "date": "2027-01-29T00:00:00Z",
@@ -1936,7 +2192,36 @@
       "c": "44dbadd0-b894-413f-9afd-f4f1058fb564",
       "s": "e3e91f97-0b3e-4627-9b25-52d957e3aad5"
      },
-     "where": "Clay, WV"
+     "where": "Clay, WV",
+     "pairs": [
+      [
+       "Class",
+       "AA",
+       "AA"
+      ],
+      [
+       "Class rank",
+       {
+        "text": "#19",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/26-27/class/class-aa/rankings/1/?statedivisionid=d1c65f64-660e-4228-988d-2f62fd0f0ada"
+       },
+       {
+        "text": "#23",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/26-27/class/class-aa/rankings/1/?statedivisionid=d1c65f64-660e-4228-988d-2f62fd0f0ada"
+       }
+      ],
+      [
+       "State rank",
+       {
+        "text": "#68",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
+       },
+       {
+        "text": "#78",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
+       }
+      ]
+     ]
     },
     {
      "date": "2027-02-03T00:00:00Z",
@@ -1963,7 +2248,36 @@
       "c": "d1b928de-8973-4817-bb85-f86cc4a36462",
       "s": "e3e91f97-0b3e-4627-9b25-52d957e3aad5"
      },
-     "where": "Elkview, WV"
+     "where": "Elkview, WV",
+     "pairs": [
+      [
+       "Class",
+       "AA",
+       "AAA"
+      ],
+      [
+       "Class rank",
+       {
+        "text": "#19",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/26-27/class/class-aa/rankings/1/?statedivisionid=d1c65f64-660e-4228-988d-2f62fd0f0ada"
+       },
+       {
+        "text": "#14",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/26-27/class/class-aaa/rankings/1/?statedivisionid=4627f2ed-2ea4-4c2f-b154-a2b41dd78c67"
+       }
+      ],
+      [
+       "State rank",
+       {
+        "text": "#68",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
+       },
+       {
+        "text": "#52",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
+       }
+      ]
+     ]
     },
     {
      "date": "2027-02-06T00:00:00Z",
@@ -1989,7 +2303,36 @@
       "c": "cbcd9004-d193-4e59-877f-e57ca9e14116",
       "s": "e3e91f97-0b3e-4627-9b25-52d957e3aad5"
      },
-     "where": "Charleston, WV"
+     "where": "Charleston, WV",
+     "pairs": [
+      [
+       "Class",
+       "AA",
+       "AA"
+      ],
+      [
+       "Class rank",
+       {
+        "text": "#19",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/26-27/class/class-aa/rankings/1/?statedivisionid=d1c65f64-660e-4228-988d-2f62fd0f0ada"
+       },
+       {
+        "text": "#8",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/26-27/class/class-aa/rankings/1/?statedivisionid=d1c65f64-660e-4228-988d-2f62fd0f0ada"
+       }
+      ],
+      [
+       "State rank",
+       {
+        "text": "#68",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
+       },
+       {
+        "text": "#18",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
+       }
+      ]
+     ]
     },
     {
      "date": "2027-02-11T00:00:00Z",
@@ -2016,7 +2359,36 @@
       "c": "b6889452-abfc-459f-99f1-6be174938840",
       "s": "e3e91f97-0b3e-4627-9b25-52d957e3aad5"
      },
-     "where": "Charleston, WV"
+     "where": "Charleston, WV",
+     "pairs": [
+      [
+       "Class",
+       "AA",
+       "AA"
+      ],
+      [
+       "Class rank",
+       {
+        "text": "#19",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/26-27/class/class-aa/rankings/1/?statedivisionid=d1c65f64-660e-4228-988d-2f62fd0f0ada"
+       },
+       {
+        "text": "#12",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/26-27/class/class-aa/rankings/1/?statedivisionid=d1c65f64-660e-4228-988d-2f62fd0f0ada"
+       }
+      ],
+      [
+       "State rank",
+       {
+        "text": "#68",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
+       },
+       {
+        "text": "#45",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
+       }
+      ]
+     ]
     },
     {
      "date": "2027-02-13T19:00:00Z",
@@ -2043,7 +2415,36 @@
       "c": "63c692d2-2867-4982-8b6f-37c93cfb0db4",
       "s": "e3e91f97-0b3e-4627-9b25-52d957e3aad5"
      },
-     "where": "Charleston, WV"
+     "where": "Charleston, WV",
+     "pairs": [
+      [
+       "Class",
+       "AA",
+       "AAA"
+      ],
+      [
+       "Class rank",
+       {
+        "text": "#19",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/26-27/class/class-aa/rankings/1/?statedivisionid=d1c65f64-660e-4228-988d-2f62fd0f0ada"
+       },
+       {
+        "text": "#27",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/26-27/class/class-aaa/rankings/1/?statedivisionid=4627f2ed-2ea4-4c2f-b154-a2b41dd78c67"
+       }
+      ],
+      [
+       "State rank",
+       {
+        "text": "#68",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
+       },
+       {
+        "text": "#93",
+        "href": "https://www.maxpreps.com/wv/basketball/girls/rankings/1/"
+       }
+      ]
+     ]
     }
    ]
   },
