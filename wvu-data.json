@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-28T03:47:47Z",
+ "updated": "2026-12-28T04:47:44Z",
  "manual": {
   "Rifle": [
    {
@@ -853,7 +853,31 @@
       "c": "f1572f5d-3de5-47be-b678-1f9cba81737d",
       "s": "a5dadf08-21fb-4889-bd84-1d0c6816e29a"
      },
-     "where": "Charleston, WV"
+     "where": "Charleston, WV",
+     "pairs": [
+      [
+       "Class",
+       "AA",
+       "AA"
+      ],
+      [
+       "Class rank",
+       {
+        "text": "#9",
+        "href": "https://www.maxpreps.com/wv/basketball/26-27/class/class-aa/rankings/1/?statedivisionid=b506937a-9aea-4034-8527-e7325e63af16"
+       },
+       "*N/A"
+      ],
+      [
+       "State rank",
+       {
+        "text": "#38",
+        "href": "https://www.maxpreps.com/wv/basketball/rankings/1/"
+       },
+       "*N/A"
+      ]
+     ],
+     "footnote": "*Ranks require a minimum of 5 games played"
     },
     {
      "date": "2027-01-09T00:00:00Z",
@@ -880,7 +904,31 @@
       "c": "cf981385-9fb4-4886-8518-fd24ca5805bd",
       "s": "a5dadf08-21fb-4889-bd84-1d0c6816e29a"
      },
-     "where": "Charleston, WV"
+     "where": "Charleston, WV",
+     "pairs": [
+      [
+       "Class",
+       "AA",
+       "AA"
+      ],
+      [
+       "Class rank",
+       {
+        "text": "#9",
+        "href": "https://www.maxpreps.com/wv/basketball/26-27/class/class-aa/rankings/1/?statedivisionid=b506937a-9aea-4034-8527-e7325e63af16"
+       },
+       "*N/A"
+      ],
+      [
+       "State rank",
+       {
+        "text": "#38",
+        "href": "https://www.maxpreps.com/wv/basketball/rankings/1/"
+       },
+       "*N/A"
+      ]
+     ],
+     "footnote": "*Ranks require a minimum of 5 games played"
     },
     {
      "date": "2027-01-13T00:00:00Z",
@@ -907,7 +955,31 @@
       "c": "e10070e5-29f2-4762-a0e2-aa30b1a37cd0",
       "s": "a5dadf08-21fb-4889-bd84-1d0c6816e29a"
      },
-     "where": "Charleston, WV"
+     "where": "Charleston, WV",
+     "pairs": [
+      [
+       "Class",
+       "AA",
+       "AAA"
+      ],
+      [
+       "Class rank",
+       {
+        "text": "#9",
+        "href": "https://www.maxpreps.com/wv/basketball/26-27/class/class-aa/rankings/1/?statedivisionid=b506937a-9aea-4034-8527-e7325e63af16"
+       },
+       "*N/A"
+      ],
+      [
+       "State rank",
+       {
+        "text": "#38",
+        "href": "https://www.maxpreps.com/wv/basketball/rankings/1/"
+       },
+       "*N/A"
+      ]
+     ],
+     "footnote": "*Ranks require a minimum of 5 games played"
     },
     {
      "date": "2027-01-17T00:00:00Z",
@@ -934,7 +1006,36 @@
       "c": "7b5ac6f5-b709-4846-9772-97a9d5448a26",
       "s": "a5dadf08-21fb-4889-bd84-1d0c6816e29a"
      },
-     "where": "Poca, WV"
+     "where": "Poca, WV",
+     "pairs": [
+      [
+       "Class",
+       "AA",
+       "AA"
+      ],
+      [
+       "Class rank",
+       {
+        "text": "#9",
+        "href": "https://www.maxpreps.com/wv/basketball/26-27/class/class-aa/rankings/1/?statedivisionid=b506937a-9aea-4034-8527-e7325e63af16"
+       },
+       {
+        "text": "#14",
+        "href": "https://www.maxpreps.com/wv/basketball/26-27/class/class-aa/rankings/1/?statedivisionid=b506937a-9aea-4034-8527-e7325e63af16"
+       }
+      ],
+      [
+       "State rank",
+       {
+        "text": "#38",
+        "href": "https://www.maxpreps.com/wv/basketball/rankings/1/"
+       },
+       {
+        "text": "#51",
+        "href": "https://www.maxpreps.com/wv/basketball/rankings/1/"
+       }
+      ]
+     ]
     },
     {
      "date": "2027-01-20T00:00:00Z",
@@ -961,7 +1062,31 @@
       "c": "b50a359d-ac24-4775-9578-fafe06581755",
       "s": "a5dadf08-21fb-4889-bd84-1d0c6816e29a"
      },
-     "where": "Charleston, WV"
+     "where": "Charleston, WV",
+     "pairs": [
+      [
+       "Class",
+       "AA",
+       "AA"
+      ],
+      [
+       "Class rank",
+       {
+        "text": "#9",
+        "href": "https://www.maxpreps.com/wv/basketball/26-27/class/class-aa/rankings/1/?statedivisionid=b506937a-9aea-4034-8527-e7325e63af16"
+       },
+       "*N/A"
+      ],
+      [
+       "State rank",
+       {
+        "text": "#38",
+        "href": "https://www.maxpreps.com/wv/basketball/rankings/1/"
+       },
+       "*N/A"
+      ]
+     ],
+     "footnote": "*Ranks require a minimum of 5 games played"
     },
     {
      "date": "2027-01-24T00:00:00Z",
@@ -987,7 +1112,31 @@
       "c": "12fa59df-f63d-4cab-8332-f18db2b97bf9",
       "s": "a5dadf08-21fb-4889-bd84-1d0c6816e29a"
      },
-     "where": "Wayne, WV"
+     "where": "Wayne, WV",
+     "pairs": [
+      [
+       "Class",
+       "AA",
+       "AA"
+      ],
+      [
+       "Class rank",
+       {
+        "text": "#9",
+        "href": "https://www.maxpreps.com/wv/basketball/26-27/class/class-aa/rankings/1/?statedivisionid=b506937a-9aea-4034-8527-e7325e63af16"
+       },
+       "*N/A"
+      ],
+      [
+       "State rank",
+       {
+        "text": "#38",
+        "href": "https://www.maxpreps.com/wv/basketball/rankings/1/"
+       },
+       "*N/A"
+      ]
+     ],
+     "footnote": "*Ranks require a minimum of 5 games played"
     },
     {
      "date": "2027-01-27T00:00:00Z",
@@ -1013,7 +1162,33 @@
       "c": "d337f25d-ba3d-4108-8fa0-b7963785b0bd",
       "s": "a5dadf08-21fb-4889-bd84-1d0c6816e29a"
      },
-     "where": "Charleston, WV"
+     "where": "Charleston, WV",
+     "pairs": [
+      [
+       "Class",
+       "AA",
+       "Not WVSSAC"
+      ],
+      [
+       "Class rank",
+       {
+        "text": "#9",
+        "href": "https://www.maxpreps.com/wv/basketball/26-27/class/class-aa/rankings/1/?statedivisionid=b506937a-9aea-4034-8527-e7325e63af16"
+       },
+       "N/A"
+      ],
+      [
+       "State rank",
+       {
+        "text": "#38",
+        "href": "https://www.maxpreps.com/wv/basketball/rankings/1/"
+       },
+       {
+        "text": "#26",
+        "href": "https://www.maxpreps.com/wv/basketball/rankings/1/"
+       }
+      ]
+     ]
     },
     {
      "date": "2027-01-30T00:00:00Z",
@@ -1040,7 +1215,31 @@
       "c": "6cc81497-64d5-44ab-824a-5e2b1ff35aa7",
       "s": "a5dadf08-21fb-4889-bd84-1d0c6816e29a"
      },
-     "where": "Point Pleasant, WV"
+     "where": "Point Pleasant, WV",
+     "pairs": [
+      [
+       "Class",
+       "AA",
+       "AAA"
+      ],
+      [
+       "Class rank",
+       {
+        "text": "#9",
+        "href": "https://www.maxpreps.com/wv/basketball/26-27/class/class-aa/rankings/1/?statedivisionid=b506937a-9aea-4034-8527-e7325e63af16"
+       },
+       "*N/A"
+      ],
+      [
+       "State rank",
+       {
+        "text": "#38",
+        "href": "https://www.maxpreps.com/wv/basketball/rankings/1/"
+       },
+       "*N/A"
+      ]
+     ],
+     "footnote": "*Ranks require a minimum of 5 games played"
     },
     {
      "date": "2027-02-03T00:00:00Z",
@@ -1068,7 +1267,31 @@
       "c": "d0f78498-7a2a-4f38-9253-e907ef16fc64",
       "s": "a5dadf08-21fb-4889-bd84-1d0c6816e29a"
      },
-     "where": "Charleston, WV"
+     "where": "Charleston, WV",
+     "pairs": [
+      [
+       "Class",
+       "AA",
+       "AA"
+      ],
+      [
+       "Class rank",
+       {
+        "text": "#9",
+        "href": "https://www.maxpreps.com/wv/basketball/26-27/class/class-aa/rankings/1/?statedivisionid=b506937a-9aea-4034-8527-e7325e63af16"
+       },
+       "*N/A"
+      ],
+      [
+       "State rank",
+       {
+        "text": "#38",
+        "href": "https://www.maxpreps.com/wv/basketball/rankings/1/"
+       },
+       "*N/A"
+      ]
+     ],
+     "footnote": "*Ranks require a minimum of 5 games played"
     },
     {
      "date": "2027-02-05T00:30:00Z",
@@ -1095,7 +1318,31 @@
       "c": "1aa5dc90-8f98-4ec0-b6b0-ed64d6e6629b",
       "s": "a5dadf08-21fb-4889-bd84-1d0c6816e29a"
      },
-     "where": "Clay, WV"
+     "where": "Clay, WV",
+     "pairs": [
+      [
+       "Class",
+       "AA",
+       "AA"
+      ],
+      [
+       "Class rank",
+       {
+        "text": "#9",
+        "href": "https://www.maxpreps.com/wv/basketball/26-27/class/class-aa/rankings/1/?statedivisionid=b506937a-9aea-4034-8527-e7325e63af16"
+       },
+       "*N/A"
+      ],
+      [
+       "State rank",
+       {
+        "text": "#38",
+        "href": "https://www.maxpreps.com/wv/basketball/rankings/1/"
+       },
+       "*N/A"
+      ]
+     ],
+     "footnote": "*Ranks require a minimum of 5 games played"
     },
     {
      "date": "2027-02-10T00:00:00Z",
@@ -1122,7 +1369,36 @@
       "c": "1ff2251d-4cb2-47bb-846a-428acc9e10ab",
       "s": "a5dadf08-21fb-4889-bd84-1d0c6816e29a"
      },
-     "where": "Charleston, WV"
+     "where": "Charleston, WV",
+     "pairs": [
+      [
+       "Class",
+       "AA",
+       "AA"
+      ],
+      [
+       "Class rank",
+       {
+        "text": "#9",
+        "href": "https://www.maxpreps.com/wv/basketball/26-27/class/class-aa/rankings/1/?statedivisionid=b506937a-9aea-4034-8527-e7325e63af16"
+       },
+       {
+        "text": "#3",
+        "href": "https://www.maxpreps.com/wv/basketball/26-27/class/class-aa/rankings/1/?statedivisionid=b506937a-9aea-4034-8527-e7325e63af16"
+       }
+      ],
+      [
+       "State rank",
+       {
+        "text": "#38",
+        "href": "https://www.maxpreps.com/wv/basketball/rankings/1/"
+       },
+       {
+        "text": "#5",
+        "href": "https://www.maxpreps.com/wv/basketball/rankings/1/"
+       }
+      ]
+     ]
     },
     {
      "date": "2027-02-12T00:00:00Z",
@@ -1148,7 +1424,36 @@
       "c": "d6549369-64ff-433d-afa4-5f0a75b6b48b",
       "s": "a5dadf08-21fb-4889-bd84-1d0c6816e29a"
      },
-     "where": "Spencer, WV"
+     "where": "Spencer, WV",
+     "pairs": [
+      [
+       "Class",
+       "AA",
+       "AA"
+      ],
+      [
+       "Class rank",
+       {
+        "text": "#9",
+        "href": "https://www.maxpreps.com/wv/basketball/26-27/class/class-aa/rankings/1/?statedivisionid=b506937a-9aea-4034-8527-e7325e63af16"
+       },
+       {
+        "text": "#15",
+        "href": "https://www.maxpreps.com/wv/basketball/26-27/class/class-aa/rankings/1/?statedivisionid=b506937a-9aea-4034-8527-e7325e63af16"
+       }
+      ],
+      [
+       "State rank",
+       {
+        "text": "#38",
+        "href": "https://www.maxpreps.com/wv/basketball/rankings/1/"
+       },
+       {
+        "text": "#62",
+        "href": "https://www.maxpreps.com/wv/basketball/rankings/1/"
+       }
+      ]
+     ]
     },
     {
      "date": "2027-02-17T00:00:00Z",
@@ -1174,7 +1479,31 @@
       "c": "7c6bf6a3-b3fe-49c2-bbea-85c1ab310d14",
       "s": "a5dadf08-21fb-4889-bd84-1d0c6816e29a"
      },
-     "where": "Charleston, WV"
+     "where": "Charleston, WV",
+     "pairs": [
+      [
+       "Class",
+       "AA",
+       "AA"
+      ],
+      [
+       "Class rank",
+       {
+        "text": "#9",
+        "href": "https://www.maxpreps.com/wv/basketball/26-27/class/class-aa/rankings/1/?statedivisionid=b506937a-9aea-4034-8527-e7325e63af16"
+       },
+       "*N/A"
+      ],
+      [
+       "State rank",
+       {
+        "text": "#38",
+        "href": "https://www.maxpreps.com/wv/basketball/rankings/1/"
+       },
+       "*N/A"
+      ]
+     ],
+     "footnote": "*Ranks require a minimum of 5 games played"
     },
     {
      "date": "2027-02-20T00:30:00Z",
@@ -1201,7 +1530,36 @@
       "c": "8f233369-9bd6-478d-9e02-3900bb7dc3f4",
       "s": "a5dadf08-21fb-4889-bd84-1d0c6816e29a"
      },
-     "where": "Madison, WV"
+     "where": "Madison, WV",
+     "pairs": [
+      [
+       "Class",
+       "AA",
+       "AA"
+      ],
+      [
+       "Class rank",
+       {
+        "text": "#9",
+        "href": "https://www.maxpreps.com/wv/basketball/26-27/class/class-aa/rankings/1/?statedivisionid=b506937a-9aea-4034-8527-e7325e63af16"
+       },
+       {
+        "text": "#5",
+        "href": "https://www.maxpreps.com/wv/basketball/26-27/class/class-aa/rankings/1/?statedivisionid=b506937a-9aea-4034-8527-e7325e63af16"
+       }
+      ],
+      [
+       "State rank",
+       {
+        "text": "#38",
+        "href": "https://www.maxpreps.com/wv/basketball/rankings/1/"
+       },
+       {
+        "text": "#13",
+        "href": "https://www.maxpreps.com/wv/basketball/rankings/1/"
+       }
+      ]
+     ]
     },
     {
      "date": "2027-02-24T00:00:00Z",
@@ -1228,7 +1586,31 @@
       "c": "9e32ab5a-32cb-406c-b4c2-6716dd99d28a",
       "s": "a5dadf08-21fb-4889-bd84-1d0c6816e29a"
      },
-     "where": "Charleston, WV"
+     "where": "Charleston, WV",
+     "pairs": [
+      [
+       "Class",
+       "AA",
+       "AAA"
+      ],
+      [
+       "Class rank",
+       {
+        "text": "#9",
+        "href": "https://www.maxpreps.com/wv/basketball/26-27/class/class-aa/rankings/1/?statedivisionid=b506937a-9aea-4034-8527-e7325e63af16"
+       },
+       "*N/A"
+      ],
+      [
+       "State rank",
+       {
+        "text": "#38",
+        "href": "https://www.maxpreps.com/wv/basketball/rankings/1/"
+       },
+       "*N/A"
+      ]
+     ],
+     "footnote": "*Ranks require a minimum of 5 games played"
     },
     {
      "date": "2027-02-27T00:00:00Z",
@@ -1255,7 +1637,31 @@
       "c": "56332fb7-76aa-4af9-a2f8-f3228eb95556",
       "s": "a5dadf08-21fb-4889-bd84-1d0c6816e29a"
      },
-     "where": "Belle, WV"
+     "where": "Belle, WV",
+     "pairs": [
+      [
+       "Class",
+       "AA",
+       "AAAA"
+      ],
+      [
+       "Class rank",
+       {
+        "text": "#9",
+        "href": "https://www.maxpreps.com/wv/basketball/26-27/class/class-aa/rankings/1/?statedivisionid=b506937a-9aea-4034-8527-e7325e63af16"
+       },
+       "*N/A"
+      ],
+      [
+       "State rank",
+       {
+        "text": "#38",
+        "href": "https://www.maxpreps.com/wv/basketball/rankings/1/"
+       },
+       "*N/A"
+      ]
+     ],
+     "footnote": "*Ranks require a minimum of 5 games played"
     }
    ]
   },
