@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-28T16:47:47Z",
+ "updated": "2026-12-28T17:47:47Z",
  "manual": {
   "Baseball": [
    {
@@ -340,6 +340,25 @@
   }
  },
  "ended": {
+  "Football": {
+   "league": "college-football",
+   "last": "2026-11-28T02:00:00Z",
+   "result": "L 28-52",
+   "rows": [
+    [
+     "Last game",
+     "Regular-season finale"
+    ],
+    [
+     "Last opponent",
+     "#2 Utah"
+    ],
+    [
+     "WVU record",
+     "5-7 (2-7)"
+    ]
+   ]
+  },
   "Men's Soccer": {
    "league": "usa.ncaa.m.1",
    "last": "2026-11-22T20:00:00Z",
@@ -2515,33 +2534,6 @@
       "s": "a6ccb887-0c63-4341-99f6-bb65454b4b99"
      },
      "where": "Nitro, WV"
-    },
-    {
-     "date": "2027-03-29T22:00:00Z",
-     "prefix": "vs",
-     "us": {
-      "name": "Sissonville",
-      "nick": "Indians",
-      "logo": "sissonville-logo.png",
-      "record": "0-0"
-     },
-     "them": {
-      "name": "Lincoln County",
-      "nick": "Panthers",
-      "logo": "https://image.maxpreps.io/school-mascot/6/3/1/631c1ad2-4945-4b5a-bf48-0696804817c0.gif?version=636706054200000000&width=256&height=256",
-      "knockout": true
-     },
-     "rows": [
-      [
-       "Venue",
-       "Sissonville High School"
-      ]
-     ],
-     "mp": {
-      "c": "4fd544f8-706e-4f49-94b0-886e42a1baaf",
-      "s": "a6ccb887-0c63-4341-99f6-bb65454b4b99"
-     },
-     "where": "Charleston, WV"
     },
     {
      "date": "2027-03-31T22:00:00Z",
