@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-29T03:47:46Z",
+ "updated": "2026-12-29T04:47:45Z",
  "manual": {
   "Rifle": [
    {
@@ -1666,23 +1666,22 @@
    ]
   },
   "Girls Basketball": {
-   "record": "2-6",
+   "record": "3-6",
    "games": [
     {
-     "date": "2026-12-30T00:00:00Z",
+     "date": "2026-12-29T00:00:00Z",
      "prefix": "at",
      "us": {
       "name": "Sissonville",
       "nick": "Indians",
       "logo": "sissonville-logo.png",
-      "record": "2-6"
+      "record": "3-6"
      },
      "them": {
       "name": "Point Pleasant",
       "nick": "Big Blacks",
       "logo": "https://image.maxpreps.io/school-mascot/c/4/0/c40d0678-567b-45ea-a103-80892b68f42e.gif?version=634276533000000000&width=256&height=256",
-      "knockout": true,
-      "record": "1-5"
+      "knockout": true
      },
      "rows": [
       [
@@ -1695,6 +1694,11 @@
       "s": "e3e91f97-0b3e-4627-9b25-52d957e3aad5"
      },
      "where": "Point Pleasant, WV",
+     "final": {
+      "us": 59,
+      "them": 19,
+      "result": "W"
+     },
      "pairs": [
       [
        "Class",
@@ -1732,7 +1736,7 @@
       "name": "Sissonville",
       "nick": "Indians",
       "logo": "sissonville-logo.png",
-      "record": "2-6"
+      "record": "3-6"
      },
      "them": {
       "name": "Herbert Hoover",
@@ -1788,7 +1792,7 @@
       "name": "Sissonville",
       "nick": "Indians",
       "logo": "sissonville-logo.png",
-      "record": "2-6"
+      "record": "3-6"
      },
      "them": {
       "name": "Shady Spring",
@@ -1845,13 +1849,14 @@
       "name": "Sissonville",
       "nick": "Indians",
       "logo": "sissonville-logo.png",
-      "record": "2-6"
+      "record": "3-6"
      },
      "them": {
       "name": "Charleston Catholic",
       "nick": "Irish",
       "logo": "https://image.maxpreps.io/school-mascot/2/5/b/25b7f4b2-c040-4ead-9e16-ecf12c9276c3.gif?version=636706087800000000&width=256&height=256",
-      "knockout": true
+      "knockout": true,
+      "record": "0-1"
      },
      "rows": [
       [
@@ -1896,7 +1901,7 @@
       "name": "Sissonville",
       "nick": "Indians",
       "logo": "sissonville-logo.png",
-      "record": "2-6"
+      "record": "3-6"
      },
      "them": {
       "name": "Lincoln County",
@@ -1952,7 +1957,7 @@
       "name": "Sissonville",
       "nick": "Indians",
       "logo": "sissonville-logo.png",
-      "record": "2-6"
+      "record": "3-6"
      },
      "them": {
       "name": "Scott",
@@ -2008,7 +2013,7 @@
       "name": "Sissonville",
       "nick": "Indians",
       "logo": "sissonville-logo.png",
-      "record": "2-6"
+      "record": "3-6"
      },
      "them": {
       "name": "Ripley",
@@ -2063,7 +2068,7 @@
       "name": "Sissonville",
       "nick": "Indians",
       "logo": "sissonville-logo.png",
-      "record": "2-6"
+      "record": "3-6"
      },
      "them": {
       "name": "Wayne",
@@ -2118,7 +2123,7 @@
       "name": "Sissonville",
       "nick": "Indians",
       "logo": "sissonville-logo.png",
-      "record": "2-6"
+      "record": "3-6"
      },
      "them": {
       "name": "Poca",
@@ -2174,7 +2179,7 @@
       "name": "Sissonville",
       "nick": "Indians",
       "logo": "sissonville-logo.png",
-      "record": "2-6"
+      "record": "3-6"
      },
      "them": {
       "name": "Clay County",
@@ -2230,7 +2235,7 @@
       "name": "Sissonville",
       "nick": "Indians",
       "logo": "sissonville-logo.png",
-      "record": "2-6"
+      "record": "3-6"
      },
      "them": {
       "name": "Herbert Hoover",
@@ -2286,7 +2291,7 @@
       "name": "Sissonville",
       "nick": "Indians",
       "logo": "sissonville-logo.png",
-      "record": "2-6"
+      "record": "3-6"
      },
      "them": {
       "name": "Wayne",
@@ -2341,7 +2346,7 @@
       "name": "Sissonville",
       "nick": "Indians",
       "logo": "sissonville-logo.png",
-      "record": "2-6"
+      "record": "3-6"
      },
      "them": {
       "name": "Buffalo",
@@ -2397,7 +2402,7 @@
       "name": "Sissonville",
       "nick": "Indians",
       "logo": "sissonville-logo.png",
-      "record": "2-6"
+      "record": "3-6"
      },
      "them": {
       "name": "Lincoln County",
