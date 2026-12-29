@@ -1170,7 +1170,9 @@
       src.buffer = c.buf; g.gain.value = c.gain;
       src.connect(g).connect(audio.destination);
       src.start(audio.currentTime + delay, c.skip);
+      c.stop = () => { g.gain.setTargetAtTime(0, audio.currentTime, 0.008); src.stop(audio.currentTime + 0.05); };   // a quick fade, so it doesn't click
     } else {
+      c.stop = () => c.el.pause();
       c.el.currentTime = c.skip;
       setTimeout(() => c.el.play().catch(() => {}), delay * 1000);
     }
@@ -1227,7 +1229,7 @@
     animArt.asked = true;
     const get = (key, src) => { const im = new Image(); im.src = src; im.decode().then(() => { animArt[key] = im; }).catch(() => {}); };
     get('mt', mascotArt[0]); get('ind', mascotArt[1]);
-    get('kick', 'img/mt-kick.webp?v=5'); get('hoist', 'img/mt-hoist.webp?v=4'); get('finger', 'img/mt-finger.webp?v=3'); get('smoke', 'img/mt-smoke.webp'); get('stamp', 'img/in-stamp.webp');
+    get('kick', 'img/mt-kick.webp?v=5'); get('hoist', 'img/mt-hoist.webp?v=4'); get('finger', 'img/mt-finger.webp?v=3'); get('smoke', 'img/mt-smoke.webp'); get('stamp', 'img/in-stamp.webp?v=2');
   }
   // a w x h canvas (picture pixels) whose point ox,oy is the top left corner of his 660 px tall picture; draw(ctx, now) paints a
   // frame and returns false when it's over
@@ -1409,10 +1411,10 @@
     return SHOT_AT;
   }
 
-  // The stamp: he lifts the spear (up to 13 painted steps) and slams its butt on the ground, his body giving a little with it.
+  // The stamp: he lifts the spear (up to 20 painted steps) and slams its butt on the ground, his body giving a little with it.
   // Every slam starts from the full height. Clicking again while he's at it makes the next one quicker, and one more click can wait
   // its turn; clicks beyond that do nothing (he couldn't get the spear all the way up in between).
-  const STAMP_AT = 0.5, AGAIN_AT = 0.28, STAMP_TOP = 13;   // seconds from the click to the slam, and from one slam to the next
+  const STAMP_AT = 0.5, AGAIN_AT = 0.28, STAMP_TOP = 20;   // seconds from the click to the slam, and from one slam to the next
   function drawStamp(ctx, n, lean, squash) {   // his picture's corner is at 20,238 on a 384 x 898 canvas
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, 384, 898);
@@ -1558,8 +1560,8 @@
 
   // Easter egg: hide and show the page with the north star three times (six clicks), and it comes back with the Mountaineer turned
   // into a Borg, until the page is reloaded. Click him: his red eye light comes on with its sound, his head turns to face you with
-  // the beam sweeping around, and once it points at you the whole screen flashes red, once. He stays that way; click again and he
-  // turns back. (Art and motion from Borg-Biomechanical-MatchedProportions-Easter-Egg, sized to the Mountaineer.)
+  // the beam sweeping around, and once it points at you the whole screen flashes red, once. He stays that way; click again and his
+  // light goes out and he turns back. (Art and motion from Borg-Biomechanical-MatchedProportions-Easter-Egg, sized to the Mountaineer.)
   const BORG_MS = 75, BORG_LAST = 11, BORG_WAIT = 170, BORG_FACING = BORG_WAIT + BORG_MS * BORG_LAST, BORG_END = BORG_FACING + 220;
   // his head: 12 painted steps, 218 x 186 each, at 49,0 on his 340 x 660 picture. eye: where the light is at each step (the original
   // art's pixels); yaw: how far to the side he's still looking
@@ -1598,14 +1600,15 @@
     oval(ctx, x, y, c, c, p, [[0, '255, 255, 244', 1], [.22, '255, 240, 218', 1], [.45, '255, 116, 82', .96], [.72, '255, 33, 20', .58], [1, '255, 0, 0', 0]]);
     ctx.restore();
   }
-  function drawBorg(ctx, ms, dim) {   // ms into the turn; dim, 0 to 1: how far the light has settled from the turn's brightness
+  function drawBorg(ctx, ms, dim, off) {   // ms into the turn; dim, 0 to 1: how far the light has settled from the turn's brightness; off, 0 to 1: how far it has gone out (turning back, no beam)
     const u = Math.max(0, Math.min(BORG_LAST, (ms - BORG_WAIT) / BORG_MS)), n = Math.floor(u), next = Math.min(BORG_LAST, n + 1);
     ctx.clearRect(0, 0, ctx.canvas.width, 660);
     ctx.drawImage(borgArt.body, 0, 0);
     ctx.clearRect(49, 0, 218, 186);
     ctx.drawImage(borgArt.turn, n % 4 * 218, Math.floor(n / 4) * 186, 218, 186, 49, 0, 218, 186);
     const p = smooth(ms / 52) * (.7 - .28 * dim + .5 * borgFlash(ms));
-    if (p > 0) borgGlow(ctx, Math.min(1, p), n, BORG_YAW[n] + (BORG_YAW[next] - BORG_YAW[n]) * (u - n));
+    if (off !== undefined) { if (off < 1) borgGlow(ctx, p * (1 - off), n, 0); }
+    else if (p > 0) borgGlow(ctx, Math.min(1, p), n, BORG_YAW[n] + (BORG_YAW[next] - BORG_YAW[n]) * (u - n));
   }
   // the full-screen red flash (180 ms, once), spreading from x,y -- his eye on the screen
   function flashScreen(x, y) {
@@ -1638,7 +1641,7 @@
     playAnim(mascot, borgArt.body, 680, 660, 0, 0, (ctx, now) => {
       const t = Math.max(0, now - t0);
       if (t >= (back ? BORG_FACING : BORG_END)) { mascot.classList.toggle('turned', !back); return false; }
-      if (back) drawBorg(ctx, BORG_FACING - t, 1 - smooth(t / 220));   // the same turn backward, without the flash
+      if (back) drawBorg(ctx, BORG_FACING - t, 1, smooth(t / 120));   // the same turn backward; his light goes out at the click, so no beam or flash
       else drawBorg(ctx, t, smooth((t - BORG_FACING) / 220));
       if (!flashed && t >= BORG_FACING) {
         flashed = true;
@@ -1649,6 +1652,7 @@
     });
     mascot.classList.remove('turned');   // his canvas is up now
     if (!back) { wakeAudio(); loadToasty(); playClip('laser'); }   // as the light comes on
+    else CLIPS.laser.stop?.();   // its sound outlasts the turn: cut it off, so turning back is silent
   }
   const loadBorg = () => borgArt.ready ||= (loadLaser(), Promise.all([['body', 'img/borg.webp?v=2'], ['turn', 'img/borg-turn.webp?v=2']].map(([key, src]) => {
     const im = borgArt[key] = new Image(); im.src = src; return im.decode();
