@@ -356,7 +356,7 @@
   .mascot svg .borg-on { opacity: 0; pointer-events: none; }
   .mascot svg.turned .borg-on { opacity: 1; }
   .mascot svg.turned .painted { opacity: 0 !important; }
-  .borg-flash { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 99; pointer-events: none; }   /* red flash as he faces you */
+  .borg-flash { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 99; pointer-events: none; }   /* red halo as he faces you */
   /* Country Roads button centered in the strip between the cards and the right edge; up to 1699px the strip is only
      180-210px wide, so the button's side padding is trimmed there so it fits without touching the cards */
   @media (min-width: 1640px) {
@@ -1560,15 +1560,17 @@
 
   // Easter egg: hide and show the page with the north star three times (six clicks), and it comes back with the Mountaineer turned
   // into a Borg, until the page is reloaded. Click him: his red eye light comes on with its sound, his head turns to face you with
-  // the beam sweeping around, and once it points at you the whole screen flashes red, once. He stays that way; click again and his
-  // light goes out and he turns back. (Art and motion from Borg-Biomechanical-MatchedProportions-Easter-Egg, sized to the Mountaineer.)
-  const BORG_MS = 75, BORG_LAST = 11, BORG_WAIT = 170, BORG_FACING = BORG_WAIT + BORG_MS * BORG_LAST, BORG_END = BORG_FACING + 220;
+  // the beam sweeping around, and as it reaches you a soft red halo spreads from his eye over most of the screen, once. He stays that way; click again and his
+  // light goes out and he turns back. (Art and motion from Borg-Biomechanical-HalfDuration-Easter-Egg, sized to the Mountaineer.)
+  const BORG_MS = 75, BORG_LAST = 11, BORG_WAIT = 170, BORG_FACING = BORG_WAIT + BORG_MS * BORG_LAST;
+  // the halo: it starts in the last 55 ms of the turn, holds for 0.45 s and fades (0.59 s in all)
+  const BORG_HALO = BORG_FACING - 55, BORG_HALO_END = BORG_HALO + 590, BORG_END = BORG_HALO_END + 40;
   // his head: 12 painted steps, 218 x 186 each, at 49,0 on his 340 x 660 picture. eye: where the light is at each step (the original
   // art's pixels); yaw: how far to the side he's still looking
   const BORG_EYE = [[405.08, 148.24], [407.05, 147.09], [400.57, 146.81], [392.58, 148.14], [389.01, 147.38], [385.06, 147.76], [380.64, 147.09], [375.09, 147.66], [374.25, 147.57], [373.97, 147.38], [373.68, 146.43], [372.46, 145.57]];
   const BORG_YAW = [1, .99, .92, .78, .66, .53, .37, .22, .12, .07, .035, 0];
   const borgArt = {};
-  const borgFlash = ms => smooth((ms - BORG_FACING) / 55) * (1 - smooth((ms - BORG_FACING - 95) / 85));
+  const borgFlash = ms => smooth((ms - BORG_HALO) / 55) * (1 - smooth((ms - BORG_HALO - 505) / 85));
   const stops = (g, p, list) => { for (const [at, rgb, a] of list) g.addColorStop(at, `rgba(${rgb}, ${Math.min(1, a * p)})`); return g; };
   function oval(ctx, x, y, rx, ry, p, list, angle = 0) {
     ctx.save(); ctx.translate(x, y); ctx.rotate(angle); ctx.scale(rx, ry);
@@ -1580,18 +1582,18 @@
     ctx.save();
     ctx.setTransform(.4311, 0, 0, .43306, -53.15, -7.08);
     ctx.globalCompositeOperation = 'screen';
-    if (yaw > .004) {
-      const len = 1650 * yaw, spread = 41 * Math.sqrt(yaw), bp = p * Math.min(1, yaw * 4);
+    if (yaw > .00005) {   // it stays bright to the end of the turn, getting shorter as it comes around to you
+      const near = 1 - yaw, reach = yaw ** .45, len = 1650 * reach, spread = 41 * Math.sqrt(reach), bp = p * (.78 + .22 * smooth(yaw / .2));
       const cone = (from, to, list) => {
         ctx.fillStyle = stops(ctx.createLinearGradient(0, 0, len, 0), bp, list);
         ctx.beginPath(); ctx.moveTo(0, -from); ctx.lineTo(len, -to); ctx.lineTo(len, to); ctx.lineTo(0, from); ctx.fill();
       };
       ctx.save(); ctx.translate(x, y); ctx.rotate(-.032 * yaw);
       for (let i = 0; i < 13; i++) {
-        const a = .023 + .018 * i / 12;
+        const a = (.023 + .018 * i / 12) * (1 + .38 * near);
         cone(2, spread * (1 - .92 * i / 12), [[0, '255, 58, 32', a * .8], [.1, '255, 22, 10', a * 1.5], [.46, '237, 8, 4', a * .64], [1, '220, 0, 0', 0]]);
       }
-      cone(1.6, spread * .06, [[0, '255, 192, 130', .9], [.12, '255, 49, 22', .57], [.55, '255, 12, 5', .2], [1, '240, 0, 0', 0]]);
+      cone(1.6 + .8 * near, spread * (.06 + .033 * near), [[0, '255, 192, 130', .9], [.12, '255, 49, 22', .57 + .1 * near], [.55, '255, 12, 5', .2 + .24 * near], [.82, '250, 6, 3', .12 * near], [1, '240, 0, 0', 0]]);
       ctx.restore();
     }
     const bloom = (1 - yaw) ** 2 * (.3 + .7 * p), r = 36 + 59 * bloom, c = 14 + 10 * bloom;
@@ -1606,29 +1608,38 @@
     ctx.drawImage(borgArt.body, 0, 0);
     ctx.clearRect(49, 0, 218, 186);
     ctx.drawImage(borgArt.turn, n % 4 * 218, Math.floor(n / 4) * 186, 218, 186, 49, 0, 218, 186);
-    const p = smooth(ms / 52) * (.7 - .28 * dim + .5 * borgFlash(ms));
+    const p = smooth(ms / 52) * (.7 - .28 * dim + .5 * (off === undefined ? borgFlash(ms) : 0));
     if (off !== undefined) { if (off < 1) borgGlow(ctx, p * (1 - off), n, 0); }
     else if (p > 0) borgGlow(ctx, Math.min(1, p), n, BORG_YAW[n] + (BORG_YAW[next] - BORG_YAW[n]) * (u - n));
   }
-  // the full-screen red flash (180 ms, once), spreading from x,y -- his eye on the screen
-  function flashScreen(x, y) {
+  // the red halo over the screen (once): deep red at his eye, lighter further out, see-through edges; at its largest it covers 78% of
+  // the screen, wherever he stands. eye(): where his eye is on the screen now; t0: when his turn started
+  function haloScreen(eye, t0) {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const cv = document.createElement('canvas'), w = innerWidth, h = innerHeight, k = Math.min(1.5, devicePixelRatio || 1), t0 = performance.now();
-    cv.width = Math.round(w * k); cv.height = Math.round(h * k); cv.setAttribute('aria-hidden', 'true'); cv.className = 'borg-flash';
-    const ctx = cv.getContext('2d'), far = Math.max(Math.hypot(x, y), Math.hypot(w - x, y), Math.hypot(x, h - y), Math.hypot(w - x, h - y));
+    const cv = document.createElement('canvas'), k = Math.min(1.5, devicePixelRatio || 1);
+    cv.setAttribute('aria-hidden', 'true'); cv.className = 'borg-flash';
+    const ctx = cv.getContext('2d');
     document.body.append(cv);
     const frame = () => {
-      const t = performance.now() - t0, p = borgFlash(BORG_FACING + t);
-      if (t >= 180) { cv.remove(); return; }
-      ctx.setTransform(cv.width / w, 0, 0, cv.height / h, 0, 0);
-      ctx.globalCompositeOperation = 'source-over'; ctx.clearRect(0, 0, w, h);
+      const ms = performance.now() - t0, p = borgFlash(ms), w = innerWidth, h = innerHeight, cw = Math.round(w * k), ch = Math.round(h * k);
+      if (ms >= BORG_HALO_END) { cv.remove(); return; }
+      if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
+      ctx.setTransform(cw / w, 0, 0, ch / h, 0, 0);
+      ctx.clearRect(0, 0, w, h);
       if (p > .003) {
-        ctx.fillStyle = `rgba(235, 0, 10, ${.34 * p ** 1.6})`; ctx.fillRect(0, 0, w, h);
-        ctx.fillStyle = stops(ctx.createRadialGradient(x, y, 0, x, y, far * (.2 + 1.66 * p ** .65)), p, [[0, '255, 255, 230', .99], [.035, '255, 228, 216', .99], [.095, '255, 100, 78', .98], [.2, '255, 22, 21', .96], [.43, '247, 3, 18', .88], [.7, '210, 0, 20', .7], [1, '175, 0, 17', 0]]);
-        ctx.fillRect(0, 0, w, h);
-        ctx.globalCompositeOperation = 'screen';
-        oval(ctx, x, y, far * (.29 + 1.2 * p), Math.max(5, h * .065 * p), p, [[0, '255, 253, 237', .95], [.11, '255, 151, 124', .85], [.29, '255, 45, 38', .66], [.68, '255, 12, 21', .17], [1, '255, 0, 0', 0]], -.022);
-        oval(ctx, x, y, Math.max(18, far * .14 * p), Math.max(18, far * .13 * p), p, [[0, '255, 255, 246', 1], [.26, '255, 222, 192', .92], [.62, '255, 86, 63', .5], [1, '255, 0, 0', 0]]);
+        const [x, y] = eye(), wide = Math.max(.78, Math.min(1.35, Math.sqrt(w / h)));
+        const covers = r => {   // how much of the screen an oval that size covers
+          let sum = 0;
+          for (let i = 0; i < 64; i++) {
+            const v = ((i + .5) * h / 64 - y) / r;
+            if (Math.abs(v) < 1) { const dx = r * wide * Math.sqrt(1 - v * v); sum += Math.max(0, Math.min(w, x + dx) - Math.max(0, x - dx)); }
+          }
+          return sum / 64 / w;
+        };
+        let lo = 0, hi = Math.hypot(Math.max(Math.abs(x), Math.abs(w - x)) / wide, Math.max(Math.abs(y), Math.abs(h - y)));
+        for (let i = 0; i < 18; i++) { const mid = (lo + hi) / 2; if (covers(mid) < .78) lo = mid; else hi = mid; }
+        const r = Math.max(1, hi / .94) * (.29 + .71 * p ** .65);
+        oval(ctx, x, y, r * wide, r, p, [[0, '168, 0, 16', .68], [.23, '168, 0, 16', .68], [.42, '192, 21, 33', .66], [.6, '240, 70, 65', .62], [.74, '255, 112, 99', .56], [.84, '255, 120, 106', .34], [.91, '255, 116, 103', .14], [.94, '255, 112, 99', .05], [1, '255, 112, 99', 0]]);
       }
       requestAnimationFrame(frame);
     };
@@ -1637,16 +1648,22 @@
   function turnBorg() {
     if (playing.has(mascot)) return;   // mid-turn
     const back = mascot.classList.contains('turned'), t0 = performance.now();
-    let flashed = back;
-    playAnim(mascot, borgArt.body, 680, 660, 0, 0, (ctx, now) => {
+    let halo = back, spot = [0, 0];
+    // his canvas: 840 px fits the whole beam; on phones it stops at the screen's edge, so the page never gets wider
+    const pic = mascot.querySelector('.painted'), b = pic.getBoundingClientRect(), k = b.width / pic.width.baseVal.value * pic.height.baseVal.value / 660;
+    const wide = Math.max(340, Math.min(840, Math.floor((document.documentElement.clientWidth - b.left - b.width / 2) / k) + 169));
+    playAnim(mascot, borgArt.body, wide, 660, 0, 0, (ctx, now) => {
       const t = Math.max(0, now - t0);
       if (t >= (back ? BORG_FACING : BORG_END)) { mascot.classList.toggle('turned', !back); return false; }
       if (back) drawBorg(ctx, BORG_FACING - t, 1, smooth(t / 120));   // the same turn backward; his light goes out at the click, so no beam or flash
-      else drawBorg(ctx, t, smooth((t - BORG_FACING) / 220));
-      if (!flashed && t >= BORG_FACING) {
-        flashed = true;
-        const r = ctx.canvas.getBoundingClientRect();   // the eye's spot on his 680 x 660 canvas
-        flashScreen(r.left + r.width * 107.4 / 680, r.top + r.height * 56 / 660);
+      else drawBorg(ctx, t, smooth((t - BORG_HALO) / 220));
+      if (!halo && t >= BORG_HALO) {
+        halo = true;
+        haloScreen(() => {   // the eye's spot on his canvas
+          const r = ctx.canvas.getBoundingClientRect();
+          if (r.width) spot = [r.left + r.width * 107.4 / wide, r.top + r.height * 56 / 660];
+          return spot;
+        }, t0);
       }
       return true;
     });
