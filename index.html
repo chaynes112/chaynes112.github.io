@@ -1557,7 +1557,7 @@
   });
 
   // Easter egg: hide and show the page with the north star three times (six clicks), and it comes back with the Mountaineer turned
-  // into a Borg, until the page is reloaded. Click him: his red eye light comes on with a laser sound, his head turns to face you with
+  // into a Borg, until the page is reloaded. Click him: his red eye light comes on with its sound, his head turns to face you with
   // the beam sweeping around, and once it points at you the whole screen flashes red, once. He stays that way; click again and he
   // turns back. (Art and motion from Borg-Biomechanical-MatchedProportions-Easter-Egg, sized to the Mountaineer.)
   const BORG_MS = 75, BORG_LAST = 11, BORG_WAIT = 170, BORG_FACING = BORG_WAIT + BORG_MS * BORG_LAST, BORG_END = BORG_FACING + 220;
@@ -1654,8 +1654,8 @@
     const im = borgArt[key] = new Image(); im.src = src; return im.decode();
   })));
   function loadLaser() {
-    const el = new Audio('borg-laser.wav'); el.preload = 'auto'; el.volume = 0.6;   // level with Frosty and Crispy
-    CLIPS.laser = { file: 'borg-laser.wav', skip: 0, gain: 0.6, el, buf: null };
+    const el = new Audio('borg-eye.wav'); el.preload = 'auto'; el.volume = 0.6;   // level with Frosty and Crispy
+    CLIPS.laser = { file: 'borg-eye.wav', skip: 0, gain: 0.6, el, buf: null };
     wakeAudio(); loadToasty();
   }
   function assimilate() {
