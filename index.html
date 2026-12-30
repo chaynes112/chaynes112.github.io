@@ -233,6 +233,7 @@
   .game { --cmp-line: rgba(170, 200, 240, .17); --cmp-shade: rgba(99, 147, 216, .12); }
   .games.sville .game { --cmp-line: rgba(246, 170, 177, .17); --cmp-shade: rgba(209, 78, 88, .12); }
   .game .cmp.has-table, .game .cmp-table { grid-template-columns: minmax(6rem, 19%) minmax(0, 1fr) minmax(0, 1fr); column-gap: 0; white-space: normal; overflow-wrap: anywhere; }
+  @media (min-width: 561px) { .games:not(.sville) .cmp.has-table, .games:not(.sville) .cmp-table { grid-template-columns: minmax(9.4rem, 19%) minmax(0, 1fr) minmax(0, 1fr); } }   /* room for "Matchup Predictor" on one line */
   /* the date line, Venue and Broadcast: one box with the table's dark background, bordered in the color of the table's headings */
   .game .info { padding: 6px 0 5px; border: 1px solid var(--gold); border-radius: 6px; background: linear-gradient(rgba(0, 0, 0, .07), rgba(0, 0, 0, .07)), rgba(0, 9, 25, .22); }
   .games.sville .game .info { border-color: #ee2021; }
@@ -247,7 +248,8 @@
   .game .cmp-table > .cmp-label { opacity: 1; color: color-mix(in srgb, currentColor 65%, transparent); font-weight: 500; background: rgba(255, 255, 255, .035); }
   .game .cmp-table > .cmp-val { border-left: 1px solid var(--cmp-line); background: rgba(0, 0, 0, .07); }
   .game .cmp-table > .cmp-lines { white-space: pre-wrap; }
-  .game .cmp-table > .cmp-wide { text-align: center; }   /* Polls, Spread, Over/under: not about one team, so centered across both */
+  .game .cmp-table > .cmp-wide { text-align: center; }   /* Rankings, Spread, Over/Under: not about one team, so centered across both */
+  .game .cmp-table > .cmp-wide a { white-space: nowrap; }   /* two links wrap between them, not inside one */
   .game .cmp-table > .cmp-head, .games.sville .game .cmp-table > .cmp-head { font: 700 .79rem/1.7 Inter, system-ui, sans-serif; letter-spacing: .025em; background: var(--cmp-shade); }
   .game .cmp-table > .cmp-head + .cmp-head { border-left: 1px solid var(--cmp-line); }
   @media (max-width: 560px) {
@@ -2201,10 +2203,12 @@
   };
   // basketball: NCAA NET rankings, linked in the Poll row's right-hand column
   const NET_LINK = {
-    'mens-college-basketball': { text: 'NET Rankings', href: 'https://www.ncaa.com/rankings/basketball-men/d1/ncaa-mens-basketball-net-rankings' },
-    'womens-college-basketball': { text: 'NET Rankings', href: 'https://www.ncaa.com/rankings/basketball-women/d1/ncaa-womens-basketball-net-rankings' },
+    'mens-college-basketball': { text: 'NCAA NET Rankings', href: 'https://www.ncaa.com/rankings/basketball-men/d1/ncaa-mens-basketball-net-rankings' },
+    'womens-college-basketball': { text: 'NCAA NET Rankings', href: 'https://www.ncaa.com/rankings/basketball-women/d1/ncaa-womens-basketball-net-rankings' },
   };
-  const POLL_LINK = Object.fromEntries(Object.entries(ESPN_RANKINGS).map(([k, href]) => [k, { text: 'Rankings', href }]));
+  // what each link is called: the poll the page shows (ESPN's football and basketball pages have both AP and Coaches)
+  const POLL_NAME = { 'usa.ncaa.m.1': 'United Soccer Coaches Poll', 'usa.ncaa.w.1': 'United Soccer Coaches Poll', 'womens-college-volleyball': 'AVCA Poll', 'college-baseball': 'D1Baseball Poll' };
+  const POLL_LINK = Object.fromEntries(Object.entries(ESPN_RANKINGS).map(([k, href]) => [k, { text: POLL_NAME[k] || 'AP Poll / Coaches Poll', href }]));
 
   // Team nickname (Mountaineers, Bearcats). ESPN's soccer feed puts the school in 'name', so fall back to
   // 'nickname', then to the display name minus the school ('Cincinnati Bearcats' -> 'Bearcats').
@@ -2407,18 +2411,18 @@
         ['Nickname', wvNick || DASH, oppNick || DASH],
         ['Conference', card.dataset.conf || DASH, oppConfName || ((SOCCER_OPP_RANK[card.dataset.league] || {})[opp.id] || {}).conf || DASH],
         ['Conf. rank', soccerConfRank(card, wv, wvConf) || wvRank || DASH, soccerConfRank(card, opp, oppConf) || soccerOppRank(card, opp) || oppRank || DASH],
-        ['Polls', NET_LINK[card.dataset.league] ? [pollLink || DASH, NET_LINK[card.dataset.league]] : pollLink || DASH],   // right under Conf. rank (the votes footnote still sits below the table)
+        ['Rankings', NET_LINK[card.dataset.league] ? [pollLink || DASH, NET_LINK[card.dataset.league]] : pollLink || DASH],   // right under Conf. rank (the votes footnote still sits below the table)
         // only when there's data
-        ['Win chance', projection(wv), projection(opp)],
+        ['Matchup Predictor', projection(wv), projection(opp)],
       ];
 
-      // Betting lines (DraftKings, via ESPN), only when there are some: Spread, Over/under, Moneyline under Win chance
+      // Betting lines (DraftKings, via ESPN), only when there are some: Spread, Over/Under, Moneyline under Matchup Predictor
       const o = (comp.odds || []).find(Boolean);
       if (o && o.details) {
         rows.push(['Spread', o.details]);
         const ml = o.moneyline || {}, line = side => { const m = ml[side] && (ml[side].close || ml[side].open); return m && m.odds; };
         const wvSide = wv.homeAway === 'home' ? 'home' : 'away', oppSide = wvSide === 'home' ? 'away' : 'home';
-        rows.push(['Over/under', o.overUnder != null ? String(o.overUnder) : null]);
+        rows.push(['Over/Under', o.overUnder != null ? String(o.overUnder) : null]);
         rows.push(['Moneyline', line(wvSide), line(oppSide)]);
       }
 
@@ -2533,7 +2537,7 @@
         t.append(el('span', 'cmp-head', 'Team info'), el('span', 'cmp-head', usName), el('span', 'cmp-head', themName));
         headed = true;
       }
-      t.append(el('span', 'cmp-label', r[0]));
+      t.append(el('span', 'cmp-label', r[0] === 'Conf. rank' ? 'Standings' : r[0]));   // (still 'Conf. rank' in the data)
       // a value can be { text, href } to show it as a link (opens in a new tab)
       const fill = (span, v) => {
         // an array of links shows them side by side, separated by a dot
@@ -2572,12 +2576,12 @@
     const taken = new Set(std.map(r => r[0]));
     return [...std, ...[...(g.rows || []), ...(g.pairs || [])].filter(r => !taken.has(r[0]))];
   }
-  // poll: { text, href, label } adds a linked row (label defaults to 'Polls') to the card, game or no game;
+  // poll: { text, href, label } adds a linked row (label defaults to 'Rankings') to the card, game or no game;
   // poll.right: { text, href }, a second link beside the first (rifle: NCAA Team Standings)
   function manualCard({ label, games = [], done, doneStrong, soon, doneLogo, rows, college, last, first, poll, result }) {
     // poll with no href shows a dash
     const pollLink = poll && (poll.href ? { text: poll.text, href: poll.href } : DASH);
-    const pollRow = poll ? [poll.label || 'Polls', poll.right ? [pollLink, poll.right] : pollLink] : null;
+    const pollRow = poll ? [poll.label || 'Rankings', poll.right ? [pollLink, poll.right] : pollLink] : null;
     // the poll row goes right under Conf. rank (else last); if the row there is an unlabeled leftover field row
     // (rifle: an opponent's line), the poll takes it over so the opponents stay one per line
     const withPoll = rows => {
@@ -2675,7 +2679,7 @@
   // (scripts/update_wvu_data.py, every hour) pulls these into wvu-data.json from wvusports.com, ncaarifle.org
   // and ncaa.com's CRCA poll; the games typed in below are only used if that file can't be loaded.
   const WVU_MANUAL = [
-    { label: 'Rifle', poll: { text: 'Rankings', href: 'https://www.ncaa.com/rankings/rifle/nc/crca',
+    { label: 'Rifle', poll: { text: 'CRCA Poll', href: 'https://www.ncaa.com/rankings/rifle/nc/crca',
                               right: { text: 'NCAA Team Standings', href: 'http://ncaarifle.org/Home/NCAATeamSelections' } }, games: [
       // Copied from wvu-data.json (GitHub job, Nov 17, 2026): wvusports.com schedule (times TBA), CRCA ranks (ncaa.com),
       // records overall (conference) and GARC conf. rank from each school's schedule. Ranks: CRCA poll through Nov 22, 2026;
