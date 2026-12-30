@@ -228,6 +228,30 @@
     .game .cmp { grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr); overflow-wrap: anywhere; }
     .game .team-name { height: auto; min-height: 32px; } .game .team, .game .team-main, .game .team-name span { min-width: 0; } .game .team { flex: 1 1 0; } }
   @media (max-width: 360px) { .game .cmp { column-gap: .35rem; } }   /* room for "Mountaineers" without breaking it */
+  /* from the Team info | WVU | opponent header down: a lined table with a shaded header row. The rows above it (Venue, Broadcast)
+     stay plain, on the same columns so everything lines up */
+  .game { --cmp-line: rgba(170, 200, 240, .17); --cmp-shade: rgba(99, 147, 216, .12); }
+  .games.sville .game { --cmp-line: rgba(246, 170, 177, .17); --cmp-shade: rgba(209, 78, 88, .12); }
+  .game .cmp.has-table, .game .cmp-table { grid-template-columns: minmax(6rem, 19%) minmax(0, 1fr) minmax(0, 1fr); column-gap: 0; white-space: normal; overflow-wrap: anywhere; }
+  .game .cmp.has-table > .cmp-val { padding-left: 9px; }
+  .game .cmp-table { row-gap: 0; margin-top: .5rem; font-size: .93rem; line-height: 1.35; border: 1px solid var(--cmp-line); border-radius: 6px;
+                     background: rgba(0, 9, 25, .22); overflow: hidden; }
+  .game .cmp-table > span { padding: 4px 8px; border-top: 1px solid var(--cmp-line); }
+  .game .cmp-table > span:nth-child(-n+3) { border-top: 0; }
+  .game .cmp-table > .cmp-label { opacity: 1; color: color-mix(in srgb, currentColor 65%, transparent); font-weight: 500; background: rgba(255, 255, 255, .035); }
+  .game .cmp-table > .cmp-val { border-left: 1px solid var(--cmp-line); background: rgba(0, 0, 0, .07); }
+  .game .cmp-table > .cmp-lines { white-space: pre-wrap; }
+  .game .cmp-table > .cmp-head, .games.sville .game .cmp-table > .cmp-head { font: 700 .79rem/1.7 Inter, system-ui, sans-serif; letter-spacing: .025em; background: var(--cmp-shade); }
+  .game .cmp-table > .cmp-head + .cmp-head { border-left: 1px solid var(--cmp-line); }
+  @media (max-width: 560px) {
+    .game .cmp.has-table, .game .cmp-table { grid-template-columns: 5.7rem minmax(0, 1fr) minmax(0, 1fr); }
+    .game .cmp-table { font-size: .84rem; }
+    .game .cmp.has-table > .cmp-val { padding-left: 6px; }
+    .game .cmp-table > span { padding: 4px 5px; }
+    .game .cmp-table > .cmp-head, .games.sville .game .cmp-table > .cmp-head { font-size: .72rem; }
+  }
+  @media (max-width: 360px) { .game .cmp.has-table, .game .cmp-table { grid-template-columns: 4.5rem minmax(0, 1fr) minmax(0, 1fr); } .game .cmp-table { font-size: .72rem; } .game .cmp-table > span { padding-inline: 3px; }
+    .game .cmp-table > .cmp-head, .games.sville .game .cmp-table > .cmp-head { font-size: .66rem; letter-spacing: 0; } }
   .game {
     /* dark blue glass over the night scene, with a glowing edge in the card's color (--glow: r, g, b) */
     --glow: 70, 150, 255;
@@ -268,7 +292,7 @@
                          /* thin light outline so dark logos (Cincinnati, Texas Tech, Colorado) show on navy */
                          filter: drop-shadow(0 0 .6px rgba(255,255,255,.95)) drop-shadow(0 0 .6px rgba(255,255,255,.95)); }
   .game .team-rank { color: var(--gold); font-size: 1.05rem; font-weight: 700; }
-  .game .team-rec { font-size: 1rem; opacity: .75; margin-top: .1rem; }
+  .game .team-rec { font-size: .94rem; font-variant-numeric: tabular-nums; opacity: .75; margin-top: .1rem; }
   .game .team-vs { opacity: .7; font-size: 1.1rem; padding-top: .25rem; }
   .game .matchup img { width: 30px; height: 30px; object-fit: contain; flex: none; }
   .game .when { opacity: .85; font-size: 1.05rem; }
@@ -2484,14 +2508,18 @@
   }
 
   // Card details as one table, rows in the order given. [label, value] spans both value columns;
-  // [label, us, them] fills them, with a WVU | opponent header just above the first such row.
+  // [label, us, them] fills them, with a Team info | WVU | opponent header just above the first such row;
+  // that header and everything below it is the lined table (.cmp-table).
   // Rows with nothing in them are skipped.
   function details(usName, themName, rows = []) {
-    const t = el('div', 'cmp details');
-    let headed = false;
+    const plain = el('div', 'cmp details'), wrap = document.createDocumentFragment();
+    let t = plain, headed = false;
+    wrap.append(plain);
     rows.filter(r => r.slice(1).some(Boolean)).forEach(r => {
       if (r.length === 3 && !headed) {
-        t.append(el('span'), el('span', 'cmp-head', usName), el('span', 'cmp-head', themName));
+        if (plain.childNodes.length) plain.classList.add('has-table'); else plain.remove();
+        wrap.append(t = el('div', 'cmp cmp-table details'));
+        t.append(el('span', 'cmp-head', 'Team info'), el('span', 'cmp-head', usName), el('span', 'cmp-head', themName));
         headed = true;
       }
       t.append(el('span', 'cmp-label', r[0]));
@@ -2510,7 +2538,7 @@
       if (r.length === 3) t.append(val(r[1]), val(r[2]));
       else t.append(fill(el('span', 'cmp-val cmp-wide'), r[1]));
     });
-    return t;
+    return wrap;
   }
 
   // Rows every hand-entered card always shows, in this order: Venue, Broadcast (TBA if unknown), Nickname,
