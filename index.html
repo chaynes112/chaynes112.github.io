@@ -233,7 +233,13 @@
   .game { --cmp-line: rgba(170, 200, 240, .17); --cmp-shade: rgba(99, 147, 216, .12); }
   .games.sville .game { --cmp-line: rgba(246, 170, 177, .17); --cmp-shade: rgba(209, 78, 88, .12); }
   .game .cmp.has-table, .game .cmp-table { grid-template-columns: minmax(6rem, 19%) minmax(0, 1fr) minmax(0, 1fr); column-gap: 0; white-space: normal; overflow-wrap: anywhere; }
-  .game .cmp.has-table > .cmp-val { padding-left: 9px; }
+  /* the date line, Venue and Broadcast: one box with the table's dark background, bordered in the color of the table's headings */
+  .game .info { padding: 6px 0 5px; border: 1px solid var(--gold); border-radius: 6px; background: linear-gradient(rgba(0, 0, 0, .07), rgba(0, 0, 0, .07)), rgba(0, 9, 25, .22); }
+  .games.sville .game .info { border-color: #ee2021; }
+  .game .info > .when, .game .info > .cmp > span { padding-inline: 8px; }
+  .game .info > .cmp { margin-top: .5rem; }
+  .game .info > .cmp > .cmp-label { padding-right: 0; }
+  .game .info > .cmp > .cmp-val { margin-left: 1px; }   /* as wide as the table's column line */
   .game .cmp-table { row-gap: 0; margin-top: .5rem; font-size: .93rem; line-height: 1.35; border: 1px solid var(--cmp-line); border-radius: 6px;
                      background: rgba(0, 9, 25, .22); overflow: hidden; }
   .game .cmp-table > span { padding: 4px 8px; border-top: 1px solid var(--cmp-line); }
@@ -247,11 +253,11 @@
   @media (max-width: 560px) {
     .game .cmp.has-table, .game .cmp-table { grid-template-columns: 5.7rem minmax(0, 1fr) minmax(0, 1fr); }
     .game .cmp-table { font-size: .84rem; }
-    .game .cmp.has-table > .cmp-val { padding-left: 6px; }
+    .game .info > .when, .game .info > .cmp > span { padding-inline: 5px; }
     .game .cmp-table > span { padding: 4px 5px; }
     .game .cmp-table > .cmp-head, .games.sville .game .cmp-table > .cmp-head { font-size: .72rem; }
   }
-  @media (max-width: 360px) { .game .cmp.has-table, .game .cmp-table { grid-template-columns: 4.5rem minmax(0, 1fr) minmax(0, 1fr); } .game .cmp-table { font-size: .72rem; } .game .cmp-table > span { padding-inline: 3px; }
+  @media (max-width: 360px) { .game .cmp.has-table, .game .cmp-table { grid-template-columns: 4.5rem minmax(0, 1fr) minmax(0, 1fr); } .game .cmp-table { font-size: .72rem; } .game .cmp-table > span, .game .info > .when, .game .info > .cmp > span { padding-inline: 3px; }
     .game .cmp-table > .cmp-head, .games.sville .game .cmp-table > .cmp-head { font-size: .66rem; letter-spacing: 0; } }
   .game {
     /* dark blue glass over the night scene, with a glowing edge in the card's color (--glow: r, g, b) */
@@ -2422,7 +2428,7 @@
       const notes = JOB_NOTES[card.dataset.league] || {};
       const note = GAME_NOTE[ev.id] || notes[ymdET(ev.date)] || notes[ymdET(new Date(Date.parse(ev.date) - 6 * 3600e3).toISOString())];
       if (note) card.append(el('div', 'matchup', note));
-      card.append(when, details('WVU', tbd ? 'Opponent' : abbr(opp), rows));
+      card.append(details(when, 'WVU', tbd ? 'Opponent' : abbr(opp), rows));
       if (starred) card.append(el('p', 'footnote', '*' + votes));
       card._ok = true;
     } catch (e) {
@@ -2514,10 +2520,12 @@
   // Rows with nothing in them are skipped.
   // LINK_DOT: the dot between two links in one row, three spaces each side (the last one lets a narrow phone wrap after the dot)
   const LINK_DOT = '\u00a0\u00a0\u00a0·\u00a0\u00a0 ';
-  function details(usName, themName, rows = []) {
+  // when: the date line, which goes in a box with the rows above that header (Venue, Broadcast).
+  function details(when, usName, themName, rows = []) {
     const plain = el('div', 'cmp details'), wrap = document.createDocumentFragment();
     let t = plain, headed = false;
-    wrap.append(plain);
+    const info = el('div', 'info');
+    info.append(when, plain); wrap.append(info);
     rows.filter(r => r.slice(1).some(Boolean)).forEach(r => {
       if (r.length === 3 && !headed) {
         if (plain.childNodes.length) plain.classList.add('has-table'); else plain.remove();
@@ -2652,8 +2660,7 @@
     else if (isDone) when.append(el('span', 'final', 'FINAL'), ' · ' + [day, g.where].filter(Boolean).map(keep).join(' · '));
     else if ((card._np = notPosted(g))) when.append(el('span', 'pending', keep('Score not posted yet')), ' · ' + [day, g.where].filter(Boolean).map(keep).join(' · '));
     else when.textContent = (g.dateTBA ? ['Date/Time TBA', g.where] : [day, time, g.where]).filter(Boolean).map(keep).join(' · ');
-    card.append(when,
-                details(g.us.short || g.us.name, g.oppHead || (g.noOpp ? '' : g.them.short || g.them.name), withPoll(standardRows(g, college))));
+    card.append(details(when, g.us.short || g.us.name, g.oppHead || (g.noOpp ? '' : g.them.short || g.them.name), withPoll(standardRows(g, college))));
     // footnote: a line under the table (Sissonville: '*Ranks require a minimum of 5 games played' under *N/A ranks)
     if (g.footnote) card.append(el('p', 'footnote', g.footnote));
     return card;
