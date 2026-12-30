@@ -2512,6 +2512,8 @@
   // [label, us, them] fills them, with a Team info | WVU | opponent header just above the first such row;
   // that header and everything below it is the lined table (.cmp-table).
   // Rows with nothing in them are skipped.
+  // LINK_DOT: the dot between two links in one row, three spaces each side (the last one lets a narrow phone wrap after the dot)
+  const LINK_DOT = '\u00a0\u00a0\u00a0·\u00a0\u00a0 ';
   function details(usName, themName, rows = []) {
     const plain = el('div', 'cmp details'), wrap = document.createDocumentFragment();
     let t = plain, headed = false;
@@ -2527,7 +2529,7 @@
       // a value can be { text, href } to show it as a link (opens in a new tab)
       const fill = (span, v) => {
         // an array of links shows them side by side, separated by a dot
-        if (Array.isArray(v)) { v.forEach((x, i) => { if (i) span.append(' · '); fill(span, x); }); }
+        if (Array.isArray(v)) { v.forEach((x, i) => { if (i) span.append(LINK_DOT); fill(span, x); }); }
         else if (v && v.changed) span.append(el('span', 'changed', v.text));
         // { text, note }: text with a gold note after it (rifle: '#2 MISS 8-0 (Withdrew)')
         else if (v && v.note) span.append(v.text + ' ', el('span', 'changed', v.note));
@@ -2599,7 +2601,7 @@
       const all = [...(rows || []), ...(pollRow ? [pollRow] : [])];
       if (all.length) {
         const dl = el('dl');
-        all.forEach(([k, v]) => { const dd = el('dd'); dd.append(...Array.isArray(v) ? [link(v[0]), ' · ', link(v[1])] : [link(k === 'Last game' ? [[v, lastDay && '(' + lastDay + ')'].filter(Boolean).join(' '), result].filter(Boolean).join(' · ') : v)]); dl.append(el('dt', null, k), dd); });
+        all.forEach(([k, v]) => { const dd = el('dd'); dd.append(...Array.isArray(v) ? [link(v[0]), LINK_DOT, link(v[1])] : [link(k === 'Last game' ? [[v, lastDay && '(' + lastDay + ')'].filter(Boolean).join(' '), result].filter(Boolean).join(' · ') : v)]); dl.append(el('dt', null, k), dd); });
         card.append(dl);
       }
       return card;
