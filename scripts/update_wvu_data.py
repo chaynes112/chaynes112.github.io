@@ -12,7 +12,7 @@
   Tournament names, Season Ended wvusports.com schedules (every sport ESPN covers), WVU rank from ESPN
   Basketball NET rankings        ncaa.com (every team; the AP and Coaches ranks come from ESPN on the page)
   Sissonville High School        MaxPreps' data API (schedules, scores, records, every sport)
-  Sissonville broadcasts         nfhsnetwork.com (games it streams)
+  Sissonville broadcasts         nfhsnetwork.com and wvmetronewstv.com (games they stream)
 
 Run by .github/workflows/update-wvu-data.yml. Any source that fails is left out of the file, and the
 page falls back to the values typed into index.html for that part.
@@ -20,8 +20,12 @@ Usage: python scripts/update_wvu_data.py [output.json]
 """
 import html
 import json
+import os
 import re
+import shutil
+import subprocess
 import sys
+import tempfile
 import urllib.parse
 import urllib.request
 from collections import defaultdict
@@ -1181,20 +1185,63 @@ def nfhs_games():
     return found
 
 
+# MetroNews Television's upcoming games. A script fills the list in after the page loads, so it's read with headless Chrome
+# (already on GitHub's machines). Titles look like 'East Fairmont at Fairmont Senior | Boys | 1/7/27 | 7:30 PM'.
+METRONEWS = 'https://www.wvmetronewstv.com/live'
+
+
+def chrome_page(url):
+    exe = next((p for p in map(shutil.which, ('google-chrome', 'google-chrome-stable', 'chromium', 'chrome')) if p),
+               r'C:\Program Files\Google\Chrome\Application\chrome.exe')
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as profile:
+        r = subprocess.run([exe, '--headless=new', '--disable-gpu', '--user-data-dir=' + os.path.join(profile, 'p'),
+                            '--virtual-time-budget=15000', '--timeout=30000', '--dump-dom', url],
+                           stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=90)
+    return r.stdout.decode('utf-8', 'replace')
+
+
+def metronews_games(page=None):
+    """[(lowercase title, 'boys'/'girls'/None, date)] of the Sissonville games listed; raises if the list didn't load"""
+    page = html.unescape(page or chrome_page(METRONEWS))
+    if '/events/' not in page:
+        raise ValueError('the event list did not load')
+    found = set()
+    for title in re.findall(r'[^"<>\n]*Sissonville[^"<>\n]*', page, re.I):
+        d = re.search(r'\b(\d{1,2})/(\d{1,2})/(\d{2}|\d{4})\b', title)
+        if d:
+            kind = re.search(r'\b(boys|girls)\b', title, re.I)
+            found.add((title.lower(), kind and kind.group(1).lower(), date(int(d.group(3)) % 100 + 2000, int(d.group(1)), int(d.group(2)))))
+    return found
+
+
 def sville_broadcasts(cards, old):
-    """adds ['Broadcast', 'NFHS Network'] to the games NFHS streams; if its page can't be read, keeps what the last file had"""
-    try:
+    """adds a Broadcast row to the games MetroNews or NFHS Network streams; if one can't be read, keeps what the last file
+    had from it"""
+    def nfhs():
         found = nfhs_games()
-        on = lambda label, g: not g.get('dateTBA') and (label, et_day(g['date'])) in found
-    except Exception as e:
-        log('NFHS Network failed:', repr(e))
-        had = {g['mp']['c'] for c in ((old or {}).get('sville') or {}).values() for g in c.get('games', [])
-               if any(r[0] == 'Broadcast' for r in g['rows'])}
-        on = lambda label, g: g['mp']['c'] in had
+        return lambda label, g: (label, et_day(g['date'])) in found
+
+    def metronews():
+        found = metronews_games()
+        # the same day, the opponent in the title, and boys/girls agreeing with the card when both say
+        return lambda label, g: any(day == et_day(g['date']) and g['them']['name'].lower() in title
+                                    and not (kind and re.match('Boys|Girls', label) and not label.lower().startswith(kind))
+                                    for title, kind, day in found)
+
+    had = {g['mp']['c']: ' '.join(r[1] for r in g['rows'] if r[0] == 'Broadcast')
+           for c in ((old or {}).get('sville') or {}).values() for g in c.get('games', [])}
+    sources = []
+    for name, read in (('MetroNews TV', metronews), ('NFHS Network', nfhs)):
+        try:
+            sources.append((name, read()))
+        except Exception as e:
+            log(name, 'failed:', repr(e))
+            sources.append((name, lambda label, g, name=name: name in had.get(g['mp']['c'], '')))
     for label, card in cards.items():
         for g in card['games']:
-            if on(label, g):
-                g['rows'].append(['Broadcast', 'NFHS Network'])
+            on = [] if g.get('dateTBA') else [name for name, shows in sources if shows(label, g)]
+            if on:
+                g['rows'].append(['Broadcast', ', '.join(on)])
 
 
 def sville():

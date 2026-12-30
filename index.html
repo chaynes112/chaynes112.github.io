@@ -1698,14 +1698,14 @@
     });
     mascot.classList.remove('turned');   // his canvas is up now
     if (!back) { wakeAudio(); loadToasty(); playClip('laser'); }   // as the light comes on
-    else CLIPS.laser.stop?.();   // its sound outlasts the turn: cut it off, so turning back is silent
+    else CLIPS.laser.stop?.();   // in case its sound is still playing: turning back is silent
   }
   const loadBorg = () => borgArt.ready ||= (loadLaser(), Promise.all([['body', 'img/borg.webp?v=2'], ['turn', 'img/borg-turn.webp?v=2']].map(([key, src]) => {
     const im = borgArt[key] = new Image(); im.src = src; return im.decode();
   })));
   function loadLaser() {
-    const el = new Audio('borg-eye.wav'); el.preload = 'auto'; el.volume = 0.6;   // level with Frosty and Crispy
-    CLIPS.laser = { file: 'borg-eye.wav', skip: 0, gain: 0.6, el, buf: null };
+    const el = new Audio('borg-eye.wav?v=2'); el.preload = 'auto'; el.volume = 0.6;   // level with Frosty and Crispy
+    CLIPS.laser = { file: 'borg-eye.wav?v=2', skip: 0, gain: 0.6, el, buf: null };
     const hum = new Audio('borg-transporter.mp3'); hum.preload = 'auto'; hum.volume = 0.7;
     CLIPS.transporter = { file: 'borg-transporter.mp3', skip: 0, gain: 0.7, el: hum, buf: null };
     wakeAudio(); loadToasty();
