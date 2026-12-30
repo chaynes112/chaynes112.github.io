@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-30T02:47:44Z",
+ "updated": "2026-12-30T04:47:47Z",
  "manual": {
   "Rifle": [
    {
@@ -892,7 +892,7 @@
       "name": "Logan",
       "nick": "Wildcats",
       "logo": "logan-logo.png",
-      "record": "3-0"
+      "record": "3-1"
      },
      "rows": [
       [
@@ -1681,7 +1681,7 @@
       "name": "Herbert Hoover",
       "nick": "Huskies",
       "logo": "herbert-hoover-logo.png",
-      "record": "2-3"
+      "record": "2-4"
      },
      "rows": [
       [
@@ -1738,7 +1738,7 @@
       "nick": "Tigers",
       "logo": "https://image.maxpreps.io/school-mascot/d/b/9/db9c5525-5d2d-4b3f-94b0-55f5a87f36a7.gif?version=636706056000000000&width=256&height=256",
       "knockout": true,
-      "record": "2-5"
+      "record": "2-6"
      },
      "rows": [
       [
@@ -2180,7 +2180,7 @@
       "name": "Herbert Hoover",
       "nick": "Huskies",
       "logo": "herbert-hoover-logo.png",
-      "record": "2-3"
+      "record": "2-4"
      },
      "rows": [
       [
