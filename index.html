@@ -356,6 +356,7 @@
   .mascot svg .borg-on { opacity: 0; pointer-events: none; }
   .mascot svg.turned .borg-on { opacity: 1; }
   .mascot svg.turned .painted { opacity: 0 !important; }
+  .mascot svg.beaming .painted { opacity: 0 !important; }   /* not here until the transporter brings him in */
   .borg-flash { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 99; pointer-events: none; }   /* red halo as he faces you */
   /* Country Roads button centered in the strip between the cards and the right edge; up to 1699px the strip is only
      180-210px wide, so the button's side padding is trimmed there so it fits without touching the cards */
@@ -999,7 +1000,7 @@
     let best = null, most = 0;
     for (const f of document.querySelectorAll('.mascot svg')) {
       const r = f.getBoundingClientRect();
-      if (!r.height || f.dataset.gone) continue;   // hidden, or already taken
+      if (!r.height || f.dataset.gone || f.classList.contains('beaming')) continue;   // hidden, already taken, or still beaming in
       const seen = (Math.min(r.bottom, innerHeight) - Math.max(r.top, 0)) / r.height;
       if (seen >= 0.5 && seen > most) { best = f; most = seen; }
     }
@@ -1557,9 +1558,9 @@
   });
 
   // Easter egg: hide and show the page with the north star three times (six clicks), and it comes back with the Mountaineer turned
-  // into a Borg, until the page is reloaded. Click him: his red eye light comes on with its sound, his head turns to face you with
+  // into a Borg, until the page is reloaded: he beams in with the transporter's sound once he's on the screen. Click him: his red eye light comes on with its sound, his head turns to face you with
   // the beam sweeping around, and as it reaches you a soft red halo spreads from his eye over most of the screen, once. He stays that way; click again and his
-  // light goes out and he turns back. (Art and motion from Borg-Biomechanical-HalfDuration-Easter-Egg, sized to the Mountaineer.)
+  // light goes out and he turns back. (Art and motion from Borg-Biomechanical-HalfDuration-Easter-Egg and Borg-Transporter-Easter-Egg, sized to the Mountaineer.)
   const BORG_MS = 75, BORG_LAST = 11, BORG_WAIT = 170, BORG_FACING = BORG_WAIT + BORG_MS * BORG_LAST;
   // the halo: it starts in the last 55 ms of the turn, holds for 0.45 s and fades (0.59 s in all)
   const BORG_HALO = BORG_FACING - 55, BORG_HALO_END = BORG_HALO + 590, BORG_END = BORG_HALO_END + 40;
@@ -1644,7 +1645,7 @@
     frame();
   }
   function turnBorg() {
-    if (playing.has(mascot)) return;   // mid-turn
+    if (playing.has(mascot) || mascot.classList.contains('beaming')) return;   // mid-turn, or not all here yet
     const back = mascot.classList.contains('turned'), t0 = performance.now();
     let halo = back, spot = [0, 0];
     // his canvas: 840 px fits the whole beam; on phones it stops at the screen's edge, so the page never gets wider
@@ -1675,10 +1676,112 @@
   function loadLaser() {
     const el = new Audio('borg-eye.wav'); el.preload = 'auto'; el.volume = 0.6;   // level with Frosty and Crispy
     CLIPS.laser = { file: 'borg-eye.wav', skip: 0, gain: 0.6, el, buf: null };
+    const hum = new Audio('borg-transporter.mp3'); hum.preload = 'auto'; hum.volume = 0.7;
+    CLIPS.transporter = { file: 'borg-transporter.mp3', skip: 0, gain: 0.7, el: hum, buf: null };
     wakeAudio(); loadToasty();
   }
+  // The transporter: a column of green light with sparkles, his shape forming in it, then he fills in strip by strip as it fades.
+  // Returns draw(ctx, t, ms): t, 0 to 1, how far along; his picture's corner is at 12,12 on ctx. The light is drawn at half the
+  // original art's size (505 x 778)
+  const BEAM_MS = 3696;   // as long as its sound
+  function transporter() {
+    const W = 505, H = 778, img = borgArt.body, make = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c.getContext('2d'); };
+    const him = c => c.drawImage(img, 61.6, 8.2, 394.3, 762);
+    const LIGHT = '181, 255, 218', CORE = '242, 255, 244', MID = '56, 218, 131', DARK = '13, 125, 76', TAU = Math.PI * 2;
+    const [tint, soft, rim, inner, outer] = Array.from({ length: 5 }, make), mod = v => (v % 1 + 1) % 1, cl = v => Math.max(0, Math.min(1, v));
+    him(tint); tint.globalCompositeOperation = 'source-in'; tint.fillStyle = `rgb(${LIGHT})`; tint.fillRect(0, 0, W, H);
+    soft.filter = 'blur(13px)'; soft.drawImage(tint.canvas, 0, 0);
+    rim.filter = 'blur(3.1px)'; rim.drawImage(tint.canvas, 0, 0); rim.filter = 'none'; rim.globalCompositeOperation = 'destination-out'; him(rim);
+    let seed = 0x4c4f4355;
+    const rnd = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296;
+    const speck = () => ({ x: W * (.175 + .64 * rnd()), y: rnd(), phase: rnd() * TAU, speed: (.3 + rnd() * 1.8) * (rnd() > .34 ? 1 : -1), size: .55 + rnd() ** 2.4 * 2.55,
+      len: 3 + rnd() ** 2 * 32, power: .15 + rnd() * .85, twinkle: 4 + rnd() * 8, drift: (rnd() - .5) * 8 });
+    const dense = Array.from({ length: 1850 }, speck), loose = Array.from({ length: 340 }, speck), noise = Array.from({ length: 43 }, rnd);
+    const shafts = Array.from({ length: 56 }, () => ({ x: W * (.215 + .57 * rnd()), w: .28 + rnd() ** 2 * 3.8, phase: rnd(), speed: .45 + rnd() * 1.9, power: .1 + rnd() * .9, len: .06 + rnd() * .25 }));
+    // one falling sparkle with its tail, and the same rising
+    const streak = [1, -1].map(dir => {
+      const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = 10; c.height = 48;
+      if (dir < 0) { x.translate(0, 48); x.scale(1, -1); }
+      x.fillStyle = stops(x.createLinearGradient(0, 0, 0, 42), 1, [[0, MID, 0], [.7, LIGHT, .26], [1, CORE, .88]]); x.fillRect(3.6, 0, 2.8, 42);
+      oval(x, 5, 42, 4.9, 5.7, 1, [[0, CORE, 1], [.24, LIGHT, .86], [.53, LIGHT, .24], [1, MID, 0]]);
+      return c;
+    });
+    const sparkle = (c, p, sec, power, around) => {
+      const y = H * (.012 + .966 * mod(p.y + p.speed * sec * .48)), x = p.x + Math.sin(p.phase + sec * 3.1) * p.drift, f = .35 + .65 * (.5 + .5 * Math.sin(p.phase + sec * p.twinkle)) ** 2;
+      const a = cl(power * (.24 + .76 * p.power) * f * (around ? .88 * Math.max(0, 1 - Math.abs(x / W - .5) / .35) ** .65 : 1.28));
+      if (a < .015) return;
+      const len = Math.max(3, p.len * (.7 + .3 * f) * (around ? .9 : 1)), w = Math.max(1.6, p.size * 3.2);
+      c.globalAlpha = a; c.drawImage(streak[p.speed > 0 ? 0 : 1], x - w / 2, y - len * (p.speed > 0 ? .875 : .125), w, len);
+    };
+    return (ctx, t, ms) => {
+      const sec = ms / 1000, power = smooth(t / .13) * (1 - smooth((t - .66) / .34)), column = smooth(t / .105) * (1 - smooth((t - .56) / .43));
+      const solid = smooth((t - .135) / .66), form = smooth((t - .025) / .19);
+      outer.clearRect(0, 0, W, H);
+      oval(outer, W / 2, H * .974, W * .34, H * .024, column, [[0, LIGHT, .38], [.25, MID, .26], [.65, DARK, .15], [1, DARK, 0]]);   // a glow at his feet
+      oval(outer, W / 2, H * .49, W * .36, W * .95, column, [[0, MID, .06], [.68, MID, .025], [1, MID, 0]]);
+      for (const f of shafts) {
+        const x = f.x + 1.9 * Math.sin(sec * 1.7 + f.phase * TAU), y = H * mod(f.phase - sec * f.speed * .39), len = H * f.len, a = column * f.power * (.52 + .48 * Math.sin(sec * 2.3 + f.phase * TAU) ** 2);
+        outer.fillStyle = stops(outer.createLinearGradient(x, y - len * .68, x, y + len * .32), a, [[0, MID, 0], [.38, MID, .065], [.68, LIGHT, .44], [.86, LIGHT, .19], [1, LIGHT, 0]]);
+        outer.fillRect(x - f.w / 2, y - len * .68, f.w, len);
+        if (f.w > 1.5) { outer.fillStyle = `rgba(${LIGHT}, ${a * .06})`; outer.fillRect(x - f.w * 1.7, y - len * .48, f.w * 3.4, len * .61); }
+      }
+      for (const p of loose) sparkle(outer, p, sec, power, true);
+      outer.globalAlpha = 1;
+      // inside his shape: dense sparkles, shafts, and a band of light going up him
+      inner.clearRect(0, 0, W, H);
+      for (const f of shafts) {
+        const x = f.x + 1.5 * Math.sin(sec * 2 + f.phase * TAU), y = H * mod(f.phase + sec * f.speed * .3), len = H * (f.len + .12);
+        inner.fillStyle = stops(inner.createLinearGradient(x, y - len, x, y + len * .2), power * form * f.power * (.42 + .52 * (1 - solid)), [[0, MID, 0], [.45, MID, .74], [.79, LIGHT, 1], [1, CORE, 0]]);
+        inner.fillRect(x - f.w / 2, y - len, f.w, len * 1.2);
+      }
+      const wave = H * (1.18 - 1.42 * smooth((t - .06) / .71));
+      inner.fillStyle = stops(inner.createLinearGradient(0, wave - H * .12, 0, wave + H * .12), power, [[0, MID, 0], [.28, LIGHT, .055], [.51, LIGHT, .24], [.72, MID, .085], [1, MID, 0]]);
+      inner.fillRect(0, wave - H * .12, W, H * .24);
+      for (const p of dense) sparkle(inner, p, sec, power * form, false);
+      inner.globalAlpha = 1;
+      for (let i = 0; i < 1600; i += 5) {   // pinpoints
+        const p = dense[i], a = power * form * (.5 + .5 * Math.sin(p.phase + sec * (3 + p.twinkle * .7))) ** 3 * (.45 + .55 * p.power), r = .62 + p.size * .55;
+        if (a < .055) continue;
+        const x = p.x + Math.sin(sec * 2 + p.phase) * p.drift, y = H * (.012 + .966 * mod(p.y + p.speed * sec * .21));
+        inner.fillStyle = `rgba(${LIGHT}, ${a * .22})`; inner.fillRect(x - r * 1.7, y - r * 1.7, r * 3.4, r * 3.4);
+        inner.fillStyle = `rgba(${CORE}, ${a})`; inner.fillRect(x - r / 2, y - r / 2, r, r);
+      }
+      inner.globalCompositeOperation = 'destination-in'; him(inner); inner.globalCompositeOperation = 'source-over';
+      ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+      const lay = (c, a) => { ctx.globalAlpha = a; ctx.drawImage(c.canvas, 12 - 53.15, 12 - 7.08, W * .8622, H * .8661); };
+      lay(outer, 1); lay(soft, power * form * .28); lay(tint, power * form * (1 - solid) * .15); lay(rim, power * form * (.21 + .16 * (1 - solid)));
+      if (t > .8) { ctx.globalAlpha = solid; ctx.drawImage(img, 12, 12); }
+      else if (solid > .002) noise.forEach((n, i) => {
+        const settle = smooth((t - .32) / .46), x = i * 8, w = Math.min(8, 340 - x);
+        ctx.globalAlpha = cl(solid * ((.67 + .33 * n) * (.72 + .28 * Math.sin(sec * 7 + n * 10) ** 2) * (1 - settle) + settle));
+        ctx.drawImage(img, x, 0, w, 660, 12 + x, 12, w, 660);
+      });
+      ctx.globalCompositeOperation = 'screen'; lay(inner, 1); ctx.globalCompositeOperation = 'source-over';
+    };
+  }
+  // he waits, unseen, until at least half of where he stands is on the screen (on a phone that's further down the page)
+  function beamIn() {
+    const draw = transporter(), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const seen = new IntersectionObserver(es => {
+      if (!es.some(e => e.intersectionRatio >= .5)) return;
+      seen.disconnect();
+      wakeAudio(); playClip('transporter');
+      if (still) { mascot.classList.remove('beaming'); return; }
+      const t0 = performance.now(), p = playAnim(mascot, borgArt.body, 364, 684, 12, 12, (ctx, now) => {
+        const ms = Math.max(0, now - t0);
+        if (ms >= BEAM_MS) return false;
+        draw(ctx, ms / BEAM_MS, ms);
+        return true;
+      }), stop = p.stop;
+      p.stop = () => {
+        stop(); mascot.classList.remove('beaming');
+        if (performance.now() - t0 < BEAM_MS - 100) CLIPS.transporter.stop?.();   // scrolled over to the Indian partway
+      };
+    }, { threshold: .5 });
+    seen.observe(mascot);
+  }
   function assimilate() {
-    if (mascot.dataset.gone && flying) { setTimeout(assimilate, 500); return; }   // the UFO is taking him right now
+    if (flying) { setTimeout(assimilate, 500); return; }   // the UFO may be taking him right now
     stopAnim(mascot);
     if (mascot.dataset.gone) {   // already taken: the Borg stands where he was
       delete mascot.dataset.gone; mascot.style.visibility = '';
@@ -1690,6 +1793,7 @@
     on.setAttribute('class', 'borg-on'); on.setAttribute('href', cv.toDataURL());
     pic.setAttribute('href', borgArt.body.src); pic.after(on);
     mascot.dataset.borg = '1';
+    mascot.classList.add('beaming'); beamIn();
   }
   let starClicks = 0;
   document.getElementById('bare').addEventListener('click', () => {
