@@ -248,11 +248,15 @@
   .game .cmp-table > .cmp-label { opacity: 1; color: color-mix(in srgb, currentColor 65%, transparent); font-weight: 500; background: rgba(255, 255, 255, .035); }
   .game .cmp-table > .cmp-val { border-left: 1px solid var(--cmp-line); background: rgba(0, 0, 0, .07); }
   .game .cmp-table > .cmp-lines { white-space: pre-wrap; }
-  .game .cmp-table > .cmp-wide { text-align: center; }   /* Rankings, Spread, Over/Under: not about one team, so centered across both */
+  .game .cmp-table > .cmp-wide { text-align: center; }   /* Rankings: not about one team, so centered across both */
   .game .cmp-table > .cmp-wide a { white-space: nowrap; }   /* two links wrap between them, not inside one */
   .game .cmp-table > .cmp-head, .games.sville .game .cmp-table > .cmp-head { font: 700 .79rem/1.7 Inter, system-ui, sans-serif; letter-spacing: .025em; background: var(--cmp-shade); }
   .game .cmp-table > .cmp-head + .cmp-head { border-left: 1px solid var(--cmp-line); }
+  /* betting lines: Spread, Over/Under and Moneyline in one centered line below the table */
+  .game .odds { display: flex; flex-wrap: wrap; justify-content: center; gap: .15rem 1.4rem; margin-top: .7rem; font-size: .88rem; }
+  .game .odds > span { white-space: nowrap; }
   @media (max-width: 560px) {
+    .game .odds { column-gap: 1rem; }
     .game .cmp.has-table, .game .cmp-table { grid-template-columns: 5.7rem minmax(0, 1fr) minmax(0, 1fr); }
     .game .cmp-table { font-size: .84rem; }
     .game .info > .when, .game .info > .cmp > span { padding-inline: 5px; }
@@ -2416,14 +2420,16 @@
         ['Matchup Predictor', projection(wv), projection(opp)],
       ];
 
-      // Betting lines (DraftKings, via ESPN), only when there are some: Spread, Over/Under, Moneyline under Matchup Predictor
+      // Betting lines (DraftKings, via ESPN), only when there are some: Spread, Over/Under, Moneyline in a centered line below the table
       const o = (comp.odds || []).find(Boolean);
+      const odds = el('div', 'odds');
       if (o && o.details) {
-        rows.push(['Spread', o.details]);
+        const add = (label, value) => { if (!value) return; const p = el('span'); p.append(el('span', 'cmp-label', label), ' ', el('span', 'cmp-val', value)); odds.append(p, ' '); };
+        add('Spread', o.details);
         const ml = o.moneyline || {}, line = side => { const m = ml[side] && (ml[side].close || ml[side].open); return m && m.odds; };
         const wvSide = wv.homeAway === 'home' ? 'home' : 'away', oppSide = wvSide === 'home' ? 'away' : 'home';
-        rows.push(['Over/Under', o.overUnder != null ? String(o.overUnder) : null]);
-        rows.push(['Moneyline', line(wvSide), line(oppSide)]);
+        add('Over/Under', o.overUnder != null ? String(o.overUnder) : null);
+        add('Moneyline', [['WVU', line(wvSide)], [abbr(opp), line(oppSide)]].filter(x => x[1]).map(x => x.join(' ')).join(' / '));
       }
 
       card.append(matchup);
@@ -2432,7 +2438,7 @@
       const notes = JOB_NOTES[card.dataset.league] || {};
       const note = GAME_NOTE[ev.id] || notes[ymdET(ev.date)] || notes[ymdET(new Date(Date.parse(ev.date) - 6 * 3600e3).toISOString())];
       if (note) card.append(el('div', 'matchup', note));
-      card.append(details(when, 'WVU', tbd ? 'Opponent' : abbr(opp), rows));
+      card.append(details(when, 'WVU', tbd ? 'Opponent' : abbr(opp), rows), ...(odds.childNodes.length ? [odds] : []));
       if (starred) card.append(el('p', 'footnote', '*' + votes));
       card._ok = true;
     } catch (e) {
