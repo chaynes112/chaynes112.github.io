@@ -10,7 +10,9 @@
   Soccer national ranks          unitedsoccercoaches.org (ESPN's copy of the poll stopped updating)
   Team abbreviations/conference  ESPN
   Tournament names, Season Ended wvusports.com schedules (every sport ESPN covers), WVU rank from ESPN
+  Basketball NET rankings        ncaa.com (every team; the AP and Coaches ranks come from ESPN on the page)
   Sissonville High School        MaxPreps' data API (schedules, scores, records, every sport)
+  Sissonville broadcasts         nfhsnetwork.com (games it streams)
 
 Run by .github/workflows/update-wvu-data.yml. Any source that fails is left out of the file, and the
 page falls back to the values typed into index.html for that part.
@@ -724,6 +726,49 @@ def soccer_poll():
     return out
 
 
+# ---------- NCAA NET rankings: {league: {plain school name: rank}}. The page looks teams up by ESPN's school name ----------
+NET_URLS = {'mens-college-basketball': 'https://www.ncaa.com/rankings/basketball-men/d1/ncaa-mens-basketball-net-rankings',
+            'womens-college-basketball': 'https://www.ncaa.com/rankings/basketball-women/d1/ncaa-womens-basketball-net-rankings'}
+
+# the NCAA's spellings that differ from ESPN's: shortened words, then whole names
+NET_WORDS = {'Ky.': 'Kentucky', 'Fla.': 'Florida', 'Ark.': 'Arkansas', 'Ark.-Pine': 'Arkansas-Pine', 'Mich.': 'Michigan', 'Tenn.': 'Tennessee', 'Ill.': 'Illinois',
+             'Ariz.': 'Arizona', 'Caro.': 'Carolina', 'Wash.': 'Washington', 'Ala.': 'Alabama', 'Colo.': 'Colorado', 'Ind.': 'Indiana', 'Ga.': 'Georgia',
+             'Mo.': 'Missouri', 'Conn.': 'Connecticut', 'N.C.': 'North Carolina', 'Val.': 'Valley State', 'So.': 'Southern', 'U.': 'University', 'St.': 'State'}
+NET_NAMES = {"St. John's (NY)": "St. John's", 'Miami (FL)': 'Miami', 'Southern California': 'USC', "Saint Mary's (CA)": "Saint Mary's", 'UNCW': 'UNC Wilmington',
+             'Cal St. Fullerton': 'Cal State Fullerton', 'NIU': 'Northern Illinois', 'Penn': 'Pennsylvania', 'CSU Bakersfield': 'Cal State Bakersfield',
+             'SFA': 'Stephen F. Austin', 'ETSU': 'East Tennessee State', 'St. Thomas (MN)': 'St. Thomas', 'Lamar University': 'Lamar', 'Queens (NC)': 'Queens University',
+             'FIU': 'Florida International', 'American': 'American University', 'CSUN': 'Cal State Northridge', 'A&M-Corpus Christi': 'Texas A&M-Corpus Christi',
+             'Col. of Charleston': 'Charleston', 'LMU (CA)': 'Loyola Marymount', 'UTRGV': 'UT Rio Grande Valley', 'FGCU': 'Florida Gulf Coast', 'IU Indy': 'IU Indianapolis',
+             'UNI': 'Northern Iowa', 'FDU': 'Fairleigh Dickinson', 'Southeastern La.': 'SE Louisiana', 'SIUE': 'SIU Edwardsville', 'LIU': 'Long Island University',
+             'ULM': 'UL Monroe', 'Southern U.': 'Southern', 'Central Conn. St.': 'Central Connecticut', 'Army West Point': 'Army', 'Prairie View': 'Prairie View A&M',
+             'UIW': 'Incarnate Word', 'USC Upstate': 'South Carolina Upstate', 'Alcorn': 'Alcorn State', 'UMES': 'Maryland Eastern Shore'}
+
+
+def net_key(school):
+    """'Iowa St.' -> 'iowastate', to match ESPN's 'Iowa State' (a 'St.' that isn't last is Saint and stays)"""
+    words = school.split()
+    name = NET_NAMES.get(school) or ' '.join(w if w == 'St.' and i < len(words) - 1 else NET_WORDS.get(w, w) for i, w in enumerate(words))
+    return re.sub('[^a-z0-9]', '', name.lower())
+
+
+def net_rankings():
+    out = {}
+    for league, url in NET_URLS.items():
+        try:
+            ranks = {}
+            for row in re.findall(r'<tr[^>]*>(.*?)</tr>', get(url), re.S):
+                cells = [text(c) for c in re.findall(r'<td[^>]*>(.*?)</td>', row, re.S)]
+                n = next((i for i, c in enumerate(cells) if re.search('[A-Za-z]', c)), None)
+                if n and cells[0].isdigit():
+                    ranks[net_key(cells[n])] = int(cells[0])
+            if len(ranks) < 300:
+                raise RuntimeError(f'only {len(ranks)} teams found')
+            out[league] = ranks
+        except Exception as e:
+            log('NET rankings failed for', league, repr(e))
+    return out
+
+
 # ======================================== WVU: SEASON ENDED CARDS AND TOURNAMENT NAMES ========================================
 # From wvusports.com's schedule for each sport (the same Sidearm data as rifle and baseball): the tournament or event
 # each game belongs to (Holiday Hoopfest, NCAA Second Round), and once a season is over, its Season Ended summary.
@@ -1105,6 +1150,53 @@ def sville_sport(label, any_season, season=None):
     return out
 
 
+# Sissonville games streamed on NFHS Network, from the school's page there: varsity games it lists get a Broadcast row
+NFHS = 'https://www.nfhsnetwork.com/schools/sissonville-high-school-charleston-wv'
+NFHS_SPORTS = {('Football', 'Boys'): 'Football', ('Soccer', 'Girls'): 'Girls Soccer', ('Soccer', 'Boys'): 'Boys Soccer',
+               ('Volleyball', 'Girls'): 'Volleyball', ('Basketball', 'Boys'): 'Boys Basketball', ('Basketball', 'Girls'): 'Girls Basketball',
+               ('Baseball', 'Boys'): 'Baseball', ('Softball', 'Girls'): 'Softball'}
+
+
+def et_day(iso):
+    return datetime.fromisoformat(iso[:19] + '+00:00').astimezone(ET).date()
+
+
+def nfhs_games():
+    """{(card label, Eastern date)} of every varsity game on the page; raises if the page has no events at all"""
+    found, seen, stack = set(), set(), [nuxt_payload(get(NFHS))]
+    while stack:
+        o = stack.pop()
+        if not isinstance(o, (dict, list)) or id(o) in seen:
+            continue
+        seen.add(id(o))
+        stack.extend(o.values() if isinstance(o, dict) else o)
+        # games have a status and a game_type; highlight clips don't
+        if isinstance(o, dict) and o.get('status') and 'game_type' in o and o.get('date') and o.get('level') == 'Varsity' \
+                and not re.search('cancel|postpone|delete', str(o['status']), re.I):
+            label = NFHS_SPORTS.get((o.get('activity_or_sport'), o.get('gender')))
+            if label:
+                found.add((label, et_day(o['date'])))
+    if not found:
+        raise ValueError('no games found on the page')
+    return found
+
+
+def sville_broadcasts(cards, old):
+    """adds ['Broadcast', 'NFHS Network'] to the games NFHS streams; if its page can't be read, keeps what the last file had"""
+    try:
+        found = nfhs_games()
+        on = lambda label, g: not g.get('dateTBA') and (label, et_day(g['date'])) in found
+    except Exception as e:
+        log('NFHS Network failed:', repr(e))
+        had = {g['mp']['c'] for c in ((old or {}).get('sville') or {}).values() for g in c.get('games', [])
+               if any(r[0] == 'Broadcast' for r in g['rows'])}
+        on = lambda label, g: g['mp']['c'] in had
+    for label, card in cards.items():
+        for g in card['games']:
+            if on(label, g):
+                g['rows'].append(['Broadcast', 'NFHS Network'])
+
+
 def sville():
     out = {}
     for label, any_season in SVILLE_SPORTS.items():
@@ -1130,6 +1222,7 @@ def main():
         data['soccerPoll'] = soccer_poll()
     except Exception as e:
         log('soccer poll failed:', e)
+    data['net'] = net_rankings()
     try:
         data['soccerOppRanks'] = soccer_opponent_ranks()
     except Exception as e:
@@ -1148,6 +1241,8 @@ def main():
         old = json.load(open(path, encoding='utf-8'))
     except Exception:
         pass
+    if data.get('sville'):
+        sville_broadcasts(data['sville'], old)
     # only rewrite (and bump "updated") when something actually changed, so the job doesn't commit every run
     if old and {k: v for k, v in old.items() if k != 'updated'} == data:
         log('no change')

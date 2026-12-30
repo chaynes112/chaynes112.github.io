@@ -233,7 +233,8 @@
   .game { --cmp-line: rgba(170, 200, 240, .17); --cmp-shade: rgba(99, 147, 216, .12); }
   .games.sville .game { --cmp-line: rgba(246, 170, 177, .17); --cmp-shade: rgba(209, 78, 88, .12); }
   .game .cmp.has-table, .game .cmp-table { grid-template-columns: minmax(6rem, 19%) minmax(0, 1fr) minmax(0, 1fr); column-gap: 0; white-space: normal; overflow-wrap: anywhere; }
-  @media (min-width: 561px) { .games:not(.sville) .cmp.has-table, .games:not(.sville) .cmp-table { grid-template-columns: minmax(9.4rem, 19%) minmax(0, 1fr) minmax(0, 1fr); } }   /* room for "Matchup Predictor" on one line */
+  @media (min-width: 561px) { .games:not(.sville) .cmp.has-table, .games:not(.sville) .cmp-table { grid-template-columns: minmax(12.2rem, 19%) minmax(0, 1fr) minmax(0, 1fr); } }   /* room for "Rankings - Coaches Poll" on one line */
+  .game .poll.more > span:first-child { visibility: hidden; }   /* the word Rankings shows once, on the first poll's row */
   /* the date line, Venue and Broadcast: one box with the table's dark background, bordered in the color of the table's headings */
   .game .info { padding: 6px 0 5px; border: 1px solid var(--gold); border-radius: 6px; background: linear-gradient(rgba(0, 0, 0, .07), rgba(0, 0, 0, .07)), rgba(0, 9, 25, .22); }
   .games.sville .game .info { border-color: #ee2021; }
@@ -257,6 +258,7 @@
   .game .odds > span { white-space: nowrap; }
   @media (max-width: 560px) {
     .game .odds { column-gap: 1rem; }
+    .game .poll > span { display: block; } .game .poll.more > span:first-child { display: none; }
     .game .cmp.has-table, .game .cmp-table { grid-template-columns: 5.7rem minmax(0, 1fr) minmax(0, 1fr); }
     .game .cmp-table { font-size: .84rem; }
     .game .info > .when, .game .info > .cmp > span { padding-inline: 5px; }
@@ -2214,6 +2216,28 @@
   const POLL_NAME = { 'usa.ncaa.m.1': 'United Soccer Coaches Poll', 'usa.ncaa.w.1': 'United Soccer Coaches Poll', 'womens-college-volleyball': 'AVCA Poll', 'college-baseball': 'D1Baseball Poll' };
   const POLL_LINK = Object.fromEntries(Object.entries(ESPN_RANKINGS).map(([k, href]) => [k, { text: POLL_NAME[k] || 'AP Poll / Coaches Poll', href }]));
 
+  // Football and basketball: a row for each poll with both teams' ranks, linked to that poll. AP and Coaches come from ESPN's core
+  // feed (its newest release of each); NET comes from ncaa.com through the GitHub job (wvu-data.json net: {league: {school: rank}})
+  const NET = {};
+  async function pollRows(card, wv, opp) {
+    const league = card.dataset.league;
+    if (!/football|basketball/.test(league)) return null;
+    const base = CORE + card.dataset.sport + '/leagues/' + league, page = ESPN_RANKINGS[league] + '/_/poll/';
+    const refs = ((await getJSON(base + '/rankings').catch(() => ({}))).items || []).map(i => (i.$ref || '').match(/seasons\/(\d+)\/.*\/rankings\/(\d+)/));
+    const show = (ranks, id, href) => ranks ? { text: ranks[id] ? '#' + ranks[id] : 'NR', href } : DASH;   // NR: not ranked
+    const rows = await Promise.all([['AP Poll', '1'], ['Coaches Poll', '2']].map(async ([name, n]) => {
+      const m = refs.find(x => x && x[2] === n && +x[1] === seasonFor(card));
+      const list = m && (await getJSON(base + '/' + m[0]).catch(() => ({}))).ranks;
+      const ranks = list && list.length && Object.fromEntries(list.map(x => [((x.team && x.team.$ref || '').match(/teams\/(\d+)/) || [])[1], x.current]));
+      return [name, show(ranks, wv.id, page + n), show(ranks, opp.id, page + n)];
+    }));
+    const net = NET_LINK[league], key = c => (c.team.location || '').normalize('NFD').toLowerCase().replace(/[^a-z0-9]/g, '');
+    const netRank = c => { const r = (NET[league] || {})[key(c)]; return r ? { text: '#' + r, href: net.href } : DASH; };
+    if (net) rows.push(['NCAA NET', netRank(wv), netRank(opp)]);
+    // labels: Rankings - AP Poll, then - Coaches Poll and - NCAA NET lined up under it
+    return rows.map(([name, ...r], i) => { const l = el('span', 'poll' + (i ? ' more' : '')); l.append(el('span', null, 'Rankings'), ' ', el('span', null, '- ' + name)); return [l, ...r]; });
+  }
+
   // Team nickname (Mountaineers, Bearcats). ESPN's soccer feed puts the school in 'name', so fall back to
   // 'nickname', then to the display name minus the school ('Cincinnati Bearcats' -> 'Bearcats').
   const nickname = c => {
@@ -2415,7 +2439,7 @@
         ['Nickname', wvNick || DASH, oppNick || DASH],
         ['Conference', card.dataset.conf || DASH, oppConfName || ((SOCCER_OPP_RANK[card.dataset.league] || {})[opp.id] || {}).conf || DASH],
         ['Conf. rank', soccerConfRank(card, wv, wvConf) || wvRank || DASH, soccerConfRank(card, opp, oppConf) || soccerOppRank(card, opp) || oppRank || DASH],
-        ['Rankings', NET_LINK[card.dataset.league] ? [pollLink || DASH, NET_LINK[card.dataset.league]] : pollLink || DASH],   // right under Conf. rank (the votes footnote still sits below the table)
+        ...(await pollRows(card, wv, opp) || [['Rankings', pollLink || DASH]]),   // right under Conf. rank (the votes footnote still sits below the table)
         // only when there's data
         ['Matchup Predictor', projection(wv), projection(opp)],
       ];
@@ -2543,7 +2567,9 @@
         t.append(el('span', 'cmp-head', 'Team info'), el('span', 'cmp-head', usName), el('span', 'cmp-head', themName));
         headed = true;
       }
-      t.append(el('span', 'cmp-label', r[0] === 'Conf. rank' ? 'Standings' : r[0]));   // (still 'Conf. rank' in the data)
+      const lab = el('span', 'cmp-label');
+      lab.append(r[0] === 'Conf. rank' ? 'Standings' : r[0]);   // (still 'Conf. rank' in the data)
+      t.append(lab);
       // a value can be { text, href } to show it as a link (opens in a new tab)
       const fill = (span, v) => {
         // an array of links shows them side by side, separated by a dot
@@ -2751,6 +2777,7 @@
     Object.assign(SOCCER_OPP_RANK, d.soccerOppRanks || {});
     Object.assign(SOCCER_POLL, d.soccerPoll || {});
     Object.assign(JOB_NOTES, d.gameNotes || {});
+    Object.assign(NET, d.net || {});
     // Season Ended summaries the job builds from wvusports.com once a season is over. One typed in above for the
     // same season (last game within 2 days) stays, since it can have more (seeds, round names); an older one is replaced.
     Object.entries(d.ended || {}).forEach(([label, e]) => {
