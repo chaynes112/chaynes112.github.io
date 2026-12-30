@@ -295,7 +295,7 @@
   .game .team-rec { font-size: .94rem; font-variant-numeric: tabular-nums; opacity: .75; margin-top: .1rem; }
   .game .team-vs { opacity: .7; font-size: 1.1rem; padding-top: .25rem; }
   .game .matchup img { width: 30px; height: 30px; object-fit: contain; flex: none; }
-  .game .when { opacity: .85; font-size: 1.05rem; }
+  .game .when { opacity: .85; font-size: 1rem; font-weight: 600; line-height: 1.4; font-variant-numeric: tabular-nums; }
   /* a kickoff time that was changed (GAME_TIME): gold highlight so it stands out */
   /* rifle: live team scores above LIVE NOW, highest first */
   .game .rifle-scores { display: flex; flex-wrap: wrap; gap: .25rem 1.6rem; margin: .4rem 0 .8rem; font-size: 1.05rem; font-variant-numeric: tabular-nums; }
@@ -2283,7 +2283,7 @@
         when.append(moved && comp.timeValid !== false ? el('span', 'changed', time) : time);
       }
       const city = gameCity(comp);
-      if (city) when.append(' · ' + city);
+      if (city) when.append(' · ' + city.replace(/ /g, '\u00a0'));   // city and state stay together when the line wraps
 
       // Record shown as overall (conference), e.g. 9-4-2 (5-1-2)
       // ESPN writes soccer records as W-T-L; flip to W-L-T to match the conference counts
