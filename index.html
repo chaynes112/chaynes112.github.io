@@ -2234,9 +2234,10 @@
     const net = NET_LINK[league], key = c => (c.team.location || '').normalize('NFD').toLowerCase().replace(/[^a-z0-9]/g, '');
     const netRank = c => { const r = (NET[league] || {})[key(c)]; return r ? { text: '#' + r, href: net.href } : DASH; };
     if (net) rows.push(['NCAA NET', netRank(wv), netRank(opp)]);
-    // labels: Rankings - AP Poll, then - Coaches Poll and - NCAA NET lined up under it
-    return rows.map(([name, ...r], i) => { const l = el('span', 'poll' + (i ? ' more' : '')); l.append(el('span', null, 'Rankings'), ' ', el('span', null, '- ' + name)); return [l, ...r]; });
+    return rows.map(([name, ...r], i) => [pollLabel(name, i), ...r]);
   }
+  // labels: Rankings - AP Poll, then - Coaches Poll and - NCAA NET lined up under it (i: which row)
+  function pollLabel(name, i) { const l = el('span', 'poll' + (i ? ' more' : '')); l.append(el('span', null, 'Rankings'), ' ', el('span', null, '- ' + name)); return l; }
 
   // Team nickname (Mountaineers, Bearcats). ESPN's soccer feed puts the school in 'name', so fall back to
   // 'nickname', then to the display name minus the school ('Cincinnati Bearcats' -> 'Bearcats').
@@ -2614,16 +2615,22 @@
     // poll with no href shows a dash
     const pollLink = poll && (poll.href ? { text: poll.text, href: poll.href } : DASH);
     const pollRow = poll ? [poll.label || 'Rankings', poll.right ? [pollLink, poll.right] : pollLink] : null;
-    // the poll row goes right under Conf. rank (else last); if the row there is an unlabeled leftover field row
-    // (rifle: an opponent's line), the poll takes it over so the opponents stay one per line
-    const withPoll = rows => {
+    // the poll rows go right under Conf. rank (else last); if the row there is an unlabeled leftover field row
+    // (rifle: an opponent's line), the poll takes it over so the opponents stay one per line.
+    // poll.crca (rifle, during the season): a row with both teams' CRCA ranks, then one linking the NCAA team standings
+    const withPoll = (rows, g) => {
       if (!pollRow) return rows;
+      const rk = t => g.us.rank || g.them.rank ? { text: t.rank ? '#' + t.rank : 'NR', href: poll.href } : DASH;
+      const polls = poll.crca ? [[pollLabel('NCAA CRCA', 0), rk(g.us), g.noOpp ? '' : rk(g.them)], [pollLabel('NCAA Team', 1), { text: 'Team Standings', href: poll.right.href }]] : [pollRow];
       const at = rows.findIndex(r => r[0] === 'Conf. rank') + 1;
-      if (!at) return [...rows, pollRow];
-      const next = rows[at];
-      // (the opponent's column is taken there, so a second link sits beside the first)
-      if (next && next.length === 3 && next[0] === '' && !next[1]) { next[0] = pollRow[0]; next[1] = pollRow[1]; return rows; }
-      return [...rows.slice(0, at), pollRow, ...rows.slice(at)];
+      if (!at) return [...rows, ...polls];
+      rows = [...rows];
+      polls.forEach((p, i) => {
+        const next = rows[at + i];
+        if (next && next.length === 3 && next[0] === '' && !next[1]) { next[0] = p[0]; next[1] = p[1]; }
+        else rows.splice(at + i, 0, p);
+      });
+      return rows;
     };
     const link = v => { if (!v || !v.href) return v; const a = el('a', null, v.text); a.href = v.href; a.target = '_blank'; a.rel = 'noopener'; return a; };
     const card = el('article', 'game');
@@ -2696,7 +2703,7 @@
     else if (isDone) when.append(el('span', 'final', 'FINAL'), ' · ' + [day, g.where].filter(Boolean).map(keep).join(' · '));
     else if ((card._np = notPosted(g))) when.append(el('span', 'pending', keep('Score not posted yet')), ' · ' + [day, g.where].filter(Boolean).map(keep).join(' · '));
     else when.textContent = (g.dateTBA ? ['Date/Time TBA', g.where] : [day, time, g.where]).filter(Boolean).map(keep).join(' · ');
-    card.append(details(when, g.us.short || g.us.name, g.oppHead || (g.noOpp ? '' : g.them.short || g.them.name), withPoll(standardRows(g, college))));
+    card.append(details(when, g.us.short || g.us.name, g.oppHead || (g.noOpp ? '' : g.them.short || g.them.name), withPoll(standardRows(g, college), g)));
     // footnote: a line under the table (Sissonville: '*Ranks require a minimum of 5 games played' under *N/A ranks)
     if (g.footnote) card.append(el('p', 'footnote', g.footnote));
     return card;
@@ -2711,7 +2718,7 @@
   // (scripts/update_wvu_data.py, every hour) pulls these into wvu-data.json from wvusports.com, ncaarifle.org
   // and ncaa.com's CRCA poll; the games typed in below are only used if that file can't be loaded.
   const WVU_MANUAL = [
-    { label: 'Rifle', poll: { text: 'CRCA Poll', href: 'https://www.ncaa.com/rankings/rifle/nc/crca',
+    { label: 'Rifle', poll: { crca: true, text: 'CRCA Poll', href: 'https://www.ncaa.com/rankings/rifle/nc/crca',
                               right: { text: 'NCAA Team Standings', href: 'http://ncaarifle.org/Home/NCAATeamSelections' } }, games: [
       // Copied from wvu-data.json (GitHub job, Nov 17, 2026): wvusports.com schedule (times TBA), CRCA ranks (ncaa.com),
       // records overall (conference) and GARC conf. rank from each school's schedule. Ranks: CRCA poll through Nov 22, 2026;
