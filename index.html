@@ -241,6 +241,7 @@
   .game .cmp-table > .cmp-label { opacity: 1; color: color-mix(in srgb, currentColor 65%, transparent); font-weight: 500; background: rgba(255, 255, 255, .035); }
   .game .cmp-table > .cmp-val { border-left: 1px solid var(--cmp-line); background: rgba(0, 0, 0, .07); }
   .game .cmp-table > .cmp-lines { white-space: pre-wrap; }
+  .game .cmp-table > .cmp-wide { text-align: center; }   /* Polls, Spread, Over/under: not about one team, so centered across both */
   .game .cmp-table > .cmp-head, .games.sville .game .cmp-table > .cmp-head { font: 700 .79rem/1.7 Inter, system-ui, sans-serif; letter-spacing: .025em; background: var(--cmp-shade); }
   .game .cmp-table > .cmp-head + .cmp-head { border-left: 1px solid var(--cmp-line); }
   @media (max-width: 560px) {
@@ -2400,7 +2401,7 @@
         ['Nickname', wvNick || DASH, oppNick || DASH],
         ['Conference', card.dataset.conf || DASH, oppConfName || ((SOCCER_OPP_RANK[card.dataset.league] || {})[opp.id] || {}).conf || DASH],
         ['Conf. rank', soccerConfRank(card, wv, wvConf) || wvRank || DASH, soccerConfRank(card, opp, oppConf) || soccerOppRank(card, opp) || oppRank || DASH],
-        NET_LINK[card.dataset.league] ? ['Poll', pollLink || DASH, NET_LINK[card.dataset.league]] : ['Poll', pollLink || DASH],   // right under Conf. rank (the votes footnote still sits below the table)
+        ['Polls', NET_LINK[card.dataset.league] ? [pollLink || DASH, NET_LINK[card.dataset.league]] : pollLink || DASH],   // right under Conf. rank (the votes footnote still sits below the table)
         // only when there's data
         ['Win chance', projection(wv), projection(opp)],
       ];
@@ -2561,12 +2562,12 @@
     const taken = new Set(std.map(r => r[0]));
     return [...std, ...[...(g.rows || []), ...(g.pairs || [])].filter(r => !taken.has(r[0]))];
   }
-  // poll: { text, href, label } adds a linked row (label defaults to 'Poll') to the card, game or no game;
-  // poll.right: { text, href }, a second link in the opponent's column (rifle: NCAA Team Standings)
+  // poll: { text, href, label } adds a linked row (label defaults to 'Polls') to the card, game or no game;
+  // poll.right: { text, href }, a second link beside the first (rifle: NCAA Team Standings)
   function manualCard({ label, games = [], done, doneStrong, soon, doneLogo, rows, college, last, first, poll, result }) {
     // poll with no href shows a dash
     const pollLink = poll && (poll.href ? { text: poll.text, href: poll.href } : DASH);
-    const pollRow = poll ? (poll.right ? [poll.label || 'Poll', pollLink, poll.right] : [poll.label || 'Poll', pollLink]) : null;
+    const pollRow = poll ? [poll.label || 'Polls', poll.right ? [pollLink, poll.right] : pollLink] : null;
     // the poll row goes right under Conf. rank (else last); if the row there is an unlabeled leftover field row
     // (rifle: an opponent's line), the poll takes it over so the opponents stay one per line
     const withPoll = rows => {
@@ -2575,7 +2576,7 @@
       if (!at) return [...rows, pollRow];
       const next = rows[at];
       // (the opponent's column is taken there, so a second link sits beside the first)
-      if (next && next.length === 3 && next[0] === '' && !next[1]) { next[0] = pollRow[0]; next[1] = poll.right ? [pollLink, poll.right] : pollLink; return rows; }
+      if (next && next.length === 3 && next[0] === '' && !next[1]) { next[0] = pollRow[0]; next[1] = pollRow[1]; return rows; }
       return [...rows.slice(0, at), pollRow, ...rows.slice(at)];
     };
     const link = v => { if (!v || !v.href) return v; const a = el('a', null, v.text); a.href = v.href; a.target = '_blank'; a.rel = 'noopener'; return a; };
@@ -2595,10 +2596,10 @@
       if (last) card.dataset.ended = new Date(last).getTime();
       // soon: when the thing the note is waiting on happens (selection show) -- sorts the card with the upcoming games
       if (soon && new Date(soon) >= Date.now() - FINAL_HOURS * 3600e3) card.dataset.when = new Date(soon).getTime();
-      const all = [...(rows || []), ...(pollRow ? [[pollRow[0], poll.right ? [pollLink, poll.right] : pollLink]] : [])];
+      const all = [...(rows || []), ...(pollRow ? [pollRow] : [])];
       if (all.length) {
         const dl = el('dl');
-        all.forEach(([k, v]) => { const dd = el('dd'); dd.append(link(k === 'Last game' ? [[v, lastDay && '(' + lastDay + ')'].filter(Boolean).join(' '), result].filter(Boolean).join(' · ') : v)); dl.append(el('dt', null, k), dd); });
+        all.forEach(([k, v]) => { const dd = el('dd'); dd.append(...Array.isArray(v) ? [link(v[0]), ' · ', link(v[1])] : [link(k === 'Last game' ? [[v, lastDay && '(' + lastDay + ')'].filter(Boolean).join(' '), result].filter(Boolean).join(' · ') : v)]); dl.append(el('dt', null, k), dd); });
         card.append(dl);
       }
       return card;
