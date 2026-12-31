@@ -1607,7 +1607,7 @@
   const BORG_HALO = BORG_FACING - 55, BORG_HALO_END = BORG_HALO + 295, BORG_END = BORG_HALO_END + 40;
   // his head: 12 painted steps, 218 x 186 each, at 49,0 on his 340 x 660 picture. eye: where the light is at each step (the original
   // art's pixels); yaw: how far to the side he's still looking
-  const BORG_EYE = [[405.08, 148.24], [407.05, 147.09], [400.57, 146.81], [392.58, 148.14], [389.01, 147.38], [385.06, 147.76], [380.64, 147.09], [375.09, 147.66], [374.25, 147.57], [373.97, 147.38], [373.68, 146.43], [372.46, 145.57]];
+  const BORG_EYE = [[421.64, 144.37], [422.43, 144.65], [414.78, 145.31], [404.99, 146.86], [399.37, 146.86], [394.13, 148.43], [387.96, 149.06], [381.21, 150.93], [378.59, 152.31], [377.11, 153.4], [375.06, 155.01], [372.16, 155.01]];
   const BORG_YAW = [1, .99, .92, .78, .66, .53, .37, .22, .12, .07, .035, 0];
   const borgArt = {};
   const borgFlash = ms => smooth((ms - BORG_HALO) / 55) * (1 - smooth((ms - BORG_HALO - 210) / 85));
@@ -1700,7 +1700,7 @@
     if (!back) { wakeAudio(); loadToasty(); playClip('laser'); }   // as the light comes on
     else CLIPS.laser.stop?.();   // in case its sound is still playing: turning back is silent
   }
-  const loadBorg = () => borgArt.ready ||= (loadLaser(), Promise.all([['body', 'img/borg.webp?v=2'], ['turn', 'img/borg-turn.webp?v=2']].map(([key, src]) => {
+  const loadBorg = () => borgArt.ready ||= (loadLaser(), Promise.all([['body', 'img/borg.webp?v=3'], ['turn', 'img/borg-turn.webp?v=4']].map(([key, src]) => {
     const im = borgArt[key] = new Image(); im.src = src; return im.decode();
   })));
   function loadLaser() {
