@@ -691,7 +691,7 @@
   const CHOP_START = 1.74;
   const chop = new Audio('tomahawk-chop.mp3');
   chop.preload = 'metadata';
-  chop.volume = 0.5;   // a little under full so it sits closer to the Country Roads MIDI
+  chop.volume = 0.45;   // under full so it sits closer to the other songs (10% below them)
   const chopBtn = document.getElementById('chop-btn'), chopIcon = chopBtn.querySelector('.icon'), chopLabel = chopBtn.lastElementChild;
   const chopIdle = () => { chopIcon.innerHTML = '&#9654;'; chopLabel.textContent = 'Tomahawk Chop'; chopBtn.setAttribute('aria-label', 'Play Tomahawk Chop'); notes(false, chopBtn); };
   chop.addEventListener('play', () => { chopIcon.innerHTML = '&#10074;&#10074;'; chopLabel.textContent = 'Pause'; chopBtn.setAttribute('aria-label', 'Pause music'); notes(true, chopBtn); });
@@ -709,7 +709,7 @@
   // Both files are trimmed so the music starts right at the top (no silence before it).
   const roads = new Audio('country-roads.mp3');
   const outlaw = new Audio('indian-outlaw.mp3');
-  for (const a of [roads, outlaw]) { a.preload = 'metadata'; a.volume = 0.5; }   // same level as the Tomahawk Chop
+  for (const a of [roads, outlaw]) { a.preload = 'metadata'; a.volume = 0.5; }   // the Tomahawk Chop plays 10% lower
   function toggle(a) {
     if (!a.paused) { a.pause(); return; }
     quiet(a);
