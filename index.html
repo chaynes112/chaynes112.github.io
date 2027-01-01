@@ -33,7 +33,7 @@
   // The painted mascots, fetched early on wide screens, where they show right away. Dec 20 through Dec 30 both wear Santa hats.
   (function () { const d = new Date();
     window.santaHats = d.getMonth() === 11 && d.getDate() >= 20 && d.getDate() <= 30;
-    window.mascotArt = santaHats ? ['img/mt-santa-rifle.webp?v=8', 'img/indian-santa-spear.webp?v=6'] : ['img/mt-coonskin.webp?v=11', 'img/indian-chief.webp?v=9'];
+    window.mascotArt = santaHats ? ['img/mt-santa-rifle.webp?v=8', 'img/indian-santa-spear.webp?v=6'] : ['img/mt-coonskin.webp?v=12', 'img/indian-chief.webp?v=9'];
     for (const href of mascotArt) document.head.append(Object.assign(document.createElement('link'), { rel: 'preload', as: 'image', media: '(min-width: 1640px)', href })); })();
 </script>
 <meta property="og:type" content="website">
@@ -882,7 +882,7 @@
     const img = document.getElementById('flyby');
     // each rider: [animated picture, how long it plays in ms]
     const ET = ['img/moon-et.webp?v=5', 2167], SANTA = ['img/moon-santa.webp?v=7', 3948];
-    const WITCH = ['img/moon-witch.webp?v=4', 2334], PETER_PAN = ['img/moon-peter-pan.webp?v=6', 2583], POPPINS = ['img/moon-poppins.webp?v=7', 2251];
+    const WITCH = ['img/moon-witch.webp?v=4', 2334], PETER_PAN = ['img/moon-peter-pan.webp?v=6', 2583], POPPINS = ['img/moon-poppins.webp?v=8', 2251];
     // E.T., then Peter Pan and Wendy, then Mary Poppins; in October the third is the witch on her broomstick, in December Santa
     const ridesNow = () => {
       const m = new Date().getMonth();
@@ -1050,7 +1050,7 @@
   // For each (view box units, degrees): the weapon's middle c, how far it turns to lie flat, and where that middle ends up --
   // x so the weapon lies centered under him, y so its underside rests on the ground at his feet.
   const WEAPONS = {
-    mt: { empty: santaHats ? 'img/mt-santa.webp?v=5' : 'img/mt-coonskin-empty.webp?v=5', pic: 'img/mt-rifle.webp?v=4', c: [70.5, 80.3], turn: 50, at: [65.6, 209] },
+    mt: { empty: santaHats ? 'img/mt-santa.webp?v=5' : 'img/mt-coonskin-empty.webp?v=6', pic: 'img/mt-rifle.webp?v=4', c: [70.5, 80.3], turn: 50, at: [65.6, 209] },
     in: { empty: santaHats ? 'img/indian-santa.webp?v=5' : 'img/indian-chief-empty.webp?v=5', pic: 'img/indian-spear.webp?v=6', c: [122.4, 90.9], turn: 82, at: [103.8, 218.5] },
   };
   const SVGNS = 'http://www.w3.org/2000/svg';
