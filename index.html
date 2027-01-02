@@ -1268,8 +1268,10 @@
     if (animArt.asked) return;
     animArt.asked = true;
     const get = (key, src) => { const im = new Image(); im.src = src; im.decode().then(() => { animArt[key] = im; }).catch(() => {}); };
+    // the sheets are kept unpacked (bitmaps): unpacked at the first click, they held it up and he missed the top of his lift
+    const sheet = (key, src) => { const im = new Image(); im.src = src; im.decode().then(() => createImageBitmap(im)).then(b => { animArt[key] = b; }).catch(() => {}); };
     get('mt', mascotArt[0]); get('ind', mascotArt[1]);
-    get('kick', 'img/mt-kick.webp?v=7'); get('hoist', 'img/mt-hoist.webp?v=6'); get('finger', 'img/mt-finger.webp?v=3'); get('smoke', 'img/mt-smoke.webp'); get('stamp', 'img/in-stamp.webp?v=4');
+    sheet('kick', 'img/mt-kick.webp?v=7'); sheet('hoist', 'img/mt-hoist.webp?v=6'); sheet('finger', 'img/mt-finger.webp?v=3'); sheet('smoke', 'img/mt-smoke.webp'); sheet('stamp', 'img/in-stamp.webp?v=4');
   }
   // a w x h canvas (picture pixels) whose point ox,oy is the top left corner of his 660 px tall picture; draw(ctx, now) paints a
   // frame and returns false when it's over
@@ -1312,8 +1314,8 @@
   }
 
   // The shot, in the original art's pixels (K: to picture pixels): he hoists the musket, the boom comes SHOT_AT
-  // seconds after the click (REFIRE after the last one in a run) and slams it down; back at rest 0.45 later, smoke gone 3.2 later. Firing again before the smoke clears adds to it.
-  const SHOT_AT = 0.42, REFIRE = 0.3, SHOT_K = [340 / 798, 660 / 1546];
+  // seconds after the click (REFIRE after the last one in a run: as high and held as long as the first) and slams it down; back at rest 0.45 later, smoke gone 3.2 later. Firing again before the smoke clears adds to it.
+  const SHOT_AT = 0.42, REFIRE = 0.42, SHOT_K = [340 / 798, 660 / 1546];
   const shotBits = (() => {
     let seed = 812857;
     const r = () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -1421,12 +1423,10 @@
       ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - c * (5 + 9 * e), y - n * (5 + 9 * e)); ctx.stroke();
     }
   }
-  // returns the seconds until the boom, or -1 if the click is one too many: every shot gets its full hoist, so one more click can
-  // wait its turn and clicks beyond that do nothing
+  // returns the seconds until the boom. Every click is a shot: clicks that come faster than he can fire wait their turn
   function fireShot() {
     const now = performance.now(), going = playing.get(mascot);
     if (going) {   // shots: from (the hoist starts) and at (the boom)
-      if (going.shots.filter(b => b.at > now).length > 1) return -1;
       const from = Math.max(now, going.shots[going.shots.length - 1].at), at = from + REFIRE * 1000;
       going.shots.push({ from, at }); return (at - now) / 1000;
     }
@@ -1439,7 +1439,7 @@
       const pull = Math.max(0, ...shots.map(b => smooth((t - b.at + 110) / 80) * (1 - smooth((t - b.at - 90) / 90))));   // pulled a split second before each boom, then let go
       let up = 0, trigger = last ? 1 - smooth((t - last.at - 350) / 250) : 0;   // his finger comes off once the kick has settled
       if (next && t > next.from) {   // up, then a moment held there; in a run it waits for the last kick to land
-        const wait = next.first ? 0 : 50, hold = next.first ? 100 : 40;
+        const wait = next.first ? 0 : 50, hold = 100;
         up = smooth((t - next.from - wait) / (next.at - next.from - wait - hold));
         trigger = Math.max(trigger, smooth(((t - next.from) / (next.at - next.from) - .2) / .42));   // and goes to the trigger on the way up
       }
@@ -1452,9 +1452,9 @@
   }
 
   // The stamp: he lifts the spear (up to 20 painted steps) and slams its butt on the ground, his body giving a little with it.
-  // Every slam starts from the full height. Clicking again while he's at it makes the next one quicker, and one more click can wait
-  // its turn; clicks beyond that do nothing (he couldn't get the spear all the way up in between).
-  const STAMP_AT = 0.5, AGAIN_AT = 0.28, STAMP_TOP = 20;   // seconds from the click to the slam, and from one slam to the next
+  // Every slam starts from the full height. Every click is a stamp: clicks that come faster than he can stamp
+  // wait their turn.
+  const STAMP_AT = 0.5, AGAIN_AT = 0.42, STAMP_TOP = 20;   // seconds from the click to the slam, and from one slam to the next
   function drawStamp(ctx, n, lean, squash) {   // his picture's corner is at 20,238 on a 384 x 898 canvas
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, 384, 898);
@@ -1469,10 +1469,9 @@
     }
     giveBody(ctx, 238, lean, squash);
   }
-  function stampSpear() {   // returns the seconds until the slam, or -1 if the click is one too many
+  function stampSpear() {   // returns the seconds until the slam
     const now = performance.now(), going = playing.get(indian);
     if (going) {
-      if (going.hits.filter(x => x.at > now).length > 1) return -1;
       const from = Math.max(now, going.hits[going.hits.length - 1].at), at = from + AGAIN_AT * 1000;
       going.hits.push({ from, at }); return (at - now) / 1000;
     }
@@ -1483,9 +1482,9 @@
       if (t - hits[hits.length - 1].at > 800) return false;
       let h = 0;
       const next = hits.find(x => t < x.at);
-      if (next && t > next.from) {   // up, a moment at the top, and down hard in the last tenth of a second
-        const gap = (next.at - next.from) / 1000, u = (t - next.from) / 1000, down = .1;
-        h = u < gap - down ? smooth(u / (gap - down - .04)) : 1 - ((u - gap + down) / down) ** 2;
+      if (next && t > next.from) {   // up, a tenth of a second at the top, and down hard in the last tenth of a second
+        const gap = (next.at - next.from) / 1000, u = (t - next.from) / 1000, down = .1, hold = .1;
+        h = u < gap - down ? smooth(u / (gap - down - hold)) : 1 - ((u - gap + down) / down) ** 2;
       }
       const hit = Math.min(1.2, hits.reduce((n, x) => n + jolt((t - x.at) / 1000), 0));
       drawStamp(ctx, Math.round(h * STAMP_TOP), -7 * h + 4 * hit, 1 + .008 * h - .016 * hit);
@@ -1594,7 +1593,6 @@
     if (mascot.dataset.borg) { turnBorg(); return; }
     // the animation carries its own flash and smoke, and the boom lands on the flash; every third shot brings out Toasty
     const wait = fireShot();
-    if (wait < 0) return;
     gunshotSound(wait);
     if (++shots % 3 === 0) setTimeout(() => toastyPop('toasty'), wait * 1000 + 400);
   });
@@ -1860,7 +1858,6 @@
   indian.addEventListener('click', () => {
     if (indian.dataset.gone) return;   // taken by the UFO
     const wait = stampSpear();   // the drum lands on the slam
-    if (wait < 0) return;
     drumSound(wait);
     if (++stamps % 3 === 0) setTimeout(() => toastyPop('frosty'), wait * 1000 + 400);
   });
